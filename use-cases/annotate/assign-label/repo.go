@@ -12,6 +12,7 @@ import (
 
 type AnnotationRepo interface {
 	AddImageLabel(im.ImageId, clc.CollectionName, an.ImageLabel, *u.UserId, *time.Time) error
+	FindImageLabels(im.ImageId, clc.CollectionName) ([]an.ImageLabel, error)
 }
 
 type LabelRepo interface {

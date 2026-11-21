@@ -56,6 +56,11 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		return
 	}
 
+	if err := i.ensureLabelNotAssigned(image, *label); err != nil {
+		out.Error(fmt.Errorf("%v: %w", errCtx, err))
+		return
+	}
+
 	imageLabel, err := i.addLabel(ctx, image.Id, image.Collection.Name, *label)
 	if err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
@@ -68,6 +73,17 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		Label:        r.Label,
 		AnnotationId: imageLabel.Id.String(),
 	})
+}
+
+// ensureLabelNotAssigned fetches the image-wise labels currently stored for
+// the image and applies the image entity's duplicate rule to them.
+func (i Interactor) ensureLabelNotAssigned(image *im.Image, label lbl.Label) error {
+	existing, err := i.AnnotationRepo.FindImageLabels(image.Id, image.Collection.Name)
+	if err != nil {
+		return fmt.Errorf("fetching image labels: %w", err)
+	}
+	image.Labels = existing
+	return image.AddLabel(label)
 }
 
 func (i Interactor) findLabel(name string) (*lbl.Label, error) {

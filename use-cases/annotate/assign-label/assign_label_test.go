@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/jonboulle/clockwork"
+	an "github.com/lejeunel/go-image-annotator/entities/annotation"
 	clc "github.com/lejeunel/go-image-annotator/entities/collection"
 	g "github.com/lejeunel/go-image-annotator/entities/group"
 	im "github.com/lejeunel/go-image-annotator/entities/image"
@@ -110,4 +111,27 @@ func TestAssignLabelToImage(t *testing.T) {
 	assert.Equal(t, repo.AddedLabelId, label.Id)
 	assert.Equal(t, repo.AddedOnImageId, image.Id)
 	assert.Equal(t, repo.AddedOnCollection, image.Collection.Name)
+}
+
+func TestAssignDuplicateLabelShouldFail(t *testing.T) {
+	p := &FakePresenter{}
+	image := CreateImage()
+	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	repo := &fk.AnnotationRepo{Labels: []an.ImageLabel{an.NewImageLabel(label)}}
+	itr := New(repo, &fk.LabelRepo{Return: label}, &fk.ImageStore{Return: &image})
+	itr.Execute(t.Context(), Request{image.Id.String(), image.Collection.Name, label.Name}, p)
+	assert.True(t, p.GotValidationErr)
+	assert.False(t, p.GotSuccess)
+	assert.Equal(t, 0, repo.NumImageLabelsAdded)
+}
+
+func TestHandleErrOnFindImageLabels(t *testing.T) {
+	p := &FakePresenter{}
+	image := CreateImage()
+	repo := &fk.AnnotationRepo{ErrOnFindImageLabels: e.ErrInternal}
+	itr := New(repo, &fk.LabelRepo{}, &fk.ImageStore{Return: &image})
+	itr.Execute(t.Context(), Request{image.Id.String(), image.Collection.Name, "a-label"}, p)
+	assert.True(t, p.GotInternalErr)
+	assert.False(t, p.GotSuccess)
+	assert.Equal(t, 0, repo.NumImageLabelsAdded)
 }
