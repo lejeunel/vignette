@@ -23,7 +23,7 @@ type AddBoundingBox struct {
 	Height float32 `json:"height"`
 
 	// ImageId id of image
-	ImageId string `json:"imageId"`
+	ImageId string `json:"image_id"`
 
 	// Label label
 	Label string `json:"label"`
@@ -44,7 +44,7 @@ type AddImageLabel struct {
 	Collection string `json:"collection"`
 
 	// ImageId id of image
-	ImageId string `json:"imageId"`
+	ImageId string `json:"image_id"`
 
 	// Label name of the label
 	Label string `json:"label"`
@@ -56,7 +56,7 @@ type AddPolygon struct {
 	Collection string `json:"collection"`
 
 	// ImageId ID of the image
-	ImageId string `json:"imageId"`
+	ImageId string `json:"image_id"`
 
 	// Label Label of the polygon
 	Label  string  `json:"label"`

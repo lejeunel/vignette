@@ -6,6 +6,7 @@ import (
 
 	a "github.com/lejeunel/go-image-annotator/entities/annotation"
 	sauth "github.com/lejeunel/go-image-annotator/modules/authorizer"
+	e "github.com/lejeunel/go-image-annotator/shared/errors"
 	"github.com/lejeunel/go-image-annotator/use-cases/annotate/auth"
 )
 
@@ -53,6 +54,16 @@ func (i Interactor) Execute(ctx context.Context, id string, out OutputPort) {
 
 	if err := i.Auth.Annotate(ctx, group); err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
+		return
+	}
+
+	exists, err := i.Repo.Exists(*idParsed)
+	if err != nil {
+		out.Error(fmt.Errorf("%v: %w", errCtx, err))
+		return
+	}
+	if !*exists {
+		out.Error(fmt.Errorf("%v: %w", errCtx, e.ErrNotFound))
 		return
 	}
 

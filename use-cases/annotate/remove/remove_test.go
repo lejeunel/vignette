@@ -20,9 +20,9 @@ func TestHandleAuthError(t *testing.T) {
 	assert.False(t, p.GotSuccess)
 }
 
-func TestNonExistingBoxShouldFail(t *testing.T) {
+func TestNonExistingAnnotationShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.AnnotationRepo{ErrOnRemoveAnnotation: e.ErrNotFound})
+	itr := New(&fk.AnnotationRepo{})
 	itr.Execute(t.Context(), a.NewAnnotationId().String(), p)
 	assert.True(t, p.GotNotFoundErr)
 	assert.False(t, p.GotSuccess)
@@ -38,19 +38,19 @@ func TestInternalErrShouldFail(t *testing.T) {
 
 func TestRemoveBoxWithNoGroup(t *testing.T) {
 	p := &FakePresenter{}
-	repo := &fk.AnnotationRepo{NoGroup: true}
-	itr := New(repo)
 	annotationId := a.NewAnnotationId()
+	repo := &fk.AnnotationRepo{NoGroup: true, ExistingAnnotations: []a.AnnotationId{annotationId}}
+	itr := New(repo)
 	itr.Execute(t.Context(), annotationId.String(), p)
 	assert.True(t, p.GotSuccess)
 	assert.Equal(t, annotationId, repo.GotRemovedAnnotation)
 }
 
-func TestRemoveBox(t *testing.T) {
+func TestRemoveAnnotation(t *testing.T) {
 	p := &FakePresenter{}
-	repo := &fk.AnnotationRepo{}
-	itr := New(repo)
 	annotationId := a.NewAnnotationId()
+	repo := &fk.AnnotationRepo{ExistingAnnotations: []a.AnnotationId{annotationId}}
+	itr := New(repo)
 	itr.Execute(t.Context(), annotationId.String(), p)
 	assert.True(t, p.GotSuccess)
 	assert.Equal(t, annotationId, repo.GotRemovedAnnotation)

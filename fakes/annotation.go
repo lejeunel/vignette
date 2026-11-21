@@ -1,6 +1,7 @@
 package fake
 
 import (
+	"slices"
 	"time"
 
 	a "github.com/lejeunel/go-image-annotator/entities/annotation"
@@ -45,8 +46,16 @@ type AnnotationRepo struct {
 	BoundingBoxes             []a.BoundingBox
 	Polygons                  []a.Polygon
 	Specs                     im.Specs
+	NoGroup                   bool
+	ExistingAnnotations       []a.AnnotationId
+}
 
-	NoGroup bool
+func (r *AnnotationRepo) Exists(id a.AnnotationId) (*bool, error) {
+	exists := true
+	if !slices.Contains(r.ExistingAnnotations, id) {
+		exists = false
+	}
+	return &exists, nil
 }
 
 func (r *AnnotationRepo) AddBoundingBox(

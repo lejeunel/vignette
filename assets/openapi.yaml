@@ -336,7 +336,7 @@ paths:
           $ref: '#/components/responses/UnexpectedError'
   /annotate/{id}/{label}:
     put:
-      summary: Change label of an annotation
+      summary: Change an annotation label
       description: Change annotation label given its id
       operationId: updateAnnotation
       tags: [Annotate]
@@ -1513,11 +1513,11 @@ components:
           description: height of the bounding box
     AddImageLabel:
       required:
-        - imageId
+        - image_id
         - collection
         - label
       properties:
-        imageId:
+        image_id:
           type: string
           description: id of image
         collection:
@@ -1535,7 +1535,7 @@ components:
           description: ID of the created annotation
     AddBoundingBox:
       required:
-        - imageId
+        - image_id
         - collection
         - label
         - xc
@@ -1544,7 +1544,7 @@ components:
         - height
         - angle
       properties:
-        imageId:
+        image_id:
           type: string
           description: id of image
         collection:
@@ -1570,12 +1570,12 @@ components:
           description: angle of the bounding box
     AddPolygon:
       required:
-        - imageId
+        - image_id
         - collection
         - label
         - points
       properties:
-        imageId:
+        image_id:
           type: string
           description: ID of the image
         collection:

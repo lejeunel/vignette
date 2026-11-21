@@ -88,6 +88,21 @@ func (r AnnotationRepo) findAnnotations(
 	return records, nil
 }
 
+func (r AnnotationRepo) Exists(id a.AnnotationId) (*bool, error) {
+	var count int64
+
+	query := "SELECT COUNT(*) FROM annotations WHERE id=$1"
+	if err := r.Db.QueryRow(query, id).Scan(&count); err != nil {
+		return nil, fmt.Errorf(
+			"checking whether annotation with id %v exists: %w",
+			id,
+			e.ErrInternal,
+		)
+	}
+	exists := count > 0
+	return &exists, nil
+}
+
 func (r AnnotationRepo) FindImageLabels(
 	imageId i.ImageId,
 	collection c.CollectionName,
