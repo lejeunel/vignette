@@ -125,7 +125,7 @@ func (p ImagePresenter) SuccessIngestImage(r ig.Response) {
 		Id: &id,
 	}
 
-	s.WriteJSON(p.Writer, 200, response)
+	s.WriteJSON(p.Writer, http.StatusCreated, response)
 }
 
 func NewImagePresenter(w http.ResponseWriter, l slog.Logger) ImagePresenter {
