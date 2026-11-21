@@ -1,10 +1,14 @@
 package assign_label
 
+import (
+	an "github.com/lejeunel/go-image-annotator/entities/annotation"
+)
+
 type Response struct {
-	AnnotationId string
-	ImageId      string
-	Collection   string
-	Label        string
+	Id         an.AnnotationId
+	ImageId    string
+	Collection string
+	Label      string
 }
 
 type Request struct {

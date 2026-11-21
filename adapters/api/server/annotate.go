@@ -7,6 +7,7 @@ import (
 	"github.com/lejeunel/go-image-annotator/adapters/api/models"
 	addbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-bbox"
 	addply "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-polygon"
+	addlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/assign-label"
 	updlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/update-label"
 )
 
@@ -45,6 +46,19 @@ func (s *Server) AddPolygon(w http.ResponseWriter, r *http.Request) {
 		Points:     points,
 	}
 	s.Annotation.AddPolygon.Execute(r.Context(), req, json.NewAnnotationPresenter(w, s.Logger))
+}
+
+func (s *Server) AddImageLabel(w http.ResponseWriter, r *http.Request) {
+	body, ok := json.MustDecodeJSON[models.AddImageLabel](w, r)
+	if !ok {
+		return
+	}
+	req := addlbl.Request{
+		ImageId:    body.ImageId,
+		Collection: body.Collection,
+		Label:      body.Label,
+	}
+	s.Annotation.AddImageLabel.Execute(r.Context(), req, json.NewAnnotationPresenter(w, s.Logger))
 }
 
 func (s *Server) DeleteAnnotation(w http.ResponseWriter, r *http.Request, id string) {

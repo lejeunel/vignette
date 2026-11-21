@@ -5,10 +5,12 @@ import (
 )
 
 type FakePresenter struct {
+	Got        Response
 	GotSuccess bool
 	t.TestingErrPresenter
 }
 
-func (p *FakePresenter) SuccessAddBox(Response) {
+func (p *FakePresenter) SuccessAddBox(r Response) {
+	p.Got = r
 	p.GotSuccess = true
 }

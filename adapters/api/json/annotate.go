@@ -4,8 +4,12 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/lejeunel/go-image-annotator/adapters/api/models"
+	an "github.com/lejeunel/go-image-annotator/entities/annotation"
+	s "github.com/lejeunel/go-image-annotator/shared"
 	addbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-bbox"
 	addply "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-polygon"
+	addlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/assign-label"
 	updlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/update-label"
 )
 
@@ -15,11 +19,19 @@ type AnnotationPresenter struct {
 }
 
 func (p AnnotationPresenter) SuccessAddBox(r addbox.Response) {
-	p.Writer.WriteHeader(http.StatusNoContent)
+	p.writeAnnotationIdWith201(r.Id)
 }
 
 func (p AnnotationPresenter) SuccessAddPolygon(r addply.Response) {
-	p.Writer.WriteHeader(http.StatusNoContent)
+	p.writeAnnotationIdWith201(r.Id)
+}
+
+func (p AnnotationPresenter) SuccessAddLabel(r addlbl.Response) {
+	p.writeAnnotationIdWith201(r.Id)
+}
+
+func (p AnnotationPresenter) writeAnnotationIdWith201(id an.AnnotationId) {
+	s.WriteJSON(p.Writer, http.StatusCreated, models.AnnotationCreated{Id: id.String()})
 }
 
 func (p AnnotationPresenter) SuccessDeleteAnnotation(id string) {

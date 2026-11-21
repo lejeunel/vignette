@@ -68,10 +68,10 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 	}
 
 	out.SuccessAddLabel(Response{
-		ImageId:      r.ImageId,
-		Collection:   r.Collection,
-		Label:        r.Label,
-		AnnotationId: imageLabel.Id.String(),
+		ImageId:    r.ImageId,
+		Collection: r.Collection,
+		Label:      r.Label,
+		Id:         imageLabel.Id,
 	})
 }
 

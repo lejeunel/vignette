@@ -38,6 +38,18 @@ type AddBoundingBox struct {
 	Yc float32 `json:"yc"`
 }
 
+// AddImageLabel defines model for AddImageLabel.
+type AddImageLabel struct {
+	// Collection name of collection
+	Collection string `json:"collection"`
+
+	// ImageId id of image
+	ImageId string `json:"imageId"`
+
+	// Label name of the label
+	Label string `json:"label"`
+}
+
 // AddPolygon defines model for AddPolygon.
 type AddPolygon struct {
 	// Collection name of the collection
@@ -49,6 +61,12 @@ type AddPolygon struct {
 	// Label Label of the polygon
 	Label  string  `json:"label"`
 	Points []Point `json:"points"`
+}
+
+// AnnotationCreated defines model for AnnotationCreated.
+type AnnotationCreated struct {
+	// Id ID of the created annotation
+	Id string `json:"id"`
 }
 
 // BoundingBox defines model for BoundingBox.
@@ -541,6 +559,9 @@ type ListUsersParams struct {
 
 // AddBoundingBoxJSONRequestBody defines body for AddBoundingBox for application/json ContentType.
 type AddBoundingBoxJSONRequestBody = AddBoundingBox
+
+// AddImageLabelJSONRequestBody defines body for AddImageLabel for application/json ContentType.
+type AddImageLabelJSONRequestBody = AddImageLabel
 
 // AddPolygonJSONRequestBody defines body for AddPolygon for application/json ContentType.
 type AddPolygonJSONRequestBody = AddPolygon

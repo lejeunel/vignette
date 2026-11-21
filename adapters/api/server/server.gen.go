@@ -43,6 +43,18 @@ type AddBoundingBox struct {
 	Yc float32 `json:"yc"`
 }
 
+// AddImageLabel defines model for AddImageLabel.
+type AddImageLabel struct {
+	// Collection name of collection
+	Collection string `json:"collection"`
+
+	// ImageId id of image
+	ImageId string `json:"imageId"`
+
+	// Label name of the label
+	Label string `json:"label"`
+}
+
 // AddPolygon defines model for AddPolygon.
 type AddPolygon struct {
 	// Collection name of the collection
@@ -54,6 +66,12 @@ type AddPolygon struct {
 	// Label Label of the polygon
 	Label  string  `json:"label"`
 	Points []Point `json:"points"`
+}
+
+// AnnotationCreated defines model for AnnotationCreated.
+type AnnotationCreated struct {
+	// Id ID of the created annotation
+	Id string `json:"id"`
 }
 
 // BoundingBox defines model for BoundingBox.
@@ -547,6 +565,9 @@ type ListUsersParams struct {
 // AddBoundingBoxJSONRequestBody defines body for AddBoundingBox for application/json ContentType.
 type AddBoundingBoxJSONRequestBody = AddBoundingBox
 
+// AddImageLabelJSONRequestBody defines body for AddImageLabel for application/json ContentType.
+type AddImageLabelJSONRequestBody = AddImageLabel
+
 // AddPolygonJSONRequestBody defines body for AddPolygon for application/json ContentType.
 type AddPolygonJSONRequestBody = AddPolygon
 
@@ -714,13 +735,16 @@ type ServerInterface interface {
 	// AddBoundingBox Add a bounding-box
 	// (POST /annotate/box)
 	AddBoundingBox(w http.ResponseWriter, r *http.Request)
+	// AddImageLabel Add an image-wise label
+	// (POST /annotate/label)
+	AddImageLabel(w http.ResponseWriter, r *http.Request)
 	// AddPolygon Add a polygon
 	// (POST /annotate/polygon)
 	AddPolygon(w http.ResponseWriter, r *http.Request)
-	// DeleteAnnotation Delete annotation by id
+	// DeleteAnnotation Delete annotation
 	// (DELETE /annotate/{id})
 	DeleteAnnotation(w http.ResponseWriter, r *http.Request, id string)
-	// UpdateAnnotation Change label
+	// UpdateAnnotation Change label of an annotation
 	// (PUT /annotate/{id}/{label})
 	UpdateAnnotation(w http.ResponseWriter, r *http.Request, id string, label string)
 	// ListCollections List collections
@@ -850,6 +874,20 @@ func (siw *ServerInterfaceWrapper) AddBoundingBox(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AddBoundingBox(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddImageLabel operation middleware
+func (siw *ServerInterfaceWrapper) AddImageLabel(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddImageLabel(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2036,6 +2074,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/annotate/{id}/{label}", wrapper.UpdateAnnotation)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/annotate/box", wrapper.AddBoundingBox)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/annotate/polygon", wrapper.AddPolygon)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/annotate/label", wrapper.AddImageLabel)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/collections", wrapper.ListCollections)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/collections", wrapper.CreateCollection)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/collections/clone", wrapper.CloneCollection)

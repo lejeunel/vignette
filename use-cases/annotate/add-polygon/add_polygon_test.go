@@ -115,6 +115,8 @@ func TestAddPolygon(t *testing.T) {
 	)
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)
+	assert.NotNil(t, repo.AddedAnnotationId)
+	assert.Equal(t, *repo.AddedAnnotationId, p.Got.Id)
 	assert.Equal(t, req.ImageId, repo.GotImageId.String())
 	assert.Equal(t, collection.Name, repo.GotCollection)
 	assert.Equal(t, req.Label, repo.GotPolygon.Label.Name)

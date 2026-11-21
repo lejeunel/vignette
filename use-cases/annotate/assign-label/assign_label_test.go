@@ -105,6 +105,8 @@ func TestAssignLabelToImage(t *testing.T) {
 		&fk.ImageStore{Return: &image})
 	itr.Execute(t.Context(), req, p)
 	resp := p.Got
+	assert.NotNil(t, repo.AddedAnnotationId)
+	assert.Equal(t, *repo.AddedAnnotationId, resp.Id)
 	assert.Equal(t, resp.Label, req.Label)
 	assert.Equal(t, resp.Collection, req.Collection)
 	assert.Equal(t, resp.ImageId, req.ImageId)
