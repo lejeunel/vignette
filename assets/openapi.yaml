@@ -312,7 +312,7 @@ paths:
           $ref: '#/components/responses/UnexpectedError'
   /annotate/{id}:
     delete:
-      summary: Delete annotation by id
+      summary: Delete annotation
       description: Delete an annotation based on its id
       operationId:  deleteAnnotation
       tags: [Annotate]
@@ -336,7 +336,7 @@ paths:
           $ref: '#/components/responses/UnexpectedError'
   /annotate/{id}/{label}:
     put:
-      summary: Change label
+      summary: Change label of an annotation
       description: Change annotation label given its id
       operationId: updateAnnotation
       tags: [Annotate]
@@ -1418,14 +1418,17 @@ components:
           description: name of collection in which to add the image
         labels:
           type: array
+          description: Image labels to add
           items:
             type: string
         bounding_boxes:
           type: array
+          description: Bounding-box annotations to add to image
           items:
             $ref: '#/components/schemas/IngestBoundingBox'
         polygons:
           type: array
+          description: Polygon annotations to add to image
           items:
             $ref: '#/components/schemas/IngestPolygon'
         meta:

@@ -269,15 +269,20 @@ type NewGroup struct {
 
 // NewImage defines model for NewImage.
 type NewImage struct {
+	// BoundingBoxes Bounding-box annotations to add to image
 	BoundingBoxes *[]IngestBoundingBox `json:"bounding_boxes,omitempty"`
 
 	// Collection name of collection in which to add the image
-	Collection string    `json:"collection"`
-	Labels     *[]string `json:"labels,omitempty"`
+	Collection string `json:"collection"`
+
+	// Labels Image labels to add
+	Labels *[]string `json:"labels,omitempty"`
 
 	// Meta metadata of the image, as key-value pairs
-	Meta     *map[string]interface{} `json:"meta,omitempty"`
-	Polygons *[]IngestPolygon        `json:"polygons,omitempty"`
+	Meta *map[string]interface{} `json:"meta,omitempty"`
+
+	// Polygons Polygon annotations to add to image
+	Polygons *[]IngestPolygon `json:"polygons,omitempty"`
 }
 
 // NewLabel defines model for NewLabel.
