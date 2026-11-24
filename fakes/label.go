@@ -2,6 +2,7 @@ package fake
 
 import (
 	lbl "github.com/lejeunel/go-image-annotator/entities/label"
+	e "github.com/lejeunel/go-image-annotator/shared/errors"
 	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
 )
 
@@ -15,7 +16,6 @@ type LabelRepo struct {
 	ErrOnList    error
 	ErrOnUpdate  error
 	ErrOnCount   error
-	Return       lbl.Label
 	FetchedName  string
 	Existing     []lbl.Label
 	Created      lbl.Label
@@ -28,8 +28,13 @@ func (r *LabelRepo) FindLabel(name string) (*lbl.Label, error) {
 	if r.ErrOnFind != nil {
 		return nil, r.ErrOnFind
 	}
+	for _, label := range r.Existing {
+		if label.Name == name {
+			return &label, nil
+		}
+	}
 	r.FetchedName = name
-	return &r.Return, nil
+	return nil, e.ErrNotFound
 }
 
 func (r *LabelRepo) Create(l lbl.Label) error {

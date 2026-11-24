@@ -15,7 +15,6 @@ type ImageStore struct {
 	ErrOnDelete               error
 	ErrOnPaginateCollection   error
 	ErrOnSlice                error
-	Return                    *im.Image
 	DeletedAssetId            *im.ImageId
 	DeletedId                 *im.ImageId
 	DeletedBatch              bool
@@ -29,9 +28,7 @@ type ImageStore struct {
 	ExistingImageFileIds      []im.ImageId
 	ErrOnIterateImageIDs      error
 	ErrOnExists               error
-	// Existing, when non-nil, makes Find resolve images per collection:
-	// only listed (image, collection) pairs are found, and copies add to it.
-	Existing []im.BaseImage
+	Existing                  []im.BaseImage
 }
 
 func (s *ImageStore) Find(baseImage im.BaseImage) (*im.Image, error) {
@@ -47,10 +44,7 @@ func (s *ImageStore) Find(baseImage im.BaseImage) (*im.Image, error) {
 			Collection: clc.Collection{Name: baseImage.Collection},
 		}, nil
 	}
-	if s.Return != nil {
-		return s.Return, nil
-	}
-	return &im.Image{}, nil
+	return nil, e.ErrNotFound
 }
 
 func (s *ImageStore) PaginateCollection(

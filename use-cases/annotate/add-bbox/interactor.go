@@ -82,6 +82,7 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 
 	box := a.NewBoundingBox(a.NewAnnotationId(), r.Xc, r.Yc, r.Width, r.Height, *label,
 		a.WithAngle(r.Angle))
+
 	if err := i.validateBox(image, box); err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
@@ -97,6 +98,7 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 
 func (i Interactor) addBox(ctx context.Context, image *im.Image, box a.BoundingBox) error {
 	var userId *u.UserId
+
 	user := u.IdentityFromContext(ctx)
 	if user != nil {
 		userId = &user.Id
