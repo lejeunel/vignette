@@ -7,7 +7,6 @@ import (
 	"github.com/jonboulle/clockwork"
 	a "github.com/lejeunel/go-image-annotator/entities/annotation"
 	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
 	im "github.com/lejeunel/go-image-annotator/entities/image"
 	lbl "github.com/lejeunel/go-image-annotator/entities/label"
 	u "github.com/lejeunel/go-image-annotator/entities/user"
@@ -21,18 +20,28 @@ func CreateImage() im.Image {
 	return im.NewImage(im.NewImageId(), collection)
 }
 
-func TestHandleAuthError(t *testing.T) {
+func SetupAddPolygon() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRepo) {
 	image := CreateImage()
-	group := g.NewGroup(g.NewGroupId(), "my-group")
-	image.Collection.Group = &group.Name
-	itr := New(&fk.ImageStore{Return: &image},
+	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	req := Request{
+		ImageId: image.Id.String(), Collection: image.Collection.Name,
+		Label: label.Name, Points: a.Points{Coordinates: [][2]float32{{0, 0}, {1, 0}, {1, 1}}},
+	}
+	imageStore := fk.ImageStore{
+		Existing: []im.BaseImage{{ImageId: image.Id, Collection: image.Collection.Name}},
+	}
+	labelRepo := fk.LabelRepo{Existing: []lbl.Label{label}}
+	return req, image, label, imageStore, labelRepo
+}
+
+func TestHandleAuthError(t *testing.T) {
+	req, _, _, store, labelRepo := SetupAddPolygon()
+	itr := New(&store,
 		&fk.AnnotationRepo{},
-		&fk.LabelRepo{},
+		&labelRepo,
 		WithAuth(fk.Auth{ErrOnAuth: e.ErrAuthorization}))
 	p := &FakePresenter{}
-	itr.Execute(t.Context(),
-		Request{ImageId: im.NewImageId().String()},
-		p)
+	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotAuthErr)
 	assert.False(t, p.GotSuccess)
 }
@@ -49,54 +58,49 @@ func TestErrOnImageRetrievalShouldFail(t *testing.T) {
 
 func TestErrOnFindLabelShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.ImageStore{},
+	req, _, _, store, _ := SetupAddPolygon()
+	itr := New(&store,
 		&fk.AnnotationRepo{},
 		&fk.LabelRepo{ErrOnFind: e.ErrInternal},
 	)
-	itr.Execute(t.Context(), Request{ImageId: im.NewImageId().String()}, p)
+	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotInternalErr)
 	assert.False(t, p.GotSuccess)
 }
 
-func CreateTestAddPolygonRequest() Request {
-	return Request{
-		ImageId: im.NewImageId().String(), Collection: "a-collection",
-
-		Label: "a-label", Points: a.Points{Coordinates: [][2]float32{{0, 0}, {1, 0}, {1, 1}}},
-	}
-}
-
 func TestErrOnAddPolygonShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.ImageStore{},
+	req, _, _, store, labelRepo := SetupAddPolygon()
+	itr := New(&store,
 		&fk.AnnotationRepo{ErrOnAddPoly: e.ErrInternal},
-		&fk.LabelRepo{})
-	itr.Execute(t.Context(), CreateTestAddPolygonRequest(), p)
+		&labelRepo)
+	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotInternalErr)
 	assert.False(t, p.GotSuccess)
 }
 
 func TestAddUserIdFromContext(t *testing.T) {
 	p := &FakePresenter{}
+	req, _, _, store, labelRepo := SetupAddPolygon()
 	repo := &fk.AnnotationRepo{}
-	itr := New(&fk.ImageStore{}, repo,
-		&fk.LabelRepo{})
+	itr := New(&store, repo, &labelRepo)
 	user := u.NewUser("user@example.com")
 	ctx := u.AppendUserToContext(t.Context(), user)
-	itr.Execute(ctx, CreateTestAddPolygonRequest(), p)
+	itr.Execute(ctx, req, p)
 	assert.NotNil(t, repo.GotUserId)
 	assert.Equal(t, user.Id, *repo.GotUserId)
 }
 
 func TestTime(t *testing.T) {
 	p := &FakePresenter{}
+	req, _, _, store, labelRepo := SetupAddPolygon()
 	repo := &fk.AnnotationRepo{}
 	now := time.Now()
-	itr := New(&fk.ImageStore{},
+	itr := New(&store,
 		repo,
-		&fk.LabelRepo{},
+		&labelRepo,
 		WithClock(clockwork.NewFakeClockAt(now)))
-	itr.Execute(t.Context(), CreateTestAddPolygonRequest(), p)
+	itr.Execute(t.Context(), req, p)
 	assert.NotNil(t, repo.GotTime)
 	assert.Equal(t, now, *repo.GotTime)
 }
@@ -104,30 +108,26 @@ func TestTime(t *testing.T) {
 func TestAddPolygon(t *testing.T) {
 	p := &FakePresenter{}
 	repo := fk.AnnotationRepo{}
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	image := im.NewImage(im.NewImageId(), collection)
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
-	req := CreateTestAddPolygonRequest()
-	req.ImageId = image.Id.String()
-	itr := New(&fk.ImageStore{Return: &image},
+	req, image, _, store, labelRepo := SetupAddPolygon()
+	itr := New(&store,
 		&repo,
-		&fk.LabelRepo{Return: label},
+		&labelRepo,
 	)
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)
 	assert.NotNil(t, repo.AddedAnnotationId)
 	assert.Equal(t, *repo.AddedAnnotationId, p.Got.Id)
 	assert.Equal(t, req.ImageId, repo.GotImageId.String())
-	assert.Equal(t, collection.Name, repo.GotCollection)
+	assert.Equal(t, image.Collection.Name, repo.GotCollection)
 	assert.Equal(t, req.Label, repo.GotPolygon.Label.Name)
 	assert.Equal(t, req.Points, repo.GotPolygon.Points)
 }
 
 func TestInvalidPolygonShouldFail(t *testing.T) {
 	p := &FakePresenter{}
+	req, _, _, store, labelRepo := SetupAddPolygon()
 	repo := &fk.AnnotationRepo{}
-	itr := New(&fk.ImageStore{}, repo, &fk.LabelRepo{})
-	req := CreateTestAddPolygonRequest()
+	itr := New(&store, repo, &labelRepo)
 	req.Points = a.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}}}
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotValidationErr)

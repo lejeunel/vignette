@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
 	im "github.com/lejeunel/go-image-annotator/entities/image"
 	m "github.com/lejeunel/go-image-annotator/entities/meta"
 	fk "github.com/lejeunel/go-image-annotator/fakes"
@@ -15,9 +14,9 @@ import (
 func Setup() (Interactor, im.Image) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
-	group := g.NewGroup(g.NewGroupId(), "my-group")
-	image.Collection.Group = &group.Name
-	itr := New(&fk.ImageStore{},
+	itr := New(&fk.ImageStore{
+		Existing: []im.BaseImage{{ImageId: image.Id, Collection: image.Collection.Name}},
+	},
 		&fk.MetaDataRepo{},
 		&fk.StringValidator{},
 		&fk.ValueValidator{})
@@ -27,7 +26,6 @@ func Setup() (Interactor, im.Image) {
 
 func TestHandleAuthError(t *testing.T) {
 	itr, image := Setup()
-	itr.ImageStore = &fk.ImageStore{Return: &image}
 	itr.Auth = &fk.Auth{ErrOnAuth: e.ErrAuthorization}
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),

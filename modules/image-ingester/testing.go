@@ -3,6 +3,7 @@ package ingester
 import (
 	"github.com/jonboulle/clockwork"
 	im "github.com/lejeunel/go-image-annotator/entities/image"
+	lbl "github.com/lejeunel/go-image-annotator/entities/label"
 	fk "github.com/lejeunel/go-image-annotator/fakes"
 	kv "github.com/lejeunel/go-image-annotator/modules/string-validator"
 	vv "github.com/lejeunel/go-image-annotator/modules/value-validator"
@@ -22,7 +23,9 @@ func NewTestingRepos() Repos {
 	return Repos{
 		ImageRepo:      &fk.ImageRepo{},
 		CollectionRepo: &fk.CollectionRepo{},
-		LabelRepo:      &fk.LabelRepo{},
+		LabelRepo: &fk.LabelRepo{
+			Existing: []lbl.Label{lbl.NewLabel(lbl.NewLabelId(), "a-label")},
+		},
 		AnnotationRepo: &fk.AnnotationRepo{},
 		MetaDataRepo:   &fk.MetaDataRepo{},
 	}

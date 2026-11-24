@@ -6,7 +6,6 @@ import (
 
 	"github.com/jonboulle/clockwork"
 	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
 	im "github.com/lejeunel/go-image-annotator/entities/image"
 	lbl "github.com/lejeunel/go-image-annotator/entities/label"
 	u "github.com/lejeunel/go-image-annotator/entities/user"
@@ -37,8 +36,6 @@ func SetupAddBox() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRepo) {
 
 func TestHandleAuthError(t *testing.T) {
 	_, image, _, store, labelRepo := SetupAddBox()
-	group := g.NewGroup(g.NewGroupId(), "my-group")
-	image.Collection.Group = &group.Name
 	itr := New(&store,
 		&fk.AnnotationRepo{},
 		&labelRepo,
@@ -89,7 +86,7 @@ func TestValidationErrShouldFail(t *testing.T) {
 		&labelRepo)
 	req.Width = -999
 	itr.Execute(t.Context(), req, p)
-
+	assert.True(t, p.GotValidationErr)
 	assert.False(t, p.GotSuccess)
 }
 

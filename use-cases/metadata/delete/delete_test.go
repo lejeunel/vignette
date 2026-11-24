@@ -15,7 +15,6 @@ func Setup() (Interactor, clc.Collection, im.Image, g.Group) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
 	group := g.NewGroup(g.NewGroupId(), "my-group")
-	image.Collection.Group = &group.Name
 	itr := New(&fk.CollectionRepo{}, &fk.MetaDataRepo{})
 	return itr, collection, image, group
 }

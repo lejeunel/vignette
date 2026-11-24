@@ -24,7 +24,9 @@ func TestFindImageGivesCorrectIdAndCollection(t *testing.T) {
 		im.NewImageId(),
 		clc.NewCollection(clc.NewCollectionId(), "a-collection"),
 	)
-	itr := New(&fk.ImageStore{Return: &existingImage})
+	itr := New(&fk.ImageStore{Existing: []im.BaseImage{
+		{ImageId: existingImage.Id, Collection: existingImage.Collection.Name},
+	}})
 	itr.Execute(Request{
 		ImageId:    existingImage.Id.String(),
 		Collection: existingImage.Collection.Name,

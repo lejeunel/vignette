@@ -21,7 +21,7 @@ func TestReadLabel(t *testing.T) {
 	label := l.NewLabel(l.NewLabelId(),
 		"my-label",
 		l.WithDescription("a-description"))
-	repo := &fk.LabelRepo{Return: label}
+	repo := &fk.LabelRepo{Existing: []l.Label{label}}
 	p := &FakePresenter{}
 	itr := New(repo)
 	itr.Execute(t.Context(), label.Name, p)

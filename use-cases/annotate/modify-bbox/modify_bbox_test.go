@@ -68,27 +68,19 @@ func TestInternalErrOnFindLabelShouldFail(t *testing.T) {
 
 func TestValidationErrShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.AnnotationRepo{}, &fk.LabelRepo{})
-	itr.Execute(
-		t.Context(),
-		Request{
-			AnnotationId: a.NewAnnotationId().String(),
-			Xc:           1,
-			Yc:           1,
-			Width:        -999,
-			Height:       1,
-		},
-		p,
-	)
+	req, _, label := CreateRequestAndUpdatable()
+	req.Width = -999
+	itr := New(&fk.AnnotationRepo{}, &fk.LabelRepo{Existing: []lbl.Label{label}})
+	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotValidationErr)
 	assert.False(t, p.GotSuccess)
 }
 
 func TestNotFoundErrOnUpdateShouldFail(t *testing.T) {
 	p := &FakePresenter{}
+	req, _, label := CreateRequestAndUpdatable()
 	itr := New(&fk.AnnotationRepo{ErrOnUpdate: e.ErrNotFound},
-		&fk.LabelRepo{})
-	req, _, _ := CreateRequestAndUpdatable()
+		&fk.LabelRepo{Existing: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotNotFoundErr)
 	assert.False(t, p.GotSuccess)
@@ -98,7 +90,7 @@ func TestUpdateWithDefaultGroup(t *testing.T) {
 	p := &FakePresenter{}
 	req, upd, label := CreateRequestAndUpdatable()
 	repo := &fk.AnnotationRepo{NoGroup: true}
-	itr := New(repo, &fk.LabelRepo{Return: label})
+	itr := New(repo, &fk.LabelRepo{Existing: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)
 	AssertUpdated(t, upd, repo.GotUpdatableBox)
@@ -108,7 +100,7 @@ func TestUpdateWithUserIdFromContext(t *testing.T) {
 	p := &FakePresenter{}
 	req, _, label := CreateRequestAndUpdatable()
 	repo := &fk.AnnotationRepo{NoGroup: true}
-	itr := New(repo, &fk.LabelRepo{Return: label})
+	itr := New(repo, &fk.LabelRepo{Existing: []lbl.Label{label}})
 	user := u.NewUser("user@example.com")
 	ctx := u.AppendUserToContext(t.Context(), user)
 	itr.Execute(ctx, req, p)
@@ -121,7 +113,7 @@ func TestTime(t *testing.T) {
 	req, _, label := CreateRequestAndUpdatable()
 	repo := &fk.AnnotationRepo{NoGroup: true}
 	now := time.Now()
-	itr := New(repo, &fk.LabelRepo{Return: label},
+	itr := New(repo, &fk.LabelRepo{Existing: []lbl.Label{label}},
 		WithClock(clockwork.NewFakeClockAt(now)))
 	itr.Execute(t.Context(), req, p)
 	assert.NotNil(t, repo.GotTime)
@@ -132,7 +124,7 @@ func TestUpdate(t *testing.T) {
 	p := &FakePresenter{}
 	req, upd, label := CreateRequestAndUpdatable()
 	repo := &fk.AnnotationRepo{}
-	itr := New(repo, &fk.LabelRepo{Return: label})
+	itr := New(repo, &fk.LabelRepo{Existing: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)
 	AssertUpdated(t, upd, repo.GotUpdatableBox)
