@@ -36,13 +36,10 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Install Dart Sass (required by Docsy's SCSS)
-        run: sudo snap install dart-sass
-
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3.2.1
         with:
-          hugo-version: 0.172.4
+          hugo-version: 0.164.0
           extended: true
 
       - name: Build site
