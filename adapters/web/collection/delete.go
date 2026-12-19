@@ -3,11 +3,11 @@ package collection
 import (
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	s "github.com/lejeunel/go-image-annotator/adapters/web/shared"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/delete"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	s "github.com/lejeunel/vignette/adapters/web/shared"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	"github.com/lejeunel/vignette/use-cases/collection/delete"
 )
 
 type DeletePresenter struct {

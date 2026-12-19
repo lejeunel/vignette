@@ -3,9 +3,9 @@ package modify_bbox
 import (
 	"time"
 
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	u "github.com/lejeunel/vignette/entities/user"
 )
 
 type AnnotationRepo interface {

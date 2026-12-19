@@ -7,12 +7,12 @@ import (
 	"time"
 
 	sq "github.com/Masterminds/squirrel"
-	adb "github.com/lejeunel/go-image-annotator/adapters/db"
-	ev "github.com/lejeunel/go-image-annotator/entities/event"
-	t "github.com/lejeunel/go-image-annotator/entities/task"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
+	adb "github.com/lejeunel/vignette/adapters/db"
+	ev "github.com/lejeunel/vignette/entities/event"
+	t "github.com/lejeunel/vignette/entities/task"
+	u "github.com/lejeunel/vignette/entities/user"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pa "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type EventRepo struct {

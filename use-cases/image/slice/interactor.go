@@ -3,8 +3,8 @@ package slice
 import (
 	"fmt"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	"github.com/lejeunel/go-image-annotator/shared/pagination"
+	im "github.com/lejeunel/vignette/entities/image"
+	"github.com/lejeunel/vignette/shared/pagination"
 )
 
 type FilterValidator interface {

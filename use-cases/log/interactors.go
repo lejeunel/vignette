@@ -1,8 +1,8 @@
 package log
 
 import (
-	"github.com/lejeunel/go-image-annotator/use-cases/log/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/log/list"
+	"github.com/lejeunel/vignette/use-cases/log/find"
+	"github.com/lejeunel/vignette/use-cases/log/list"
 )
 
 type Interactors struct {

@@ -7,8 +7,8 @@ import (
 	"net/url"
 	"strings"
 
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	st "github.com/lejeunel/go-image-annotator/adapters/web/styles"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	st "github.com/lejeunel/vignette/adapters/web/styles"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

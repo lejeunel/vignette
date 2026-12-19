@@ -7,14 +7,14 @@ import (
 	"fmt"
 	"time"
 
-	adb "github.com/lejeunel/go-image-annotator/adapters/db"
-	sl "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/label"
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	c "github.com/lejeunel/go-image-annotator/entities/collection"
-	i "github.com/lejeunel/go-image-annotator/entities/image"
-	l "github.com/lejeunel/go-image-annotator/entities/label"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	adb "github.com/lejeunel/vignette/adapters/db"
+	sl "github.com/lejeunel/vignette/adapters/db/sqlite/label"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	c "github.com/lejeunel/vignette/entities/collection"
+	i "github.com/lejeunel/vignette/entities/image"
+	l "github.com/lejeunel/vignette/entities/label"
+	u "github.com/lejeunel/vignette/entities/user"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type AnnotationRepo struct {

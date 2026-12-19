@@ -3,10 +3,10 @@ package server
 import (
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/json"
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/update"
+	"github.com/lejeunel/vignette/adapters/api/json"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	"github.com/lejeunel/vignette/use-cases/profile/create"
+	"github.com/lejeunel/vignette/use-cases/profile/update"
 )
 
 func (s *Server) FindProfile(w http.ResponseWriter, r *http.Request, name string) {

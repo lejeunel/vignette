@@ -3,10 +3,10 @@ package authorizer
 import (
 	"testing"
 
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	rl "github.com/lejeunel/go-image-annotator/entities/role"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
+	g "github.com/lejeunel/vignette/entities/group"
+	rl "github.com/lejeunel/vignette/entities/role"
+	u "github.com/lejeunel/vignette/entities/user"
+	fk "github.com/lejeunel/vignette/fakes"
 	"github.com/stretchr/testify/assert"
 )
 

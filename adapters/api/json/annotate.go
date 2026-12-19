@@ -4,13 +4,13 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
-	s "github.com/lejeunel/go-image-annotator/shared"
-	addbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-bbox"
-	addply "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-polygon"
-	addlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/assign-label"
-	updlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/update-label"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	an "github.com/lejeunel/vignette/entities/annotation"
+	s "github.com/lejeunel/vignette/shared"
+	addbox "github.com/lejeunel/vignette/use-cases/annotate/add-bbox"
+	addply "github.com/lejeunel/vignette/use-cases/annotate/add-polygon"
+	addlbl "github.com/lejeunel/vignette/use-cases/annotate/assign-label"
+	updlbl "github.com/lejeunel/vignette/use-cases/annotate/update-label"
 )
 
 type AnnotationPresenter struct {

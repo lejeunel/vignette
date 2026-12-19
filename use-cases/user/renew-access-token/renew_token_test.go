@@ -3,7 +3,7 @@ package renew_token
 import (
 	"testing"
 
-	fk "github.com/lejeunel/go-image-annotator/fakes"
+	fk "github.com/lejeunel/vignette/fakes"
 	"github.com/stretchr/testify/assert"
 )
 

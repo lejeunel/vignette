@@ -4,12 +4,12 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	s "github.com/lejeunel/go-image-annotator/shared"
-	"github.com/lejeunel/go-image-annotator/use-cases/user/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/user/list"
-	upd "github.com/lejeunel/go-image-annotator/use-cases/user/update-privileges"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	u "github.com/lejeunel/vignette/entities/user"
+	s "github.com/lejeunel/vignette/shared"
+	"github.com/lejeunel/vignette/use-cases/user/create"
+	"github.com/lejeunel/vignette/use-cases/user/list"
+	upd "github.com/lejeunel/vignette/use-cases/user/update-privileges"
 )
 
 func MakeUserResponse(user u.User) models.User {

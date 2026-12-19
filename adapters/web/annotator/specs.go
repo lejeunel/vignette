@@ -3,8 +3,8 @@ package annotator
 import (
 	"fmt"
 
-	c "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	"github.com/lejeunel/go-image-annotator/modules/annotator/view"
+	c "github.com/lejeunel/vignette/adapters/web/components"
+	"github.com/lejeunel/vignette/modules/annotator/view"
 	. "maragu.dev/gomponents"
 )
 

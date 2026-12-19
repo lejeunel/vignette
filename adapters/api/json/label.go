@@ -4,10 +4,10 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	l "github.com/lejeunel/go-image-annotator/entities/label"
-	s "github.com/lejeunel/go-image-annotator/shared"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/list"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	l "github.com/lejeunel/vignette/entities/label"
+	s "github.com/lejeunel/vignette/shared"
+	"github.com/lejeunel/vignette/use-cases/label/list"
 )
 
 type LabelPresenter struct {

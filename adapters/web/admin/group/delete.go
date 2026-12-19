@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
 )
 
 type DeleteGroupPresenter struct {

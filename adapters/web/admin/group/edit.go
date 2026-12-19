@@ -3,8 +3,8 @@ package group
 import (
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/update"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	"github.com/lejeunel/vignette/use-cases/group/update"
 )
 
 type EditGroupPresenter struct {

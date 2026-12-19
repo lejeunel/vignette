@@ -8,7 +8,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/lejeunel/go-image-annotator/config"
+	"github.com/lejeunel/vignette/config"
 	goose "github.com/pressly/goose/v3"
 )
 

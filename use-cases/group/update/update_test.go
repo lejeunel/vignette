@@ -3,9 +3,9 @@ package update
 import (
 	"testing"
 
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	g "github.com/lejeunel/vignette/entities/group"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

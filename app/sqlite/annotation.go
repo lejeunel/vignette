@@ -1,21 +1,21 @@
 package sqlite
 
 import (
-	anr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/annotation"
-	imr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/image"
-	lbr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/label"
-	prr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/profile"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	ims "github.com/lejeunel/go-image-annotator/modules/image-store"
-	an "github.com/lejeunel/go-image-annotator/use-cases/annotate"
-	addbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-bbox"
-	addpoly "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-polygon"
-	addlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/assign-label"
-	updbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/modify-bbox"
-	updpoly "github.com/lejeunel/go-image-annotator/use-cases/annotate/modify-polygon"
-	pick "github.com/lejeunel/go-image-annotator/use-cases/annotate/pick-label"
-	remano "github.com/lejeunel/go-image-annotator/use-cases/annotate/remove"
-	updlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/update-label"
+	anr "github.com/lejeunel/vignette/adapters/db/sqlite/annotation"
+	imr "github.com/lejeunel/vignette/adapters/db/sqlite/image"
+	lbr "github.com/lejeunel/vignette/adapters/db/sqlite/label"
+	prr "github.com/lejeunel/vignette/adapters/db/sqlite/profile"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	ims "github.com/lejeunel/vignette/modules/image-store"
+	an "github.com/lejeunel/vignette/use-cases/annotate"
+	addbox "github.com/lejeunel/vignette/use-cases/annotate/add-bbox"
+	addpoly "github.com/lejeunel/vignette/use-cases/annotate/add-polygon"
+	addlbl "github.com/lejeunel/vignette/use-cases/annotate/assign-label"
+	updbox "github.com/lejeunel/vignette/use-cases/annotate/modify-bbox"
+	updpoly "github.com/lejeunel/vignette/use-cases/annotate/modify-polygon"
+	pick "github.com/lejeunel/vignette/use-cases/annotate/pick-label"
+	remano "github.com/lejeunel/vignette/use-cases/annotate/remove"
+	updlbl "github.com/lejeunel/vignette/use-cases/annotate/update-label"
 )
 
 func NewAnnotationInteractors(ims ims.ImageStore,

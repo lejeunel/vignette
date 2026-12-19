@@ -1,18 +1,18 @@
 package sqlite
 
 import (
-	cr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/collection"
-	ir "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/image"
-	mr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/metadata"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	kv "github.com/lejeunel/go-image-annotator/modules/string-validator"
-	vv "github.com/lejeunel/go-image-annotator/modules/value-validator"
-	mu "github.com/lejeunel/go-image-annotator/use-cases/metadata"
-	"github.com/lejeunel/go-image-annotator/use-cases/metadata/add"
-	"github.com/lejeunel/go-image-annotator/use-cases/metadata/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/metadata/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/metadata/read"
-	"github.com/lejeunel/go-image-annotator/use-cases/metadata/update"
+	cr "github.com/lejeunel/vignette/adapters/db/sqlite/collection"
+	ir "github.com/lejeunel/vignette/adapters/db/sqlite/image"
+	mr "github.com/lejeunel/vignette/adapters/db/sqlite/metadata"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	kv "github.com/lejeunel/vignette/modules/string-validator"
+	vv "github.com/lejeunel/vignette/modules/value-validator"
+	mu "github.com/lejeunel/vignette/use-cases/metadata"
+	"github.com/lejeunel/vignette/use-cases/metadata/add"
+	"github.com/lejeunel/vignette/use-cases/metadata/delete"
+	"github.com/lejeunel/vignette/use-cases/metadata/list"
+	"github.com/lejeunel/vignette/use-cases/metadata/read"
+	"github.com/lejeunel/vignette/use-cases/metadata/update"
 )
 
 func NewMetadataInteractors(

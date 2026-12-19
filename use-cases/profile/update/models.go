@@ -1,7 +1,7 @@
 package update
 
 import (
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
+	lbl "github.com/lejeunel/vignette/entities/label"
 )
 
 type Request struct {

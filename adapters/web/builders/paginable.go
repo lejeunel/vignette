@@ -3,7 +3,7 @@ package builders
 import (
 	"io"
 
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

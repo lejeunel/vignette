@@ -1,9 +1,9 @@
 package ingest
 
 import (
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	ing "github.com/lejeunel/go-image-annotator/modules/image-ingester"
-	t "github.com/lejeunel/go-image-annotator/shared/testing"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	ing "github.com/lejeunel/vignette/modules/image-ingester"
+	t "github.com/lejeunel/vignette/shared/testing"
 )
 
 // TestingIngester records the request it receives.

@@ -1,8 +1,8 @@
 package list
 
 import (
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type Repo interface {

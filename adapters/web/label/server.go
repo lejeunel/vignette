@@ -1,12 +1,12 @@
 package label
 
 import (
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/update"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	"github.com/lejeunel/vignette/use-cases/label/create"
+	"github.com/lejeunel/vignette/use-cases/label/delete"
+	"github.com/lejeunel/vignette/use-cases/label/find"
+	"github.com/lejeunel/vignette/use-cases/label/list"
+	"github.com/lejeunel/vignette/use-cases/label/update"
 )
 
 type Server struct {

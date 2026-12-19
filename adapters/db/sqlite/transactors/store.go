@@ -4,13 +4,13 @@ import (
 	"fmt"
 
 	"github.com/jmoiron/sqlx"
-	an "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/annotation"
-	clc "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/collection"
-	im "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/image"
-	m "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/metadata"
-	s "github.com/lejeunel/go-image-annotator/modules/image-store"
-	qu "github.com/lejeunel/go-image-annotator/modules/query"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	an "github.com/lejeunel/vignette/adapters/db/sqlite/annotation"
+	clc "github.com/lejeunel/vignette/adapters/db/sqlite/collection"
+	im "github.com/lejeunel/vignette/adapters/db/sqlite/image"
+	m "github.com/lejeunel/vignette/adapters/db/sqlite/metadata"
+	s "github.com/lejeunel/vignette/modules/image-store"
+	qu "github.com/lejeunel/vignette/modules/query"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type StoreTransactor struct {

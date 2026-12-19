@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	m "github.com/lejeunel/go-image-annotator/entities/meta"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	im "github.com/lejeunel/vignette/entities/image"
+	m "github.com/lejeunel/vignette/entities/meta"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type Interface interface {

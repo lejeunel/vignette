@@ -1,14 +1,14 @@
 package profile
 
 import (
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
 
-	pick "github.com/lejeunel/go-image-annotator/use-cases/annotate/pick-label"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/update"
+	pick "github.com/lejeunel/vignette/use-cases/annotate/pick-label"
+	"github.com/lejeunel/vignette/use-cases/profile/create"
+	"github.com/lejeunel/vignette/use-cases/profile/delete"
+	"github.com/lejeunel/vignette/use-cases/profile/find"
+	"github.com/lejeunel/vignette/use-cases/profile/list"
+	"github.com/lejeunel/vignette/use-cases/profile/update"
 )
 
 type Server struct {

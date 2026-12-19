@@ -6,9 +6,9 @@ import (
 	"io"
 	"sort"
 
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	ic "github.com/lejeunel/go-image-annotator/adapters/web/icons"
-	"github.com/lejeunel/go-image-annotator/modules/annotator/view"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	ic "github.com/lejeunel/vignette/adapters/web/icons"
+	"github.com/lejeunel/vignette/modules/annotator/view"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"

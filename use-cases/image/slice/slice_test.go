@@ -3,10 +3,10 @@ package slice
 import (
 	"testing"
 
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	q "github.com/lejeunel/go-image-annotator/modules/query"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
+	fk "github.com/lejeunel/vignette/fakes"
+	q "github.com/lejeunel/vignette/modules/query"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pa "github.com/lejeunel/vignette/shared/pagination"
 	"github.com/stretchr/testify/assert"
 	"go.tomakado.io/dumbql/schema"
 )

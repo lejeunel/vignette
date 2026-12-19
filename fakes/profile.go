@@ -1,10 +1,10 @@
 package fake
 
 import (
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pa "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type ProfileRepo struct {

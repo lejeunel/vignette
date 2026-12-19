@@ -6,11 +6,11 @@ import (
 	"fmt"
 
 	sq "github.com/Masterminds/squirrel"
-	adb "github.com/lejeunel/go-image-annotator/adapters/db"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
+	adb "github.com/lejeunel/vignette/adapters/db"
+	g "github.com/lejeunel/vignette/entities/group"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pa "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type ProfileRepo struct {

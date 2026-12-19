@@ -1,7 +1,7 @@
 package find
 
 import (
-	l "github.com/lejeunel/go-image-annotator/entities/label"
+	l "github.com/lejeunel/vignette/entities/label"
 )
 
 type Repo interface {

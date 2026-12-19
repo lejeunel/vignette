@@ -1,8 +1,8 @@
 package list
 
 import (
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	"github.com/lejeunel/go-image-annotator/shared/pagination"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	"github.com/lejeunel/vignette/shared/pagination"
 )
 
 type Response struct {

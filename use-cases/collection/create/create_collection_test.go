@@ -5,10 +5,10 @@ import (
 	"time"
 
 	"github.com/jonboulle/clockwork"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	g "github.com/lejeunel/vignette/entities/group"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"net/http"
 
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	se "github.com/lejeunel/go-image-annotator/adapters/web/components/select"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	c "github.com/lejeunel/go-image-annotator/entities/collection"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/create"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	se "github.com/lejeunel/vignette/adapters/web/components/select"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	c "github.com/lejeunel/vignette/entities/collection"
+	"github.com/lejeunel/vignette/use-cases/collection/create"
 )
 
 type CreateCollectionPresenter struct {

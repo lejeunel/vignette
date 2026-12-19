@@ -4,11 +4,11 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	s "github.com/lejeunel/go-image-annotator/shared"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/update"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	g "github.com/lejeunel/vignette/entities/group"
+	s "github.com/lejeunel/vignette/shared"
+	"github.com/lejeunel/vignette/use-cases/group/create"
+	"github.com/lejeunel/vignette/use-cases/group/update"
 )
 
 func MakeGroupResponse(group g.Group) models.Group {

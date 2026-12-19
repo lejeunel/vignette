@@ -3,10 +3,10 @@ package role
 import (
 	"testing"
 
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	usrRepo "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/user"
-	usr "github.com/lejeunel/go-image-annotator/entities/user"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	usrRepo "github.com/lejeunel/vignette/adapters/db/sqlite/user"
+	usr "github.com/lejeunel/vignette/entities/user"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

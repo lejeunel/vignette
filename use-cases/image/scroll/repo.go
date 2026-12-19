@@ -1,8 +1,8 @@
 package scroll
 
 import (
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
 )
 
 type ImageRepo interface {

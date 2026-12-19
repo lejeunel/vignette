@@ -6,9 +6,9 @@ import (
 	"os"
 
 	"github.com/gorilla/sessions"
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	ic "github.com/lejeunel/go-image-annotator/adapters/web/icons"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	ic "github.com/lejeunel/vignette/adapters/web/icons"
+	rt "github.com/lejeunel/vignette/routes"
 	"github.com/markbates/goth"
 	"github.com/markbates/goth/gothic"
 	"github.com/markbates/goth/providers/github"
@@ -46,7 +46,7 @@ func SetupOAuthSessionStore(secret string, logger slog.Logger) {
 	if len(goth.GetProviders()) > 0 {
 		if len(key) < MinSessionSecretLength {
 			logger.Error(
-				"an oauth provider is configured but GOIA_SESSION_SECRET is missing or too short",
+				"an oauth provider is configured but VNT_SESSION_SECRET is missing or too short",
 				"required_bytes", MinSessionSecretLength, "got_bytes", len(key))
 			os.Exit(1)
 		}

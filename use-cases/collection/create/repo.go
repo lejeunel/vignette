@@ -1,9 +1,9 @@
 package create
 
 import (
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	grp "github.com/lejeunel/go-image-annotator/entities/group"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	grp "github.com/lejeunel/vignette/entities/group"
+	pr "github.com/lejeunel/vignette/entities/profile"
 )
 
 type GroupRepo interface {

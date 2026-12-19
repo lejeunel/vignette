@@ -1,11 +1,11 @@
 package role
 
 import (
-	"github.com/lejeunel/go-image-annotator/use-cases/role/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/role/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/role/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/role/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/role/update"
+	"github.com/lejeunel/vignette/use-cases/role/create"
+	"github.com/lejeunel/vignette/use-cases/role/delete"
+	"github.com/lejeunel/vignette/use-cases/role/find"
+	"github.com/lejeunel/vignette/use-cases/role/list"
+	"github.com/lejeunel/vignette/use-cases/role/update"
 )
 
 type Interactors struct {

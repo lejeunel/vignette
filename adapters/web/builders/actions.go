@@ -3,8 +3,8 @@ package builders
 import (
 	"net/url"
 
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	ic "github.com/lejeunel/go-image-annotator/adapters/web/icons"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	ic "github.com/lejeunel/vignette/adapters/web/icons"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

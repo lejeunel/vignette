@@ -1,7 +1,7 @@
 package authorizer
 
 import (
-	rl "github.com/lejeunel/go-image-annotator/entities/role"
+	rl "github.com/lejeunel/vignette/entities/role"
 )
 
 type MethodName = string

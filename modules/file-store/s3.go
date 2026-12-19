@@ -9,8 +9,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
-	cfg "github.com/lejeunel/go-image-annotator/config"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	cfg "github.com/lejeunel/vignette/config"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type S3FileStore struct {

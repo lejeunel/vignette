@@ -4,13 +4,13 @@ import (
 	"testing"
 	"time"
 
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	ur "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/user"
-	ev "github.com/lejeunel/go-image-annotator/entities/event"
-	ta "github.com/lejeunel/go-image-annotator/entities/task"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	ur "github.com/lejeunel/vignette/adapters/db/sqlite/user"
+	ev "github.com/lejeunel/vignette/entities/event"
+	ta "github.com/lejeunel/vignette/entities/task"
+	u "github.com/lejeunel/vignette/entities/user"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pa "github.com/lejeunel/vignette/shared/pagination"
 	"github.com/stretchr/testify/assert"
 )
 

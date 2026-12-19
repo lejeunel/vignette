@@ -3,9 +3,9 @@ package profile
 import (
 	"testing"
 
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

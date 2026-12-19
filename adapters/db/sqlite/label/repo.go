@@ -6,10 +6,10 @@ import (
 	"fmt"
 
 	sq "github.com/Masterminds/squirrel"
-	adb "github.com/lejeunel/go-image-annotator/adapters/db"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
+	adb "github.com/lejeunel/vignette/adapters/db"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type LabelRepo struct {

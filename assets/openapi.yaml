@@ -1,7 +1,7 @@
 openapi: "3.0.0"
 info:
   version: 1.0.0
-  title: go-image-annotator API
+  title: vignette API
   description: >-
     Manage, store and annotate images.
   license:

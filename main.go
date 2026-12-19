@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/lejeunel/go-image-annotator/cmd"
+	"github.com/lejeunel/vignette/cmd"
 	"github.com/spf13/cobra"
 )
 
@@ -16,7 +16,7 @@ func main() {
 }
 
 var rootCmd = &cobra.Command{
-	Use:   "go-image-annotator",
+	Use:   "vignette",
 	Short: "Image annotation platform",
 	Run: func(cmd *cobra.Command, args []string) {
 		if len(args) == 0 {

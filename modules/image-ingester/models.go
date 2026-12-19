@@ -3,10 +3,10 @@ package ingester
 import (
 	"io"
 
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	m "github.com/lejeunel/go-image-annotator/entities/meta"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
+	an "github.com/lejeunel/vignette/entities/annotation"
+	im "github.com/lejeunel/vignette/entities/image"
+	m "github.com/lejeunel/vignette/entities/meta"
+	u "github.com/lejeunel/vignette/entities/user"
 )
 
 type Request struct {

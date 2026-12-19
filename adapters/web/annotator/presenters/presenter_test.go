@@ -3,7 +3,7 @@ package presenters
 import (
 	"testing"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
+	im "github.com/lejeunel/vignette/entities/image"
 )
 
 func TestScrollerButtonsWithNoPrevImage(t *testing.T) {

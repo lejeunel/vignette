@@ -6,14 +6,14 @@ import (
 	"io"
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	tb "github.com/lejeunel/go-image-annotator/adapters/web/builders/table"
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	e "github.com/lejeunel/go-image-annotator/adapters/web/error"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	rt "github.com/lejeunel/go-image-annotator/routes"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/list"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	tb "github.com/lejeunel/vignette/adapters/web/builders/table"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	e "github.com/lejeunel/vignette/adapters/web/error"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	rt "github.com/lejeunel/vignette/routes"
+	"github.com/lejeunel/vignette/use-cases/label/list"
 	. "maragu.dev/gomponents"
 )
 

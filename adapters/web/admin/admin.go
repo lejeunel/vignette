@@ -1,13 +1,13 @@
 package admin
 
 import (
-	grp "github.com/lejeunel/go-image-annotator/adapters/web/admin/group"
-	rl "github.com/lejeunel/go-image-annotator/adapters/web/admin/role"
-	usr "github.com/lejeunel/go-image-annotator/adapters/web/admin/user"
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	"github.com/lejeunel/go-image-annotator/adapters/web/icons"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	grp "github.com/lejeunel/vignette/adapters/web/admin/group"
+	rl "github.com/lejeunel/vignette/adapters/web/admin/role"
+	usr "github.com/lejeunel/vignette/adapters/web/admin/user"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	"github.com/lejeunel/vignette/adapters/web/icons"
+	rt "github.com/lejeunel/vignette/routes"
 )
 
 const (

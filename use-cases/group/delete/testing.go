@@ -3,8 +3,8 @@ package delete
 import (
 	"context"
 
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	t "github.com/lejeunel/go-image-annotator/shared/testing"
+	e "github.com/lejeunel/vignette/shared/errors"
+	t "github.com/lejeunel/vignette/shared/testing"
 )
 
 type FakeRepo struct {

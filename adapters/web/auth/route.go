@@ -3,7 +3,7 @@ package auth
 import (
 	"net/http"
 
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	rt "github.com/lejeunel/vignette/routes"
 
 	"github.com/go-chi/chi/v5"
 )

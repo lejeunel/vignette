@@ -1,8 +1,8 @@
 package clone
 
 import (
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	testing "github.com/lejeunel/go-image-annotator/shared/testing"
+	fk "github.com/lejeunel/vignette/fakes"
+	testing "github.com/lejeunel/vignette/shared/testing"
 )
 
 type FakePresenter struct {

@@ -3,18 +3,18 @@ package sqlite
 import (
 	"log/slog"
 
-	gr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/group"
-	lb "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/label"
-	pr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/profile"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	v "github.com/lejeunel/go-image-annotator/modules/string-validator"
-	p "github.com/lejeunel/go-image-annotator/use-cases/profile"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/list"
-	list_all "github.com/lejeunel/go-image-annotator/use-cases/profile/list-all"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/update"
+	gr "github.com/lejeunel/vignette/adapters/db/sqlite/group"
+	lb "github.com/lejeunel/vignette/adapters/db/sqlite/label"
+	pr "github.com/lejeunel/vignette/adapters/db/sqlite/profile"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	v "github.com/lejeunel/vignette/modules/string-validator"
+	p "github.com/lejeunel/vignette/use-cases/profile"
+	"github.com/lejeunel/vignette/use-cases/profile/create"
+	"github.com/lejeunel/vignette/use-cases/profile/delete"
+	"github.com/lejeunel/vignette/use-cases/profile/find"
+	"github.com/lejeunel/vignette/use-cases/profile/list"
+	list_all "github.com/lejeunel/vignette/use-cases/profile/list-all"
+	"github.com/lejeunel/vignette/use-cases/profile/update"
 )
 
 func NewProfileInteractors(

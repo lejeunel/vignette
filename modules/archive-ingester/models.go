@@ -3,8 +3,8 @@ package ingester
 import (
 	"io"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
+	im "github.com/lejeunel/vignette/entities/image"
+	u "github.com/lejeunel/vignette/entities/user"
 )
 
 type Response struct {

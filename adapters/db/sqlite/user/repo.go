@@ -9,9 +9,9 @@ import (
 
 	sq "github.com/Masterminds/squirrel"
 	"github.com/jmoiron/sqlx"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
+	u "github.com/lejeunel/vignette/entities/user"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type UserRepo struct {

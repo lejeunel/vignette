@@ -3,14 +3,14 @@ package collection
 import (
 	"testing"
 
-	grr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/group"
+	grr "github.com/lejeunel/vignette/adapters/db/sqlite/group"
 
-	prr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/profile"
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	grp "github.com/lejeunel/go-image-annotator/entities/group"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	prr "github.com/lejeunel/vignette/adapters/db/sqlite/profile"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	grp "github.com/lejeunel/vignette/entities/group"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

@@ -3,8 +3,8 @@ package bootstrap
 import (
 	"testing"
 
-	r "github.com/lejeunel/go-image-annotator/entities/role"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
+	r "github.com/lejeunel/vignette/entities/role"
+	fk "github.com/lejeunel/vignette/fakes"
 	"github.com/stretchr/testify/assert"
 )
 

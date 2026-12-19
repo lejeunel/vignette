@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"strings"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	im "github.com/lejeunel/vignette/entities/image"
+	u "github.com/lejeunel/vignette/entities/user"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 //go:embed sample-image.jpg

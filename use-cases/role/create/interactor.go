@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"slices"
 
-	rl "github.com/lejeunel/go-image-annotator/entities/role"
-	v "github.com/lejeunel/go-image-annotator/modules/string-validator"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	rl "github.com/lejeunel/vignette/entities/role"
+	v "github.com/lejeunel/vignette/modules/string-validator"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type Interactor struct {

@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"io"
 
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	e "github.com/lejeunel/vignette/shared/errors"
 
-	"github.com/lejeunel/go-image-annotator/modules/annotator/view"
+	"github.com/lejeunel/vignette/modules/annotator/view"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

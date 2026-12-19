@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"reflect"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	sauth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	im "github.com/lejeunel/vignette/entities/image"
+	sauth "github.com/lejeunel/vignette/modules/authorizer"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type Interface interface {

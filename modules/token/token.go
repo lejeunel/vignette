@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	tk "github.com/lejeunel/go-image-annotator/entities/token"
+	tk "github.com/lejeunel/vignette/entities/token"
 )
 
 type TokenVerifier interface {

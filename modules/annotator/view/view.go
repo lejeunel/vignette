@@ -1,8 +1,8 @@
 package view
 
 import (
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	m "github.com/lejeunel/go-image-annotator/entities/meta"
+	im "github.com/lejeunel/vignette/entities/image"
+	m "github.com/lejeunel/vignette/entities/meta"
 )
 
 type View interface {

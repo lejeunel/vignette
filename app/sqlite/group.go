@@ -1,14 +1,14 @@
 package sqlite
 
 import (
-	gi "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/group"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	grp "github.com/lejeunel/go-image-annotator/use-cases/group"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/update"
+	gi "github.com/lejeunel/vignette/adapters/db/sqlite/group"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	grp "github.com/lejeunel/vignette/use-cases/group"
+	"github.com/lejeunel/vignette/use-cases/group/create"
+	"github.com/lejeunel/vignette/use-cases/group/delete"
+	"github.com/lejeunel/vignette/use-cases/group/find"
+	"github.com/lejeunel/vignette/use-cases/group/list"
+	"github.com/lejeunel/vignette/use-cases/group/update"
 )
 
 func NewGroupInteractors(repo gi.GroupRepo, a auth.Interface) grp.Interactors {

@@ -9,15 +9,15 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	ig "github.com/lejeunel/go-image-annotator/modules/image-ingester"
-	s "github.com/lejeunel/go-image-annotator/shared"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	cp "github.com/lejeunel/go-image-annotator/use-cases/image/copy"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/raw"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/slice"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	im "github.com/lejeunel/vignette/entities/image"
+	ig "github.com/lejeunel/vignette/modules/image-ingester"
+	s "github.com/lejeunel/vignette/shared"
+	e "github.com/lejeunel/vignette/shared/errors"
+	cp "github.com/lejeunel/vignette/use-cases/image/copy"
+	"github.com/lejeunel/vignette/use-cases/image/delete"
+	"github.com/lejeunel/vignette/use-cases/image/raw"
+	"github.com/lejeunel/vignette/use-cases/image/slice"
 )
 
 func BuildImageResponse(image im.Image) models.Image {

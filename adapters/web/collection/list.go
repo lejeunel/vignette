@@ -6,16 +6,16 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
 
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	e "github.com/lejeunel/go-image-annotator/adapters/web/error"
-	pg "github.com/lejeunel/go-image-annotator/adapters/web/pagination"
-	rt "github.com/lejeunel/go-image-annotator/routes"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/list"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	e "github.com/lejeunel/vignette/adapters/web/error"
+	pg "github.com/lejeunel/vignette/adapters/web/pagination"
+	rt "github.com/lejeunel/vignette/routes"
+	pa "github.com/lejeunel/vignette/shared/pagination"
+	"github.com/lejeunel/vignette/use-cases/collection/list"
 )
 
 //go:embed preamble.md

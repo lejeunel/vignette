@@ -5,9 +5,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 func TestErrorOnFInd(t *testing.T) {

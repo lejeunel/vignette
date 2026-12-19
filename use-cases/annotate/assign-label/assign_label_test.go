@@ -5,13 +5,13 @@ import (
 	"time"
 
 	"github.com/jonboulle/clockwork"
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	an "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	u "github.com/lejeunel/vignette/entities/user"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

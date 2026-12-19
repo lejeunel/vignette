@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
+	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type Interactor struct {

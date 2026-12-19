@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	uuidw "github.com/lejeunel/go-image-annotator/shared/uuid"
+	e "github.com/lejeunel/vignette/shared/errors"
+	uuidw "github.com/lejeunel/vignette/shared/uuid"
 )
 
 type ImageId struct {

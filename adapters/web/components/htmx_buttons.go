@@ -3,8 +3,8 @@ package components
 import (
 	"fmt"
 
-	ic "github.com/lejeunel/go-image-annotator/adapters/web/icons"
-	s "github.com/lejeunel/go-image-annotator/adapters/web/styles"
+	ic "github.com/lejeunel/vignette/adapters/web/icons"
+	s "github.com/lejeunel/vignette/adapters/web/styles"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

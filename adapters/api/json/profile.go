@@ -4,9 +4,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	s "github.com/lejeunel/go-image-annotator/shared"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	s "github.com/lejeunel/vignette/shared"
 )
 
 type ProfilePresenter struct {

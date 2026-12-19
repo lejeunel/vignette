@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	"github.com/lejeunel/go-image-annotator/use-cases/user/update-privileges"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	"github.com/lejeunel/vignette/use-cases/user/update-privileges"
 )
 
 type EditUserPresenter struct {

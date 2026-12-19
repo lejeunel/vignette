@@ -3,14 +3,14 @@ package sqlite
 import (
 	"log/slog"
 
-	sqldb "github.com/lejeunel/go-image-annotator/adapters/db/sqlite"
-	"github.com/lejeunel/go-image-annotator/app"
-	"github.com/lejeunel/go-image-annotator/config"
+	sqldb "github.com/lejeunel/vignette/adapters/db/sqlite"
+	"github.com/lejeunel/vignette/app"
+	"github.com/lejeunel/vignette/config"
 
-	a "github.com/lejeunel/go-image-annotator/modules/annotator"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	fs "github.com/lejeunel/go-image-annotator/modules/file-store"
-	tk "github.com/lejeunel/go-image-annotator/modules/token"
+	a "github.com/lejeunel/vignette/modules/annotator"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	fs "github.com/lejeunel/vignette/modules/file-store"
+	tk "github.com/lejeunel/vignette/modules/token"
 )
 
 func NewAppFromEnv(logger *slog.Logger) app.App {

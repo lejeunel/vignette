@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"net/http"
 
-	api "github.com/lejeunel/go-image-annotator/adapters/api/server"
-	as "github.com/lejeunel/go-image-annotator/assets"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	api "github.com/lejeunel/vignette/adapters/api/server"
+	as "github.com/lejeunel/vignette/assets"
+	rt "github.com/lejeunel/vignette/routes"
 
 	"github.com/go-chi/chi/v5"
 )

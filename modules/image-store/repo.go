@@ -4,12 +4,12 @@ import (
 	"iter"
 	"time"
 
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	m "github.com/lejeunel/go-image-annotator/entities/meta"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	m "github.com/lejeunel/vignette/entities/meta"
+	u "github.com/lejeunel/vignette/entities/user"
+	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type AnnotationRepo interface {

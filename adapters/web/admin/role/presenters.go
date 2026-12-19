@@ -8,13 +8,13 @@ import (
 	"slices"
 	"strings"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	tb "github.com/lejeunel/go-image-annotator/adapters/web/builders/table"
-	se "github.com/lejeunel/go-image-annotator/adapters/web/components/select"
-	e "github.com/lejeunel/go-image-annotator/adapters/web/error"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	r "github.com/lejeunel/go-image-annotator/entities/role"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	tb "github.com/lejeunel/vignette/adapters/web/builders/table"
+	se "github.com/lejeunel/vignette/adapters/web/components/select"
+	e "github.com/lejeunel/vignette/adapters/web/error"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	r "github.com/lejeunel/vignette/entities/role"
 	. "maragu.dev/gomponents"
 )
 

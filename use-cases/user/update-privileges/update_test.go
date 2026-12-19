@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"testing"
 
-	grp "github.com/lejeunel/go-image-annotator/entities/group"
-	r "github.com/lejeunel/go-image-annotator/entities/role"
-	usr "github.com/lejeunel/go-image-annotator/entities/user"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	grp "github.com/lejeunel/vignette/entities/group"
+	r "github.com/lejeunel/vignette/entities/role"
+	usr "github.com/lejeunel/vignette/entities/user"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

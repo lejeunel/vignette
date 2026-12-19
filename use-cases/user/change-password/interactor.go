@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	pw "github.com/lejeunel/go-image-annotator/modules/password-validator"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	pw "github.com/lejeunel/vignette/modules/password-validator"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type TokenVerifier interface {

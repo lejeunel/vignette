@@ -1,15 +1,15 @@
 package collection
 
 import (
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/clone"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/find"
-	listclc "github.com/lejeunel/go-image-annotator/use-cases/collection/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/update"
-	listgrp "github.com/lejeunel/go-image-annotator/use-cases/group/list"
-	listpr "github.com/lejeunel/go-image-annotator/use-cases/profile/list-all"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	"github.com/lejeunel/vignette/use-cases/collection/clone"
+	"github.com/lejeunel/vignette/use-cases/collection/create"
+	"github.com/lejeunel/vignette/use-cases/collection/delete"
+	"github.com/lejeunel/vignette/use-cases/collection/find"
+	listclc "github.com/lejeunel/vignette/use-cases/collection/list"
+	"github.com/lejeunel/vignette/use-cases/collection/update"
+	listgrp "github.com/lejeunel/vignette/use-cases/group/list"
+	listpr "github.com/lejeunel/vignette/use-cases/profile/list-all"
 )
 
 type Server struct {

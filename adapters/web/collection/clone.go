@@ -3,14 +3,14 @@ package collection
 import (
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	se "github.com/lejeunel/go-image-annotator/adapters/web/components/select"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	s "github.com/lejeunel/go-image-annotator/adapters/web/shared"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/clone"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	se "github.com/lejeunel/vignette/adapters/web/components/select"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	s "github.com/lejeunel/vignette/adapters/web/shared"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	g "github.com/lejeunel/vignette/entities/group"
+	"github.com/lejeunel/vignette/use-cases/collection/clone"
 )
 
 func (s *Server) Clone(w http.ResponseWriter, r *http.Request) {

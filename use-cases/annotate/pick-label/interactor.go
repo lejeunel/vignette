@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 var defaultLabelCountLimit = 200

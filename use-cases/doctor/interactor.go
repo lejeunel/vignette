@@ -9,17 +9,17 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lejeunel/go-image-annotator/config"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	fs "github.com/lejeunel/go-image-annotator/modules/file-store"
-	ntf "github.com/lejeunel/go-image-annotator/modules/notifier"
-	pv "github.com/lejeunel/go-image-annotator/modules/password-validator"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	"github.com/lejeunel/vignette/config"
+	im "github.com/lejeunel/vignette/entities/image"
+	fs "github.com/lejeunel/vignette/modules/file-store"
+	ntf "github.com/lejeunel/vignette/modules/notifier"
+	pv "github.com/lejeunel/vignette/modules/password-validator"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"golang.org/x/sync/errgroup"
 )
 
 // probePayload is the content written to the file store by checkFileStore.
-var probePayload = []byte("go-image-annotator doctor probe")
+var probePayload = []byte("vignette doctor probe")
 
 type FileStoreProvider interface {
 	Get(config.Config) (fs.FileStore, error)

@@ -9,13 +9,13 @@ import (
 	"io"
 	"maps"
 
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	e "github.com/lejeunel/vignette/shared/errors"
 
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	g "github.com/lejeunel/go-image-annotator/globals"
-	q "github.com/lejeunel/go-image-annotator/modules/query"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	u "github.com/lejeunel/vignette/entities/user"
+	g "github.com/lejeunel/vignette/globals"
+	q "github.com/lejeunel/vignette/modules/query"
+	rt "github.com/lejeunel/vignette/routes"
 	"github.com/yuin/goldmark"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
@@ -35,16 +35,18 @@ const (
 	PageColumnSidebarMode
 )
 
+const defaultColumn = "flex flex-col w-full min-w-0 px-15"
+
 func (m PageColumnMode) Class() Node {
 	switch m {
 	case PageColumnThinMode:
-		return Class("flex flex-col w-250")
+		return Class(defaultColumn)
 	case PageColumnExpandMode:
-		return Class("flex flex-col w-full")
+		return Class(defaultColumn)
 	case PageColumnSidebarMode:
-		return Class("flex flex-col pt-10 pb-7 pl-30 w-290")
+		return Class("flex flex-col pt-10 pb-7 pl-25 pr-5 min-w-0 w-full")
 	default:
-		return Class("flex flex-col w-250")
+		return Class(defaultColumn)
 	}
 }
 
@@ -75,6 +77,7 @@ type PageBuilder struct {
 	SidebarEntries      map[string]cmp.SidebarEntry
 	SidebarEntriesOrder []string
 	markdownPreamble    string
+	markdownContent     string
 	postamble           string
 	content             Node
 	preamble            Node
@@ -168,6 +171,11 @@ func (b *PageBuilder) AddPreamble(preamble Node) *PageBuilder {
 	return b
 }
 
+func (b *PageBuilder) AddMarkdownContent(md string) *PageBuilder {
+	b.markdownContent = b.markdownToHTML(md)
+	return b
+}
+
 func (b *PageBuilder) AddMarkdownPreamble(md string) *PageBuilder {
 	b.markdownPreamble = b.markdownToHTML(md)
 	return b
@@ -225,6 +233,19 @@ func (b *PageBuilder) Render(w io.Writer) {
 			b.preamble)
 	}
 
+	if b.markdownContent != "" {
+		content = Div(
+			content,
+			Div(
+				Class("flex flex-col w-fit"),
+				Article(
+					Class("prose dark:prose-invert max-w-none mt-8 mb-4"),
+					Raw(b.markdownContent),
+				),
+			),
+		)
+	}
+
 	var postamble Node
 	if b.postamble != "" {
 		postamble = Div(Class("flex flex-col w-full mt-4"), cmp.Separator,
@@ -232,7 +253,7 @@ func (b *PageBuilder) Render(w io.Writer) {
 	}
 
 	content = Div(
-		Class("flex-1 flex flex-col items-center"),
+		Class("flex-1 min-w-0 flex flex-col items-center"),
 		Div(b.columnMode.Class(), content, b.content, postamble),
 	)
 

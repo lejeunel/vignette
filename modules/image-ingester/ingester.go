@@ -10,17 +10,17 @@ import (
 	"sync"
 
 	"github.com/jonboulle/clockwork"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	e "github.com/lejeunel/vignette/shared/errors"
 
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	m "github.com/lejeunel/go-image-annotator/entities/meta"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	ast "github.com/lejeunel/go-image-annotator/modules/file-store"
-	kv "github.com/lejeunel/go-image-annotator/modules/string-validator"
-	vv "github.com/lejeunel/go-image-annotator/modules/value-validator"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	m "github.com/lejeunel/vignette/entities/meta"
+	u "github.com/lejeunel/vignette/entities/user"
+	ast "github.com/lejeunel/vignette/modules/file-store"
+	kv "github.com/lejeunel/vignette/modules/string-validator"
+	vv "github.com/lejeunel/vignette/modules/value-validator"
 )
 
 type ImageSpecsDetector interface {

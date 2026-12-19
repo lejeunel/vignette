@@ -1,7 +1,7 @@
 package list
 
 import (
-	g "github.com/lejeunel/go-image-annotator/entities/group"
+	g "github.com/lejeunel/vignette/entities/group"
 )
 
 type OutputPort interface {

@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	sauth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	"github.com/lejeunel/go-image-annotator/use-cases/annotate/auth"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	sauth "github.com/lejeunel/vignette/modules/authorizer"
+	e "github.com/lejeunel/vignette/shared/errors"
+	"github.com/lejeunel/vignette/use-cases/annotate/auth"
 )
 
 type Interface interface {

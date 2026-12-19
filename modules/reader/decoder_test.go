@@ -7,7 +7,7 @@ import (
 	"io"
 	"testing"
 
-	st "github.com/lejeunel/go-image-annotator/shared/testing"
+	st "github.com/lejeunel/vignette/shared/testing"
 	"github.com/stretchr/testify/assert"
 )
 

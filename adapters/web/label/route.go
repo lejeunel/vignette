@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	rt "github.com/lejeunel/vignette/routes"
 )
 
 func (s *Server) Route(r chi.Router,

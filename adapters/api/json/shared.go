@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	s "github.com/lejeunel/go-image-annotator/shared"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	"github.com/lejeunel/go-image-annotator/shared/pagination"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	s "github.com/lejeunel/vignette/shared"
+	e "github.com/lejeunel/vignette/shared/errors"
+	"github.com/lejeunel/vignette/shared/pagination"
 )
 
 func BuildPaginationResponse(p pagination.Pagination) models.Pagination {

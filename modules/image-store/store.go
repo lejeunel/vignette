@@ -6,12 +6,12 @@ import (
 	"iter"
 	"strings"
 
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	fs "github.com/lejeunel/go-image-annotator/modules/file-store"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	fs "github.com/lejeunel/vignette/modules/file-store"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
 func New(

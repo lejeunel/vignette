@@ -3,8 +3,8 @@ package fake
 import (
 	"context"
 
-	rl "github.com/lejeunel/go-image-annotator/entities/role"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
+	rl "github.com/lejeunel/vignette/entities/role"
+	u "github.com/lejeunel/vignette/entities/user"
 )
 
 type Auth struct {

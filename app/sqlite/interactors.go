@@ -4,19 +4,19 @@ import (
 	"crypto/sha256"
 	"log/slog"
 
-	itr "github.com/lejeunel/go-image-annotator/app/interactors"
-	cfg "github.com/lejeunel/go-image-annotator/config"
-	"github.com/lejeunel/go-image-annotator/modules/authorizer"
+	itr "github.com/lejeunel/vignette/app/interactors"
+	cfg "github.com/lejeunel/vignette/config"
+	"github.com/lejeunel/vignette/modules/authorizer"
 
-	tra "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/transactors"
-	aig "github.com/lejeunel/go-image-annotator/modules/archive-ingester"
-	ev "github.com/lejeunel/go-image-annotator/modules/email-validator"
-	el "github.com/lejeunel/go-image-annotator/modules/event-logger"
-	iig "github.com/lejeunel/go-image-annotator/modules/image-ingester"
-	jq "github.com/lejeunel/go-image-annotator/modules/job-queue"
-	pv "github.com/lejeunel/go-image-annotator/modules/password-validator"
-	rea "github.com/lejeunel/go-image-annotator/modules/reader"
-	tk "github.com/lejeunel/go-image-annotator/modules/token"
+	tra "github.com/lejeunel/vignette/adapters/db/sqlite/transactors"
+	aig "github.com/lejeunel/vignette/modules/archive-ingester"
+	ev "github.com/lejeunel/vignette/modules/email-validator"
+	el "github.com/lejeunel/vignette/modules/event-logger"
+	iig "github.com/lejeunel/vignette/modules/image-ingester"
+	jq "github.com/lejeunel/vignette/modules/job-queue"
+	pv "github.com/lejeunel/vignette/modules/password-validator"
+	rea "github.com/lejeunel/vignette/modules/reader"
+	tk "github.com/lejeunel/vignette/modules/token"
 )
 
 func BuildInteractors(

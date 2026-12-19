@@ -3,7 +3,7 @@ package forgot_password
 import (
 	"time"
 
-	usr "github.com/lejeunel/go-image-annotator/entities/user"
+	usr "github.com/lejeunel/vignette/entities/user"
 )
 
 type Repo interface {

@@ -3,13 +3,13 @@ package server
 import (
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/json"
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	"github.com/lejeunel/go-image-annotator/shared"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
-	"github.com/lejeunel/go-image-annotator/use-cases/user/create"
-	upd "github.com/lejeunel/go-image-annotator/use-cases/user/update-privileges"
+	"github.com/lejeunel/vignette/adapters/api/json"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	u "github.com/lejeunel/vignette/entities/user"
+	"github.com/lejeunel/vignette/shared"
+	pa "github.com/lejeunel/vignette/shared/pagination"
+	"github.com/lejeunel/vignette/use-cases/user/create"
+	upd "github.com/lejeunel/vignette/use-cases/user/update-privileges"
 )
 
 func (s *Server) CreateUser(w http.ResponseWriter, r *http.Request) {

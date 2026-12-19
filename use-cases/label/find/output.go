@@ -1,7 +1,7 @@
 package find
 
 import (
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
+	lbl "github.com/lejeunel/vignette/entities/label"
 )
 
 type OutputPort interface {

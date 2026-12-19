@@ -1,16 +1,16 @@
 package user
 
 import (
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	cpw "github.com/lejeunel/go-image-annotator/use-cases/user/change-password"
-	"github.com/lejeunel/go-image-annotator/use-cases/user/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/user/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/user/find"
-	fp "github.com/lejeunel/go-image-annotator/use-cases/user/forgot-password"
-	"github.com/lejeunel/go-image-annotator/use-cases/user/list"
-	rat "github.com/lejeunel/go-image-annotator/use-cases/user/renew-access-token"
-	rfpw "github.com/lejeunel/go-image-annotator/use-cases/user/reset-forgotten-password"
-	upr "github.com/lejeunel/go-image-annotator/use-cases/user/update-privileges"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	cpw "github.com/lejeunel/vignette/use-cases/user/change-password"
+	"github.com/lejeunel/vignette/use-cases/user/create"
+	"github.com/lejeunel/vignette/use-cases/user/delete"
+	"github.com/lejeunel/vignette/use-cases/user/find"
+	fp "github.com/lejeunel/vignette/use-cases/user/forgot-password"
+	"github.com/lejeunel/vignette/use-cases/user/list"
+	rat "github.com/lejeunel/vignette/use-cases/user/renew-access-token"
+	rfpw "github.com/lejeunel/vignette/use-cases/user/reset-forgotten-password"
+	upr "github.com/lejeunel/vignette/use-cases/user/update-privileges"
 )
 
 type Interactors struct {

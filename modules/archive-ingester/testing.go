@@ -1,7 +1,7 @@
 package ingester
 
 import (
-	ii "github.com/lejeunel/go-image-annotator/modules/image-ingester"
+	ii "github.com/lejeunel/vignette/modules/image-ingester"
 )
 
 type FakeImageIngester struct {

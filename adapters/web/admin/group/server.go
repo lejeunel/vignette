@@ -1,8 +1,8 @@
 package group
 
 import (
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	g "github.com/lejeunel/go-image-annotator/use-cases/group"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	g "github.com/lejeunel/vignette/use-cases/group"
 )
 
 type Server struct {

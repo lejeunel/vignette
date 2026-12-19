@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/create"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	"github.com/lejeunel/vignette/use-cases/group/create"
 )
 
 type CreateGroupPresenter struct {

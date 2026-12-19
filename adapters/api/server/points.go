@@ -3,8 +3,8 @@ package server
 import (
 	"fmt"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	an "github.com/lejeunel/vignette/entities/annotation"
 )
 
 // pointsFromModel converts API points into domain points. Each point must

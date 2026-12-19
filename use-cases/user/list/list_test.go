@@ -3,10 +3,10 @@ package list
 import (
 	"testing"
 
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
+	u "github.com/lejeunel/vignette/entities/user"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pag "github.com/lejeunel/vignette/shared/pagination"
 	"github.com/stretchr/testify/assert"
 )
 

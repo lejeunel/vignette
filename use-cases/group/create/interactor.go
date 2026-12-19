@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	v "github.com/lejeunel/go-image-annotator/modules/string-validator"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	g "github.com/lejeunel/vignette/entities/group"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	v "github.com/lejeunel/vignette/modules/string-validator"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type Interactor struct {

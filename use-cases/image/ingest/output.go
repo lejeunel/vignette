@@ -1,7 +1,7 @@
 package ingest
 
 import (
-	ing "github.com/lejeunel/go-image-annotator/modules/image-ingester"
+	ing "github.com/lejeunel/vignette/modules/image-ingester"
 )
 
 type OutputPort interface {

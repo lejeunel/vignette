@@ -3,8 +3,8 @@ package server
 import (
 	"net/http"
 
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	u "github.com/lejeunel/vignette/entities/user"
+	rt "github.com/lejeunel/vignette/routes"
 )
 
 // Middleware is the standard net/http middleware signature.

@@ -4,12 +4,12 @@ import (
 	"context"
 	"fmt"
 
-	rl "github.com/lejeunel/go-image-annotator/entities/role"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	a "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	ev "github.com/lejeunel/go-image-annotator/modules/email-validator"
-	pw "github.com/lejeunel/go-image-annotator/modules/password-validator"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	rl "github.com/lejeunel/vignette/entities/role"
+	u "github.com/lejeunel/vignette/entities/user"
+	a "github.com/lejeunel/vignette/modules/authorizer"
+	ev "github.com/lejeunel/vignette/modules/email-validator"
+	pw "github.com/lejeunel/vignette/modules/password-validator"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type PasswordHasher interface {

@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	m "github.com/lejeunel/go-image-annotator/entities/meta"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	st "github.com/lejeunel/go-image-annotator/shared/testing"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	m "github.com/lejeunel/vignette/entities/meta"
+	e "github.com/lejeunel/vignette/shared/errors"
+	st "github.com/lejeunel/vignette/shared/testing"
 	"github.com/stretchr/testify/assert"
 )
 

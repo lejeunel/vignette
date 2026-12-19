@@ -1,8 +1,8 @@
 package fake
 
 import (
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	qu "github.com/lejeunel/go-image-annotator/modules/query"
+	im "github.com/lejeunel/vignette/entities/image"
+	qu "github.com/lejeunel/vignette/modules/query"
 )
 
 type FilterValidator struct {

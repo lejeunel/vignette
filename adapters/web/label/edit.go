@@ -3,8 +3,8 @@ package label
 import (
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/update"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	"github.com/lejeunel/vignette/use-cases/label/update"
 )
 
 type EditLabelPresenter struct {

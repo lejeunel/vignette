@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	u "github.com/lejeunel/vignette/entities/user"
 )
 
 type DeleteUserPresenter struct {

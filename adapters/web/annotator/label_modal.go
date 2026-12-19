@@ -5,7 +5,7 @@ import (
 	_ "embed"
 	"text/template"
 
-	s "github.com/lejeunel/go-image-annotator/adapters/web/components/select"
+	s "github.com/lejeunel/vignette/adapters/web/components/select"
 )
 
 //go:embed templates/label_modal.html

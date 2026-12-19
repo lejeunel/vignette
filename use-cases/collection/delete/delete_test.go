@@ -4,11 +4,11 @@ import (
 	"context"
 	"testing"
 
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	grp "github.com/lejeunel/go-image-annotator/entities/group"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	grp "github.com/lejeunel/vignette/entities/group"
+	u "github.com/lejeunel/vignette/entities/user"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

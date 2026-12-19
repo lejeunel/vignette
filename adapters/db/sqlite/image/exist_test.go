@@ -3,9 +3,9 @@ package image
 import (
 	"testing"
 
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	im "github.com/lejeunel/vignette/entities/image"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

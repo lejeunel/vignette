@@ -3,7 +3,7 @@ package error
 import (
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
 )
 
 type ErrorPresenter struct {

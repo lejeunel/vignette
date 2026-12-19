@@ -3,8 +3,8 @@ package builders
 import (
 	"io"
 
-	s "github.com/lejeunel/go-image-annotator/adapters/web/styles"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	s "github.com/lejeunel/vignette/adapters/web/styles"
+	rt "github.com/lejeunel/vignette/routes"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

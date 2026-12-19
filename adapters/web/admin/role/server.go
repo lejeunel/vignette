@@ -1,8 +1,8 @@
 package role
 
 import (
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	r "github.com/lejeunel/go-image-annotator/use-cases/role"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	r "github.com/lejeunel/vignette/use-cases/role"
 )
 
 type Auth interface {

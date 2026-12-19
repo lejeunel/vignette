@@ -5,12 +5,12 @@ import (
 	"net/http"
 	"slices"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	se "github.com/lejeunel/go-image-annotator/adapters/web/components/select"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/update"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	se "github.com/lejeunel/vignette/adapters/web/components/select"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	"github.com/lejeunel/vignette/use-cases/profile/update"
 )
 
 type EditProfilePresenter struct {

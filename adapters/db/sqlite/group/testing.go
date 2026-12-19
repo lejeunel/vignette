@@ -1,7 +1,7 @@
 package group
 
 import (
-	g "github.com/lejeunel/go-image-annotator/entities/group"
+	g "github.com/lejeunel/vignette/entities/group"
 )
 
 func CreateGroup(repo GroupRepo, name string) (*g.Group, error) {

@@ -1,7 +1,7 @@
 package find
 
 import (
-	t "github.com/lejeunel/go-image-annotator/entities/task"
+	t "github.com/lejeunel/vignette/entities/task"
 )
 
 type TaskFinder interface {

@@ -8,8 +8,8 @@ import (
 
 	"github.com/fatih/color"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	dr "github.com/lejeunel/go-image-annotator/use-cases/doctor"
+	im "github.com/lejeunel/vignette/entities/image"
+	dr "github.com/lejeunel/vignette/use-cases/doctor"
 )
 
 var (

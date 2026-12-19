@@ -3,7 +3,7 @@ package collection
 import (
 	"time"
 
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
+	clc "github.com/lejeunel/vignette/entities/collection"
 )
 
 func CreateCollection(repo CollectionRepo, name string) (*clc.Collection, error) {

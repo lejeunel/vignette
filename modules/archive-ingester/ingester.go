@@ -4,9 +4,9 @@ import (
 	"archive/zip"
 	"fmt"
 
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	ii "github.com/lejeunel/go-image-annotator/modules/image-ingester"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	ii "github.com/lejeunel/vignette/modules/image-ingester"
 )
 
 type ImageIngester interface {

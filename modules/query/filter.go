@@ -3,7 +3,7 @@ package query
 import (
 	"fmt"
 
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"go.tomakado.io/dumbql"
 	"go.tomakado.io/dumbql/query"
 	"go.tomakado.io/dumbql/schema"

@@ -4,16 +4,16 @@ import (
 	"encoding/json"
 	"net/http"
 
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	e "github.com/lejeunel/vignette/shared/errors"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	v "github.com/lejeunel/go-image-annotator/modules/annotator/view"
-	addbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-bbox"
-	addpoly "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-polygon"
-	addlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/assign-label"
-	updbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/modify-bbox"
-	updpoly "github.com/lejeunel/go-image-annotator/use-cases/annotate/modify-polygon"
-	updlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/update-label"
+	im "github.com/lejeunel/vignette/entities/image"
+	v "github.com/lejeunel/vignette/modules/annotator/view"
+	addbox "github.com/lejeunel/vignette/use-cases/annotate/add-bbox"
+	addpoly "github.com/lejeunel/vignette/use-cases/annotate/add-polygon"
+	addlbl "github.com/lejeunel/vignette/use-cases/annotate/assign-label"
+	updbox "github.com/lejeunel/vignette/use-cases/annotate/modify-bbox"
+	updpoly "github.com/lejeunel/vignette/use-cases/annotate/modify-polygon"
+	updlbl "github.com/lejeunel/vignette/use-cases/annotate/update-label"
 )
 
 type AnnotoriousPresenter struct {

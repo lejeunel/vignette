@@ -7,9 +7,9 @@ import (
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 
-	ntf "github.com/lejeunel/go-image-annotator/modules/notifier"
-	rt "github.com/lejeunel/go-image-annotator/routes"
-	fpw "github.com/lejeunel/go-image-annotator/use-cases/user/forgot-password"
+	ntf "github.com/lejeunel/vignette/modules/notifier"
+	rt "github.com/lejeunel/vignette/routes"
+	fpw "github.com/lejeunel/vignette/use-cases/user/forgot-password"
 )
 
 type NotifyPasswordResetPresenter struct {

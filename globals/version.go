@@ -4,9 +4,9 @@ var (
 	Version     = "dev"
 	Commit      = "unknown"
 	Date        = "unknown"
-	RepoURL     = "https://github.com/lejeunel/go-image-annotator"
-	DocsURL     = "https://lejeunel.github.io/go-image-annotator/"
-	PackageName = "go-image-annotator"
+	RepoURL     = "https://github.com/lejeunel/vignette"
+	DocsURL     = "https://lejeunel.github.io/vignette/"
+	PackageName = "vignette"
 	AppName     = "ImageAnnotator"
 )
 

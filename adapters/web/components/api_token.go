@@ -7,8 +7,8 @@ import (
 	"io"
 	"net/http"
 
-	au "github.com/lejeunel/go-image-annotator/modules/token"
-	rt "github.com/lejeunel/go-image-annotator/use-cases/user/renew-access-token"
+	au "github.com/lejeunel/vignette/modules/token"
+	rt "github.com/lejeunel/vignette/use-cases/user/renew-access-token"
 )
 
 //go:embed templates/api_token_display.html

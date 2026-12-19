@@ -3,12 +3,12 @@ package auth
 import (
 	"log/slog"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	cfg "github.com/lejeunel/go-image-annotator/config"
-	ntf "github.com/lejeunel/go-image-annotator/modules/notifier"
-	sm "github.com/lejeunel/go-image-annotator/shared/session"
-	reqpw "github.com/lejeunel/go-image-annotator/use-cases/user/forgot-password"
-	respw "github.com/lejeunel/go-image-annotator/use-cases/user/reset-forgotten-password"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	cfg "github.com/lejeunel/vignette/config"
+	ntf "github.com/lejeunel/vignette/modules/notifier"
+	sm "github.com/lejeunel/vignette/shared/session"
+	reqpw "github.com/lejeunel/vignette/use-cases/user/forgot-password"
+	respw "github.com/lejeunel/vignette/use-cases/user/reset-forgotten-password"
 )
 
 type Server struct {

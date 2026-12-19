@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/mail"
 
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type EmailValidator interface {

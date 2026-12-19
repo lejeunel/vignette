@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type Interactor struct {

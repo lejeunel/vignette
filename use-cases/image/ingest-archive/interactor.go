@@ -8,16 +8,16 @@ import (
 
 	"github.com/jonboulle/clockwork"
 
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	ev "github.com/lejeunel/go-image-annotator/entities/event"
-	t "github.com/lejeunel/go-image-annotator/entities/task"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	aig "github.com/lejeunel/go-image-annotator/modules/archive-ingester"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	el "github.com/lejeunel/go-image-annotator/modules/event-logger"
-	iig "github.com/lejeunel/go-image-annotator/modules/image-ingester"
-	jq "github.com/lejeunel/go-image-annotator/modules/job-queue"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	ev "github.com/lejeunel/vignette/entities/event"
+	t "github.com/lejeunel/vignette/entities/task"
+	u "github.com/lejeunel/vignette/entities/user"
+	aig "github.com/lejeunel/vignette/modules/archive-ingester"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	el "github.com/lejeunel/vignette/modules/event-logger"
+	iig "github.com/lejeunel/vignette/modules/image-ingester"
+	jq "github.com/lejeunel/vignette/modules/job-queue"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type Auth interface {

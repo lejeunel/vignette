@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"net/http"
 
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	l "github.com/lejeunel/go-image-annotator/entities/label"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/create"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	l "github.com/lejeunel/vignette/entities/label"
+	"github.com/lejeunel/vignette/use-cases/label/create"
 )
 
 type CreateLabelPresenter struct {

@@ -1,9 +1,9 @@
 package role
 
 import (
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
 
-	ro "github.com/lejeunel/go-image-annotator/entities/role"
+	ro "github.com/lejeunel/vignette/entities/role"
 )
 
 func CreateRole(repo RoleRepo, name string) (*ro.Role, error) {

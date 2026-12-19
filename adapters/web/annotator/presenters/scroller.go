@@ -1,8 +1,8 @@
 package presenters
 
 import (
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	v "github.com/lejeunel/go-image-annotator/modules/annotator/view"
+	im "github.com/lejeunel/vignette/entities/image"
+	v "github.com/lejeunel/vignette/modules/annotator/view"
 )
 
 func MakeScrollerButtons(adj im.AdjacentImages) v.ScrollerButtons {

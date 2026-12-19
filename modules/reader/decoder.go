@@ -7,7 +7,7 @@ import (
 	_ "image/png"
 	"io"
 
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type Base64ImageDecoder struct {

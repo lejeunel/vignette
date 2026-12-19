@@ -3,8 +3,8 @@ package fake
 import (
 	"slices"
 
-	rl "github.com/lejeunel/go-image-annotator/entities/role"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	rl "github.com/lejeunel/vignette/entities/role"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type RoleRepo struct {

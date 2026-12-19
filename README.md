@@ -1,49 +1,50 @@
-# Image Annotator
+# Vignette
 
-A simple web application
-to manage, store, and annotate images using bounding boxes
-built in [Go](https://go.dev/).
+A web application
+to manage, store, and annotate images collaboratively.
+Built in [Go](https://go.dev/).
 
 ## Goals
 
 - Store and organize images in collections
-- Annotate images through a simple web interface
+- Annotate images with boxes, polygons, image-wise labels, and
+  custom meta-data
+- Filter and sort images using a custom search syntax
 
 ## Features
 
-- Simple web frontend to add bounding boxes
-- HTTP/REST API to (among other things):
-  - Add new annotation labels
-  - Ingest images into collections
-  - Add bounding box annotations
-    
+- Web frontend
+- HTTP/REST API
+- Authenticate users thourgh OAuth
+- Role-Based Access Control (RBAC)
+
 ## Usage
 
 This application stores meta and raw-data on a SQLite database
 stored on the local filesystem. For example, set its path to:
 
 ``` sh
-GOIA_LOCAL_ARTEFACT_PATH=/home/user/.cache/go-image-annotator
+VNT_LOCAL_ARTEFACT_PATH=/home/user/.cache/vignette
 ```
 
 Next, define a URI where raw images will be stored. 
 For instance, to store images on the local file-system, use:
 
 ``` sh
-GOIA_IMAGES_URI=file:///home/user/.cache/go-image-annotator/images
+VNT_IMAGES_URI=file:///home/user/.cache/vignette/images
 ```
 
 Next, you must define initial credentials for the admin user, e.g.
 
 ``` sh
-GOIA_INITIAL_ADMIN_EMAIL=user@mail.com
-GOIA_INITIAL_ADMIN_PASSWORD=sup3rs3cre7p455w0rd
+VNT_INITIAL_ADMIN_EMAIL=user@mail.com
+VNT_INITIAL_ADMIN_PASSWORD=sup3rs3cre7p455w0rd
 ```
 
 Last, launch the server with:
 
 ``` sh
-go-image-annotator serve
+vignette serve
 ```
 
 ## Building
@@ -68,7 +69,7 @@ provide basic CLI functions to get started quickly.
 First, create a new collection that will hold images:
 
 ``` sh
-./go-image-annotator create-collection my-new-collection
+./vignette create-collection my-new-collection
 ```
 
 ### Run web server
@@ -76,7 +77,7 @@ First, create a new collection that will hold images:
 You may then launch the web server on port `8001` with:
 
 ``` sh
-./go-image-annotator serve -p 8001
+./vignette serve -p 8001
 ```
 
 ## Development dependencies

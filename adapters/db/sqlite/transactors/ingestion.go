@@ -4,14 +4,14 @@ import (
 	"fmt"
 
 	"github.com/jmoiron/sqlx"
-	an "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/annotation"
-	clc "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/collection"
-	im "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/image"
-	lbl "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/label"
-	md "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/metadata"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	in "github.com/lejeunel/go-image-annotator/modules/image-ingester"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	an "github.com/lejeunel/vignette/adapters/db/sqlite/annotation"
+	clc "github.com/lejeunel/vignette/adapters/db/sqlite/collection"
+	im "github.com/lejeunel/vignette/adapters/db/sqlite/image"
+	lbl "github.com/lejeunel/vignette/adapters/db/sqlite/label"
+	md "github.com/lejeunel/vignette/adapters/db/sqlite/metadata"
+	fk "github.com/lejeunel/vignette/fakes"
+	in "github.com/lejeunel/vignette/modules/image-ingester"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type IngestionTransactor struct{ db *sqlx.DB }

@@ -3,13 +3,13 @@ package cmd
 import (
 	"log/slog"
 
-	db "github.com/lejeunel/go-image-annotator/adapters/db/sqlite"
-	app "github.com/lejeunel/go-image-annotator/app/sqlite"
-	"github.com/lejeunel/go-image-annotator/config"
-	fs "github.com/lejeunel/go-image-annotator/modules/file-store"
-	ntf "github.com/lejeunel/go-image-annotator/modules/notifier"
-	pv "github.com/lejeunel/go-image-annotator/modules/password-validator"
-	dr "github.com/lejeunel/go-image-annotator/use-cases/doctor"
+	db "github.com/lejeunel/vignette/adapters/db/sqlite"
+	app "github.com/lejeunel/vignette/app/sqlite"
+	"github.com/lejeunel/vignette/config"
+	fs "github.com/lejeunel/vignette/modules/file-store"
+	ntf "github.com/lejeunel/vignette/modules/notifier"
+	pv "github.com/lejeunel/vignette/modules/password-validator"
+	dr "github.com/lejeunel/vignette/use-cases/doctor"
 )
 
 type FromEnvConfigProvider struct{}

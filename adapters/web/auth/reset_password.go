@@ -4,10 +4,10 @@ import (
 	"log/slog"
 	"net/http"
 
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	rt "github.com/lejeunel/go-image-annotator/routes"
-	rfpw "github.com/lejeunel/go-image-annotator/use-cases/user/reset-forgotten-password"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	rt "github.com/lejeunel/vignette/routes"
+	rfpw "github.com/lejeunel/vignette/use-cases/user/reset-forgotten-password"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

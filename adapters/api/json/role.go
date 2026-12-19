@@ -4,9 +4,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	rl "github.com/lejeunel/go-image-annotator/entities/role"
-	s "github.com/lejeunel/go-image-annotator/shared"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	rl "github.com/lejeunel/vignette/entities/role"
+	s "github.com/lejeunel/vignette/shared"
 )
 
 func MakeRoleResponse(role rl.Role) models.Role {

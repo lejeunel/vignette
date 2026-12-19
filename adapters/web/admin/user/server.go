@@ -1,10 +1,10 @@
 package user
 
 import (
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	g "github.com/lejeunel/go-image-annotator/use-cases/group"
-	r "github.com/lejeunel/go-image-annotator/use-cases/role"
-	u "github.com/lejeunel/go-image-annotator/use-cases/user"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	g "github.com/lejeunel/vignette/use-cases/group"
+	r "github.com/lejeunel/vignette/use-cases/role"
+	u "github.com/lejeunel/vignette/use-cases/user"
 )
 
 type Server struct {

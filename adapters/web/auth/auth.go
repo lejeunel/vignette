@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	rt "github.com/lejeunel/vignette/routes"
 	"github.com/markbates/goth/gothic"
 )
 

@@ -2,11 +2,11 @@ package image
 
 import (
 	"github.com/jmoiron/sqlx"
-	c "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/collection"
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
+	c "github.com/lejeunel/vignette/adapters/db/sqlite/collection"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	fk "github.com/lejeunel/vignette/fakes"
 )
 
 func BaseSetup() (ImageRepo, *sqlx.DB) {

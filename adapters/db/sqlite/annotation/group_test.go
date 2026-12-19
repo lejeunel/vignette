@@ -3,7 +3,7 @@ package annotation
 import (
 	"testing"
 
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
 	"github.com/stretchr/testify/assert"
 )
 

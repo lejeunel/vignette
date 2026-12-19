@@ -1,6 +1,6 @@
 package doctor
 
-import im "github.com/lejeunel/go-image-annotator/entities/image"
+import im "github.com/lejeunel/vignette/entities/image"
 
 type OutputPort interface {
 	PresentExam(Response)

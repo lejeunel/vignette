@@ -3,7 +3,7 @@ package shared
 import (
 	"fmt"
 
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	rt "github.com/lejeunel/vignette/routes"
 )
 
 func MakeNewTaskMessage() string {

@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	sauth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	kv "github.com/lejeunel/go-image-annotator/modules/string-validator"
-	vv "github.com/lejeunel/go-image-annotator/modules/value-validator"
+	im "github.com/lejeunel/vignette/entities/image"
+	sauth "github.com/lejeunel/vignette/modules/authorizer"
+	kv "github.com/lejeunel/vignette/modules/string-validator"
+	vv "github.com/lejeunel/vignette/modules/value-validator"
 )
 
 type Interface interface {

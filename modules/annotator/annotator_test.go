@@ -3,12 +3,12 @@ package annotator
 import (
 	"testing"
 
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	addbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-bbox"
-	updlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/update-label"
+	an "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	addbox "github.com/lejeunel/vignette/use-cases/annotate/add-bbox"
+	updlbl "github.com/lejeunel/vignette/use-cases/annotate/update-label"
 	"github.com/stretchr/testify/assert"
 )
 

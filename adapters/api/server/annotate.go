@@ -3,12 +3,12 @@ package server
 import (
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/json"
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	addbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-bbox"
-	addply "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-polygon"
-	addlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/assign-label"
-	updlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/update-label"
+	"github.com/lejeunel/vignette/adapters/api/json"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	addbox "github.com/lejeunel/vignette/use-cases/annotate/add-bbox"
+	addply "github.com/lejeunel/vignette/use-cases/annotate/add-polygon"
+	addlbl "github.com/lejeunel/vignette/use-cases/annotate/assign-label"
+	updlbl "github.com/lejeunel/vignette/use-cases/annotate/update-label"
 )
 
 func (s *Server) AddBoundingBox(w http.ResponseWriter, r *http.Request) {

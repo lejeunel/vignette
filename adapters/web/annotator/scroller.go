@@ -1,10 +1,10 @@
 package annotator
 
 import (
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	"github.com/lejeunel/go-image-annotator/modules/annotator/view"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	im "github.com/lejeunel/vignette/entities/image"
+	"github.com/lejeunel/vignette/modules/annotator/view"
+	rt "github.com/lejeunel/vignette/routes"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"

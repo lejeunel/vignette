@@ -1,13 +1,13 @@
 package collection
 
 import (
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/clone"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/update"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	"github.com/lejeunel/vignette/use-cases/collection/clone"
+	"github.com/lejeunel/vignette/use-cases/collection/create"
+	"github.com/lejeunel/vignette/use-cases/collection/delete"
+	"github.com/lejeunel/vignette/use-cases/collection/find"
+	"github.com/lejeunel/vignette/use-cases/collection/list"
+	"github.com/lejeunel/vignette/use-cases/collection/update"
 )
 
 type Interactors struct {

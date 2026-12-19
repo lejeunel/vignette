@@ -3,12 +3,12 @@ package image
 import (
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	htmx "github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	rt "github.com/lejeunel/go-image-annotator/routes"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/slice"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	htmx "github.com/lejeunel/vignette/adapters/web/htmx"
+	im "github.com/lejeunel/vignette/entities/image"
+	rt "github.com/lejeunel/vignette/routes"
+	"github.com/lejeunel/vignette/use-cases/image/slice"
 )
 
 type SlicePresenter struct {

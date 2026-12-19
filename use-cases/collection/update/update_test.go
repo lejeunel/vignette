@@ -3,11 +3,11 @@ package update
 import (
 	"testing"
 
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	g "github.com/lejeunel/vignette/entities/group"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

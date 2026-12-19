@@ -78,3 +78,4 @@
 @source "../shared/html/**/.go";
 @source "../adapters/web/**/.go"
 @source "../adapters/web/**/.html"
+@source not "./logo.svg"

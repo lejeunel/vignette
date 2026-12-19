@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	rt "github.com/lejeunel/go-image-annotator/routes"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/delete"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	rt "github.com/lejeunel/vignette/routes"
+	"github.com/lejeunel/vignette/use-cases/image/delete"
 )
 
 type DeleteImagePresenter struct {

@@ -1,8 +1,8 @@
 package ingest
 
 import (
-	ing "github.com/lejeunel/go-image-annotator/modules/archive-ingester"
-	t "github.com/lejeunel/go-image-annotator/shared/testing"
+	ing "github.com/lejeunel/vignette/modules/archive-ingester"
+	t "github.com/lejeunel/vignette/shared/testing"
 )
 
 type FakeIngester struct {

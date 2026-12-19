@@ -5,13 +5,13 @@ import (
 	"io"
 	"strings"
 
-	"github.com/lejeunel/go-image-annotator/config"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	fs "github.com/lejeunel/go-image-annotator/modules/file-store"
-	ntf "github.com/lejeunel/go-image-annotator/modules/notifier"
-	pv "github.com/lejeunel/go-image-annotator/modules/password-validator"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	"github.com/lejeunel/vignette/config"
+	im "github.com/lejeunel/vignette/entities/image"
+	fk "github.com/lejeunel/vignette/fakes"
+	fs "github.com/lejeunel/vignette/modules/file-store"
+	ntf "github.com/lejeunel/vignette/modules/notifier"
+	pv "github.com/lejeunel/vignette/modules/password-validator"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type FakeConfigProvider struct {

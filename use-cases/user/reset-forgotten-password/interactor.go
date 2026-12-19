@@ -5,8 +5,8 @@ import (
 	"fmt"
 
 	"github.com/jonboulle/clockwork"
-	tk "github.com/lejeunel/go-image-annotator/modules/token"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	tk "github.com/lejeunel/vignette/modules/token"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type PasswordValidator interface {

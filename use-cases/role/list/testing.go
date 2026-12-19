@@ -1,8 +1,8 @@
 package list
 
 import (
-	r "github.com/lejeunel/go-image-annotator/entities/role"
-	t "github.com/lejeunel/go-image-annotator/shared/testing"
+	r "github.com/lejeunel/vignette/entities/role"
+	t "github.com/lejeunel/vignette/shared/testing"
 )
 
 type FakePresenter struct {

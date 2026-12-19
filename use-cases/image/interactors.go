@@ -1,16 +1,16 @@
 package image
 
 import (
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	cp "github.com/lejeunel/go-image-annotator/use-cases/image/copy"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/ingest"
-	aig "github.com/lejeunel/go-image-annotator/use-cases/image/ingest-archive"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/raw"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/scroll"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/slice"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	cp "github.com/lejeunel/vignette/use-cases/image/copy"
+	"github.com/lejeunel/vignette/use-cases/image/delete"
+	"github.com/lejeunel/vignette/use-cases/image/find"
+	"github.com/lejeunel/vignette/use-cases/image/ingest"
+	aig "github.com/lejeunel/vignette/use-cases/image/ingest-archive"
+	"github.com/lejeunel/vignette/use-cases/image/list"
+	"github.com/lejeunel/vignette/use-cases/image/raw"
+	"github.com/lejeunel/vignette/use-cases/image/scroll"
+	"github.com/lejeunel/vignette/use-cases/image/slice"
 )
 
 type Interactors struct {

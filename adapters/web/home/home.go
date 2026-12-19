@@ -6,9 +6,9 @@ import (
 
 	_ "embed"
 
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
 )
 
 //go:embed text.md
@@ -25,6 +25,6 @@ func HandlerFunc(pb b.PageBuilder) http.HandlerFunc {
 func MakeHomePage(pb b.PageBuilder, w io.Writer) {
 	pb.SetTitle("Home")
 	pb.SetActiveSection(cmp.HomePageActive)
-	pb.AddMarkdownPreamble(text)
+	pb.AddMarkdownContent(text)
 	pb.Render(w)
 }

@@ -1,7 +1,7 @@
 package list
 
 import (
-	r "github.com/lejeunel/go-image-annotator/entities/role"
+	r "github.com/lejeunel/vignette/entities/role"
 )
 
 type OutputPort interface {

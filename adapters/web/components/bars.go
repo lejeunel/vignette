@@ -7,10 +7,11 @@ import (
 
 	_ "embed"
 
-	ic "github.com/lejeunel/go-image-annotator/adapters/web/icons"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	g "github.com/lejeunel/go-image-annotator/globals"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	ic "github.com/lejeunel/vignette/adapters/web/icons"
+	as "github.com/lejeunel/vignette/assets"
+	u "github.com/lejeunel/vignette/entities/user"
+	g "github.com/lejeunel/vignette/globals"
+	rt "github.com/lejeunel/vignette/routes"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )
@@ -153,13 +154,11 @@ func MakeNavBar(
 
 		A(
 			Href("/"),
-			Class("text-2xl font-bold text-on-surface-strong dark:text-on-surface-dark-strong"),
+			Class("flex items-center text-on-surface-strong dark:text-on-surface-dark-strong"),
+			Aria("label", "Vignette home"),
 			Span(
-				Text("Image"),
-				Span(
-					Class("text-primary dark:text-primary-dark"),
-					Text("Annotator"),
-				),
+				Class("flex items-center [&>svg]:h-7 [&>svg]:w-auto"),
+				Raw(string(as.Logo)),
 			),
 		),
 

@@ -4,10 +4,10 @@ import (
 	_ "embed"
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	pg "github.com/lejeunel/go-image-annotator/adapters/web/pagination"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	pg "github.com/lejeunel/vignette/adapters/web/pagination"
+	pa "github.com/lejeunel/vignette/shared/pagination"
 )
 
 //go:embed preamble.md

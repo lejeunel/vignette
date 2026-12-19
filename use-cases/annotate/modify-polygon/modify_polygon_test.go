@@ -6,11 +6,11 @@ import (
 	"time"
 
 	"github.com/jonboulle/clockwork"
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	u "github.com/lejeunel/vignette/entities/user"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

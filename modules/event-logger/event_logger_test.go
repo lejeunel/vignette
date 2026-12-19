@@ -5,11 +5,11 @@ import (
 	"time"
 
 	"github.com/jonboulle/clockwork"
-	ev "github.com/lejeunel/go-image-annotator/entities/event"
-	ta "github.com/lejeunel/go-image-annotator/entities/task"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
+	ev "github.com/lejeunel/vignette/entities/event"
+	ta "github.com/lejeunel/vignette/entities/task"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pa "github.com/lejeunel/vignette/shared/pagination"
 	"github.com/stretchr/testify/assert"
 )
 

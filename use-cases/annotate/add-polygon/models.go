@@ -1,7 +1,7 @@
 package add_polygon
 
 import (
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
+	an "github.com/lejeunel/vignette/entities/annotation"
 )
 
 type Response struct {

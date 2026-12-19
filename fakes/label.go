@@ -1,9 +1,9 @@
 package fake
 
 import (
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type LabelRepo struct {

@@ -1,7 +1,7 @@
 package list
 
 import (
-	m "github.com/lejeunel/go-image-annotator/entities/meta"
+	m "github.com/lejeunel/vignette/entities/meta"
 )
 
 type Request struct {

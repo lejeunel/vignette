@@ -1,8 +1,8 @@
 package create
 
 import (
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	pr "github.com/lejeunel/vignette/entities/profile"
 )
 
 type ProfileRepo interface {

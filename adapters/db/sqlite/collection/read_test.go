@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

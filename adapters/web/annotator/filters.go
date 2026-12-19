@@ -1,8 +1,8 @@
 package annotator
 
 import (
-	c "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
+	c "github.com/lejeunel/vignette/adapters/web/components"
+	im "github.com/lejeunel/vignette/entities/image"
 	. "maragu.dev/gomponents"
 )
 

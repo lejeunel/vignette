@@ -3,9 +3,9 @@ package clone
 import (
 	"iter"
 
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	grp "github.com/lejeunel/go-image-annotator/entities/group"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	grp "github.com/lejeunel/vignette/entities/group"
+	im "github.com/lejeunel/vignette/entities/image"
 )
 
 type ImageRepo interface {

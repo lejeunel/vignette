@@ -1,4 +1,4 @@
-module github.com/lejeunel/go-image-annotator
+module github.com/lejeunel/vignette
 
 go 1.25.4
 

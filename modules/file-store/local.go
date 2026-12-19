@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type LocalFileStore struct {

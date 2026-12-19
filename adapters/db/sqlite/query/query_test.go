@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
-	st "github.com/lejeunel/go-image-annotator/shared/testing"
+	pa "github.com/lejeunel/vignette/shared/pagination"
+	st "github.com/lejeunel/vignette/shared/testing"
 
 	"github.com/stretchr/testify/assert"
 )

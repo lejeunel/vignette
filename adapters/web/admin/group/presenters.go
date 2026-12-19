@@ -4,13 +4,13 @@ import (
 	"io"
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	tb "github.com/lejeunel/go-image-annotator/adapters/web/builders/table"
-	e "github.com/lejeunel/go-image-annotator/adapters/web/error"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/update"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	tb "github.com/lejeunel/vignette/adapters/web/builders/table"
+	e "github.com/lejeunel/vignette/adapters/web/error"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	g "github.com/lejeunel/vignette/entities/group"
+	"github.com/lejeunel/vignette/use-cases/group/update"
 	. "maragu.dev/gomponents"
 )
 

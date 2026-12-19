@@ -5,9 +5,9 @@ import (
 
 	"github.com/alexedwards/scs/sqlite3store"
 	"github.com/alexedwards/scs/v2"
-	tk "github.com/lejeunel/go-image-annotator/modules/token"
-	sm "github.com/lejeunel/go-image-annotator/shared/session"
-	readusr "github.com/lejeunel/go-image-annotator/use-cases/user/find"
+	tk "github.com/lejeunel/vignette/modules/token"
+	sm "github.com/lejeunel/vignette/shared/session"
+	readusr "github.com/lejeunel/vignette/use-cases/user/find"
 )
 
 func NewSessionManager(db *sql.DB, repo readusr.UserStore,

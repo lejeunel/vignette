@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	r "github.com/lejeunel/go-image-annotator/entities/role"
+	g "github.com/lejeunel/vignette/entities/group"
+	r "github.com/lejeunel/vignette/entities/role"
 )
 
 var UserContextKey = "user"

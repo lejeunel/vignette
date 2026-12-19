@@ -3,11 +3,11 @@ package profile
 import (
 	"testing"
 
-	gr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/group"
-	lr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/label"
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	grp "github.com/lejeunel/go-image-annotator/entities/group"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	gr "github.com/lejeunel/vignette/adapters/db/sqlite/group"
+	lr "github.com/lejeunel/vignette/adapters/db/sqlite/label"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	grp "github.com/lejeunel/vignette/entities/group"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

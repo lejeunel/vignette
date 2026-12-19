@@ -5,9 +5,9 @@ import (
 	"io"
 	"testing"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	im "github.com/lejeunel/vignette/entities/image"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

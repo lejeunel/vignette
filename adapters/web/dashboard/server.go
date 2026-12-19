@@ -1,13 +1,13 @@
 package dashboard
 
 import (
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	"github.com/lejeunel/go-image-annotator/adapters/web/icons"
-	rt "github.com/lejeunel/go-image-annotator/routes"
-	ft "github.com/lejeunel/go-image-annotator/use-cases/log/find"
-	lt "github.com/lejeunel/go-image-annotator/use-cases/log/list"
-	cpw "github.com/lejeunel/go-image-annotator/use-cases/user/change-password"
-	rat "github.com/lejeunel/go-image-annotator/use-cases/user/renew-access-token"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	"github.com/lejeunel/vignette/adapters/web/icons"
+	rt "github.com/lejeunel/vignette/routes"
+	ft "github.com/lejeunel/vignette/use-cases/log/find"
+	lt "github.com/lejeunel/vignette/use-cases/log/list"
+	cpw "github.com/lejeunel/vignette/use-cases/user/change-password"
+	rat "github.com/lejeunel/vignette/use-cases/user/renew-access-token"
 )
 
 type Server struct {

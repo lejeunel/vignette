@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"github.com/lejeunel/go-image-annotator/server"
+	"github.com/lejeunel/vignette/server"
 	"github.com/spf13/cobra"
 )
 

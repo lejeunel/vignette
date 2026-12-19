@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	im "github.com/lejeunel/vignette/entities/image"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type FilterValidator interface {

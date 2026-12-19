@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"slices"
 
-	gr "github.com/lejeunel/go-image-annotator/entities/group"
-	rl "github.com/lejeunel/go-image-annotator/entities/role"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	gr "github.com/lejeunel/vignette/entities/group"
+	rl "github.com/lejeunel/vignette/entities/role"
+	u "github.com/lejeunel/vignette/entities/user"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type RoleRepo interface {

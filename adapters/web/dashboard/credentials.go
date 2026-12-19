@@ -7,12 +7,12 @@ import (
 	"io"
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	cpw "github.com/lejeunel/go-image-annotator/use-cases/user/change-password"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	u "github.com/lejeunel/vignette/entities/user"
+	cpw "github.com/lejeunel/vignette/use-cases/user/change-password"
 
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"

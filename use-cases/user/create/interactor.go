@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	tk "github.com/lejeunel/go-image-annotator/entities/token"
-	usr "github.com/lejeunel/go-image-annotator/entities/user"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	tk "github.com/lejeunel/vignette/entities/token"
+	usr "github.com/lejeunel/vignette/entities/user"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type APITokenGenerator interface {

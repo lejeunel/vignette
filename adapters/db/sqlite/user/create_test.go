@@ -3,13 +3,13 @@ package user
 import (
 	"testing"
 
-	grr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/group"
-	rlr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/role"
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	r "github.com/lejeunel/go-image-annotator/entities/role"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	grr "github.com/lejeunel/vignette/adapters/db/sqlite/group"
+	rlr "github.com/lejeunel/vignette/adapters/db/sqlite/role"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	g "github.com/lejeunel/vignette/entities/group"
+	r "github.com/lejeunel/vignette/entities/role"
+	u "github.com/lejeunel/vignette/entities/user"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

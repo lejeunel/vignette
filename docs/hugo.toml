@@ -15,5 +15,5 @@ path = "github.com/google/docsy"
 [[menu.main]]
   name = "GitHub"
   weight = 50
-  url = "https://github.com/lejeunel/go-image-annotator/"
+  url = "https://github.com/lejeunel/vignette/"
   pre = "<i class='fa-brands fa-github'></i>"

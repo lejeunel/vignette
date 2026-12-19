@@ -9,16 +9,16 @@ import (
 	"net/http"
 	"slices"
 
-	apijson "github.com/lejeunel/go-image-annotator/adapters/api/json"
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
-	md "github.com/lejeunel/go-image-annotator/entities/meta"
-	ig "github.com/lejeunel/go-image-annotator/modules/image-ingester"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
-	cp "github.com/lejeunel/go-image-annotator/use-cases/image/copy"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/slice"
+	apijson "github.com/lejeunel/vignette/adapters/api/json"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	an "github.com/lejeunel/vignette/entities/annotation"
+	md "github.com/lejeunel/vignette/entities/meta"
+	ig "github.com/lejeunel/vignette/modules/image-ingester"
+	pa "github.com/lejeunel/vignette/shared/pagination"
+	cp "github.com/lejeunel/vignette/use-cases/image/copy"
+	"github.com/lejeunel/vignette/use-cases/image/delete"
+	"github.com/lejeunel/vignette/use-cases/image/find"
+	"github.com/lejeunel/vignette/use-cases/image/slice"
 )
 
 func (s *Server) IngestImage(w http.ResponseWriter, r *http.Request) {

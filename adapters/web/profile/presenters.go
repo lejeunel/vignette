@@ -6,13 +6,13 @@ import (
 	"net/http"
 	"strings"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	tb "github.com/lejeunel/go-image-annotator/adapters/web/builders/table"
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	e "github.com/lejeunel/go-image-annotator/adapters/web/error"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	rt "github.com/lejeunel/go-image-annotator/routes"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/list"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	tb "github.com/lejeunel/vignette/adapters/web/builders/table"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	e "github.com/lejeunel/vignette/adapters/web/error"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	rt "github.com/lejeunel/vignette/routes"
+	"github.com/lejeunel/vignette/use-cases/profile/list"
 	. "maragu.dev/gomponents"
 )
 

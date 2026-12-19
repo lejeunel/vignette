@@ -4,13 +4,13 @@ import (
 	"testing"
 
 	"github.com/jmoiron/sqlx"
-	cr "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/collection"
-	ir "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/image"
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	cr "github.com/lejeunel/vignette/adapters/db/sqlite/collection"
+	ir "github.com/lejeunel/vignette/adapters/db/sqlite/image"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

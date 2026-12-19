@@ -3,12 +3,12 @@ package collection
 import (
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	grp "github.com/lejeunel/go-image-annotator/entities/group"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/update"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	grp "github.com/lejeunel/vignette/entities/group"
+	"github.com/lejeunel/vignette/use-cases/collection/update"
 )
 
 func (s *Server) Edit(w http.ResponseWriter, r *http.Request) {

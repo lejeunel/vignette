@@ -1,8 +1,8 @@
 package list
 
 import (
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	"github.com/lejeunel/go-image-annotator/shared/pagination"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	"github.com/lejeunel/vignette/shared/pagination"
 )
 
 type Response struct {

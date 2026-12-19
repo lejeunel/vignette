@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
-	ev "github.com/lejeunel/go-image-annotator/modules/email-validator"
-	dr "github.com/lejeunel/go-image-annotator/use-cases/doctor"
+	ev "github.com/lejeunel/vignette/modules/email-validator"
+	dr "github.com/lejeunel/vignette/use-cases/doctor"
 	"github.com/spf13/cobra"
 )
 

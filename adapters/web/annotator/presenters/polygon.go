@@ -1,10 +1,10 @@
 package presenters
 
 import (
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	v "github.com/lejeunel/go-image-annotator/modules/annotator/view"
-	addpoly "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-polygon"
-	updpoly "github.com/lejeunel/go-image-annotator/use-cases/annotate/modify-polygon"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	v "github.com/lejeunel/vignette/modules/annotator/view"
+	addpoly "github.com/lejeunel/vignette/use-cases/annotate/add-polygon"
+	updpoly "github.com/lejeunel/vignette/use-cases/annotate/modify-polygon"
 )
 
 type AnnotoriousPolygonRequest struct {

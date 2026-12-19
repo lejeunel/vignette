@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"time"
 
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	t "github.com/lejeunel/go-image-annotator/entities/task"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	t "github.com/lejeunel/vignette/entities/task"
+	rt "github.com/lejeunel/vignette/routes"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

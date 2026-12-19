@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/lejeunel/go-image-annotator/config"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	"github.com/lejeunel/vignette/config"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type FileStoreType int

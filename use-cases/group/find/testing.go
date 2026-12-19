@@ -1,8 +1,8 @@
 package find
 
 import (
-	grp "github.com/lejeunel/go-image-annotator/entities/group"
-	t "github.com/lejeunel/go-image-annotator/shared/testing"
+	grp "github.com/lejeunel/vignette/entities/group"
+	t "github.com/lejeunel/vignette/shared/testing"
 )
 
 type FakePresenter struct {

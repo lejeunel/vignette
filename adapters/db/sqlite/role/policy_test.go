@@ -3,7 +3,7 @@ package role
 import (
 	"testing"
 
-	rl "github.com/lejeunel/go-image-annotator/entities/role"
+	rl "github.com/lejeunel/vignette/entities/role"
 	"github.com/stretchr/testify/assert"
 )
 

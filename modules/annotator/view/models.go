@@ -1,8 +1,8 @@
 package view
 
 import (
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
+	an "github.com/lejeunel/vignette/entities/annotation"
+	im "github.com/lejeunel/vignette/entities/image"
 )
 
 type ScrollerButton struct {

@@ -1,7 +1,7 @@
 package annotator
 
 import (
-	"github.com/lejeunel/go-image-annotator/modules/annotator/view"
+	"github.com/lejeunel/vignette/modules/annotator/view"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

@@ -8,11 +8,11 @@ import (
 	"strings"
 
 	"github.com/alexedwards/scs/v2"
-	"github.com/lejeunel/go-image-annotator/adapters/api/json"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	tk "github.com/lejeunel/go-image-annotator/modules/token"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	readusr "github.com/lejeunel/go-image-annotator/use-cases/user/find"
+	"github.com/lejeunel/vignette/adapters/api/json"
+	u "github.com/lejeunel/vignette/entities/user"
+	tk "github.com/lejeunel/vignette/modules/token"
+	e "github.com/lejeunel/vignette/shared/errors"
+	readusr "github.com/lejeunel/vignette/use-cases/user/find"
 )
 
 var UserIdKey = "user-id"

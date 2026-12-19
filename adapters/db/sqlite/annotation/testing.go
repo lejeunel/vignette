@@ -2,18 +2,18 @@ package annotation
 
 import (
 	"github.com/jmoiron/sqlx"
-	sc "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/collection"
-	sg "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/group"
-	si "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/image"
-	sl "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/label"
-	su "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/user"
+	sc "github.com/lejeunel/vignette/adapters/db/sqlite/collection"
+	sg "github.com/lejeunel/vignette/adapters/db/sqlite/group"
+	si "github.com/lejeunel/vignette/adapters/db/sqlite/image"
+	sl "github.com/lejeunel/vignette/adapters/db/sqlite/label"
+	su "github.com/lejeunel/vignette/adapters/db/sqlite/user"
 
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	grp "github.com/lejeunel/go-image-annotator/entities/group"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	grp "github.com/lejeunel/vignette/entities/group"
+	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	fk "github.com/lejeunel/vignette/fakes"
 )
 
 type AnnotationTestingRepos struct {

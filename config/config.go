@@ -10,7 +10,7 @@ import (
 	awscfg "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/kelseyhightower/envconfig"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type Config struct {
@@ -45,7 +45,7 @@ type Config struct {
 	GithubClientSecret                   string   `                split_words:"true"`
 }
 
-// ParseS3Config builds the S3 bucket configuration by merging the GOIA_S3_*
+// ParseS3Config builds the S3 bucket configuration by merging the VNT_S3_*
 // variables and IMAGES_URI with the AWS SDK default chain.
 //
 // Credentials come from the default chain (env, shared profiles, SSO, IAM
@@ -87,7 +87,7 @@ func (c Config) ParseS3Config(ctx context.Context) (*S3Config, error) {
 // from environment variables
 func Parse() (*Config, error) {
 	var cfg Config
-	err := envconfig.Process("GOIA", &cfg)
+	err := envconfig.Process("VNT", &cfg)
 	if err != nil {
 		return nil, fmt.Errorf("parsing config from environment: %v: :%w", err, e.ErrValidation)
 	}

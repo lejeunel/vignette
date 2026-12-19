@@ -1,7 +1,7 @@
 package components
 
 import (
-	ic "github.com/lejeunel/go-image-annotator/adapters/web/icons"
+	ic "github.com/lejeunel/vignette/adapters/web/icons"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

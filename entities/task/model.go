@@ -3,8 +3,8 @@ package task
 import (
 	"fmt"
 
-	e "github.com/lejeunel/go-image-annotator/entities/event"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
+	e "github.com/lejeunel/vignette/entities/event"
+	u "github.com/lejeunel/vignette/entities/user"
 )
 
 type TaskType string

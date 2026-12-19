@@ -5,10 +5,10 @@ import (
 	"html/template"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	s "github.com/lejeunel/go-image-annotator/adapters/web/shared"
-	rt "github.com/lejeunel/go-image-annotator/routes"
-	ia "github.com/lejeunel/go-image-annotator/use-cases/image/ingest-archive"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	s "github.com/lejeunel/vignette/adapters/web/shared"
+	rt "github.com/lejeunel/vignette/routes"
+	ia "github.com/lejeunel/vignette/use-cases/image/ingest-archive"
 )
 
 //go:embed templates/ingest.html

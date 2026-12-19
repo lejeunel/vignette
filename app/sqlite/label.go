@@ -1,14 +1,14 @@
 package sqlite
 
 import (
-	infra "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/label"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	lbl "github.com/lejeunel/go-image-annotator/use-cases/label"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/update"
+	infra "github.com/lejeunel/vignette/adapters/db/sqlite/label"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	lbl "github.com/lejeunel/vignette/use-cases/label"
+	"github.com/lejeunel/vignette/use-cases/label/create"
+	"github.com/lejeunel/vignette/use-cases/label/delete"
+	"github.com/lejeunel/vignette/use-cases/label/find"
+	"github.com/lejeunel/vignette/use-cases/label/list"
+	"github.com/lejeunel/vignette/use-cases/label/update"
 )
 
 func NewLabelInteractors(

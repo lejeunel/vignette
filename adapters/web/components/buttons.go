@@ -1,7 +1,7 @@
 package components
 
 import (
-	im "github.com/lejeunel/go-image-annotator/entities/image"
+	im "github.com/lejeunel/vignette/entities/image"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

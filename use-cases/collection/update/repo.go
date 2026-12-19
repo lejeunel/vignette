@@ -1,7 +1,7 @@
 package update
 
 import (
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
+	clc "github.com/lejeunel/vignette/entities/collection"
 )
 
 type CollectionRepo interface {

@@ -4,8 +4,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	uuidw "github.com/lejeunel/go-image-annotator/shared/uuid"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	uuidw "github.com/lejeunel/vignette/shared/uuid"
 )
 
 type CollectionName = string

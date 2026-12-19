@@ -1,10 +1,10 @@
 package annotator
 
 import (
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	addbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-bbox"
-	updlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/update-label"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/scroll"
+	im "github.com/lejeunel/vignette/entities/image"
+	addbox "github.com/lejeunel/vignette/use-cases/annotate/add-bbox"
+	updlbl "github.com/lejeunel/vignette/use-cases/annotate/update-label"
+	"github.com/lejeunel/vignette/use-cases/image/scroll"
 )
 
 type FakeScrollerPresenter struct {

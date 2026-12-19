@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	ing "github.com/lejeunel/go-image-annotator/modules/image-ingester"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	u "github.com/lejeunel/vignette/entities/user"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	ing "github.com/lejeunel/vignette/modules/image-ingester"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type Ingester interface {

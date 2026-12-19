@@ -4,18 +4,18 @@ import (
 	"time"
 
 	"github.com/jmoiron/sqlx"
-	sa "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/annotation"
-	sc "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/collection"
-	si "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/image"
-	sl "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/label"
-	sm "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/metadata"
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
+	sa "github.com/lejeunel/vignette/adapters/db/sqlite/annotation"
+	sc "github.com/lejeunel/vignette/adapters/db/sqlite/collection"
+	si "github.com/lejeunel/vignette/adapters/db/sqlite/image"
+	sl "github.com/lejeunel/vignette/adapters/db/sqlite/label"
+	sm "github.com/lejeunel/vignette/adapters/db/sqlite/metadata"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
 	_ "modernc.org/sqlite"
 
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
+	an "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
 )
 
 func Setup() (sc.CollectionRepo, si.ImageRepo, sm.MetaRepo, sl.LabelRepo, sa.AnnotationRepo) {

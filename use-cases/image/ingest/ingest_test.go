@@ -4,14 +4,14 @@ import (
 	"bytes"
 	"testing"
 
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	grp "github.com/lejeunel/go-image-annotator/entities/group"
-	m "github.com/lejeunel/go-image-annotator/entities/meta"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	ig "github.com/lejeunel/go-image-annotator/modules/image-ingester"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	an "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	grp "github.com/lejeunel/vignette/entities/group"
+	m "github.com/lejeunel/vignette/entities/meta"
+	u "github.com/lejeunel/vignette/entities/user"
+	fk "github.com/lejeunel/vignette/fakes"
+	ig "github.com/lejeunel/vignette/modules/image-ingester"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

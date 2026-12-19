@@ -3,10 +3,10 @@ package userstore
 import (
 	"fmt"
 
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	r "github.com/lejeunel/go-image-annotator/entities/role"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	pag "github.com/lejeunel/go-image-annotator/shared/pagination"
+	g "github.com/lejeunel/vignette/entities/group"
+	r "github.com/lejeunel/vignette/entities/role"
+	u "github.com/lejeunel/vignette/entities/user"
+	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type UserRepo interface {

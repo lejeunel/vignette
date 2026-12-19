@@ -4,7 +4,7 @@ import (
 	"log/slog"
 	"os"
 
-	db "github.com/lejeunel/go-image-annotator/adapters/db/sqlite"
+	db "github.com/lejeunel/vignette/adapters/db/sqlite"
 	"github.com/spf13/cobra"
 )
 

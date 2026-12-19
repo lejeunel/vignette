@@ -1,7 +1,7 @@
 package add_bbox
 
 import (
-	t "github.com/lejeunel/go-image-annotator/shared/testing"
+	t "github.com/lejeunel/vignette/shared/testing"
 )
 
 type FakePresenter struct {

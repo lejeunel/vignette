@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/jonboulle/clockwork"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
+	fk "github.com/lejeunel/vignette/fakes"
 	"github.com/stretchr/testify/assert"
 )
 

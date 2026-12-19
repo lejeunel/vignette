@@ -5,10 +5,10 @@ import (
 	"fmt"
 
 	"github.com/jonboulle/clockwork"
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	sauth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	"github.com/lejeunel/go-image-annotator/use-cases/annotate/auth"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	u "github.com/lejeunel/vignette/entities/user"
+	sauth "github.com/lejeunel/vignette/modules/authorizer"
+	"github.com/lejeunel/vignette/use-cases/annotate/auth"
 )
 
 type Interface interface {

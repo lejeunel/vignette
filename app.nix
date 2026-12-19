@@ -10,7 +10,7 @@ in
     }:
     let
       app = pkgs.buildGoModule {
-        pname = "go-image-annotator";
+        pname = "vignette";
         inherit version;
 
         src = ./.;
@@ -27,8 +27,8 @@ in
         subPackages = [ "." ];
 
         ldflags = [
-          "-X github.com/lejeunel/go-image-annotator/globals.Version=${version}"
-          "-X 'github.com/lejeunel/go-image-annotator/globals.Date=$$(date -u +%Y-%m-%dT%H:%M:%SZ)'"
+          "-X github.com/lejeunel/vignette/globals.Version=${version}"
+          "-X 'github.com/lejeunel/vignette/globals.Date=$$(date -u +%Y-%m-%dT%H:%M:%SZ)'"
         ];
       };
       
@@ -56,7 +56,7 @@ in
       });
       
       format = pkgs.stdenvNoCC.mkDerivation {
-        pname = "go-image-annotator-format-check";
+        pname = "vignette-format-check";
         inherit version;
 
         src = ./.;

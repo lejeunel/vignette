@@ -9,11 +9,11 @@ import (
 	"time"
 
 	sq "github.com/Masterminds/squirrel"
-	adb "github.com/lejeunel/go-image-annotator/adapters/db"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
+	adb "github.com/lejeunel/vignette/adapters/db"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	im "github.com/lejeunel/vignette/entities/image"
+	e "github.com/lejeunel/vignette/shared/errors"
+	pa "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type ImageRepo struct {

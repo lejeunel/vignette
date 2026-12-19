@@ -4,12 +4,12 @@ import (
 	"io"
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	tb "github.com/lejeunel/go-image-annotator/adapters/web/builders/table"
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	e "github.com/lejeunel/go-image-annotator/adapters/web/error"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	tb "github.com/lejeunel/vignette/adapters/web/builders/table"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	e "github.com/lejeunel/vignette/adapters/web/error"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	rt "github.com/lejeunel/vignette/routes"
 	. "maragu.dev/gomponents"
 )
 

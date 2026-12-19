@@ -1,8 +1,8 @@
 package builders
 
 import (
-	tb "github.com/lejeunel/go-image-annotator/adapters/web/builders/table"
-	s "github.com/lejeunel/go-image-annotator/shared/pagination"
+	tb "github.com/lejeunel/vignette/adapters/web/builders/table"
+	s "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type PaginableTableBuilder struct {

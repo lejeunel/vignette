@@ -1,12 +1,12 @@
 package label
 
 import (
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/update"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	"github.com/lejeunel/vignette/use-cases/label/create"
+	"github.com/lejeunel/vignette/use-cases/label/delete"
+	"github.com/lejeunel/vignette/use-cases/label/find"
+	"github.com/lejeunel/vignette/use-cases/label/list"
+	"github.com/lejeunel/vignette/use-cases/label/update"
 )
 
 type Interactors struct {

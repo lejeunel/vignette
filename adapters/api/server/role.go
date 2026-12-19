@@ -3,10 +3,10 @@ package server
 import (
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/json"
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	"github.com/lejeunel/go-image-annotator/use-cases/role/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/role/update"
+	"github.com/lejeunel/vignette/adapters/api/json"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	"github.com/lejeunel/vignette/use-cases/role/create"
+	"github.com/lejeunel/vignette/use-cases/role/update"
 )
 
 func (s *Server) FindRole(w http.ResponseWriter, r *http.Request, name string) {

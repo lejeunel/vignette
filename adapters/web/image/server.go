@@ -1,12 +1,12 @@
 package image
 
 import (
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/find"
-	ia "github.com/lejeunel/go-image-annotator/use-cases/image/ingest-archive"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/image/slice"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	"github.com/lejeunel/vignette/use-cases/image/delete"
+	"github.com/lejeunel/vignette/use-cases/image/find"
+	ia "github.com/lejeunel/vignette/use-cases/image/ingest-archive"
+	"github.com/lejeunel/vignette/use-cases/image/list"
+	"github.com/lejeunel/vignette/use-cases/image/slice"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

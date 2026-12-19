@@ -6,14 +6,14 @@ import (
 	"io"
 	"net/http"
 
-	ap "github.com/lejeunel/go-image-annotator/adapters/web/annotator/presenters"
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
-	a "github.com/lejeunel/go-image-annotator/modules/annotator"
-	rt "github.com/lejeunel/go-image-annotator/routes"
-	s "github.com/lejeunel/go-image-annotator/shared/session"
-	assign_label "github.com/lejeunel/go-image-annotator/use-cases/annotate/assign-label"
-	updlbl "github.com/lejeunel/go-image-annotator/use-cases/annotate/update-label"
+	ap "github.com/lejeunel/vignette/adapters/web/annotator/presenters"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
+	a "github.com/lejeunel/vignette/modules/annotator"
+	rt "github.com/lejeunel/vignette/routes"
+	s "github.com/lejeunel/vignette/shared/session"
+	assign_label "github.com/lejeunel/vignette/use-cases/annotate/assign-label"
+	updlbl "github.com/lejeunel/vignette/use-cases/annotate/update-label"
 )
 
 type Server struct {

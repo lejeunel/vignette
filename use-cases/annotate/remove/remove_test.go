@@ -3,9 +3,9 @@ package remove
 import (
 	"testing"
 
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

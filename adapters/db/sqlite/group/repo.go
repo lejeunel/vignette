@@ -7,9 +7,9 @@ import (
 
 	sq "github.com/Masterminds/squirrel"
 	"github.com/jmoiron/sqlx"
-	s "github.com/lejeunel/go-image-annotator/adapters/db/sqlite/testing"
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
+	g "github.com/lejeunel/vignette/entities/group"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type GroupRepo struct {

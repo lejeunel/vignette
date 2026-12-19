@@ -1,5 +1,5 @@
 VERSION := dev
-REPO := github.com/lejeunel/go-image-annotator
+REPO := github.com/lejeunel/vignette
 
 SPEC := assets/openapi.yaml
 OAPI := oapi-codegen
@@ -10,11 +10,12 @@ SERVER_OUT := $(SERVER_PKG)/server.gen.go
 AUTH_IFACE := modules/authorizer/interface.go
 VALID_AUTH_OUT := modules/authorizer/validmethods.gen.go
 STATIC_DIR := assets/static
+LOGO := $(STATIC_DIR)/logo.svg
 
 CSS_MAIN := assets/app.css
 CSS_OUT := $(STATIC_DIR)/styles.css
 
-.PHONY: all api-code clean build node-deps build-ci format format-check
+.PHONY: all api-code clean build node-deps build-ci format format-check logo
 
 node-deps:
 	npm ci
@@ -24,6 +25,14 @@ build:
 		-ldflags "\
 			-X '$(REPO)/globals.Version=$(VERSION)' \
 			-X '$(REPO)/globals.Date=$$(date -u +%Y-%m-%dT%H:%M:%SZ)'"
+
+logo:
+	@perl -0777 -pi \
+                      -e 's/\b(fill|stroke)(:|=")(#000000|#000|black)\b/$$1$$2currentColor/gi;' \
+                      -e 's/<svg\b(?![^>]*\sfill=)/<svg fill="currentColor"/;' \
+                      $(LOGO)
+	@echo "$(LOGO): black fills/strokes -> currentColor"
+      
 
 dev:
 	@trap 'kill 0' SIGINT; \

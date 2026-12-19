@@ -6,14 +6,14 @@ import (
 	"log/slog"
 
 	"github.com/jonboulle/clockwork"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	ev "github.com/lejeunel/go-image-annotator/entities/event"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	t "github.com/lejeunel/go-image-annotator/entities/task"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	event_logger "github.com/lejeunel/go-image-annotator/modules/event-logger"
-	jq "github.com/lejeunel/go-image-annotator/modules/job-queue"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	ev "github.com/lejeunel/vignette/entities/event"
+	im "github.com/lejeunel/vignette/entities/image"
+	t "github.com/lejeunel/vignette/entities/task"
+	u "github.com/lejeunel/vignette/entities/user"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	event_logger "github.com/lejeunel/vignette/modules/event-logger"
+	jq "github.com/lejeunel/vignette/modules/job-queue"
 )
 
 type ImageStore interface {

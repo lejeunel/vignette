@@ -1,7 +1,7 @@
 package fake
 
 import (
-	tk "github.com/lejeunel/go-image-annotator/entities/token"
+	tk "github.com/lejeunel/vignette/entities/token"
 )
 
 type Tokenizer struct {

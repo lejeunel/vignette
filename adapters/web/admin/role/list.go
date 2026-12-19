@@ -4,7 +4,7 @@ import (
 	_ "embed"
 	"net/http"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
 )
 
 //go:embed preamble.md

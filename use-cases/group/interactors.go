@@ -1,11 +1,11 @@
 package group
 
 import (
-	"github.com/lejeunel/go-image-annotator/use-cases/group/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/list"
-	"github.com/lejeunel/go-image-annotator/use-cases/group/update"
+	"github.com/lejeunel/vignette/use-cases/group/create"
+	"github.com/lejeunel/vignette/use-cases/group/delete"
+	"github.com/lejeunel/vignette/use-cases/group/find"
+	"github.com/lejeunel/vignette/use-cases/group/list"
+	"github.com/lejeunel/vignette/use-cases/group/update"
 )
 
 type Interactors struct {

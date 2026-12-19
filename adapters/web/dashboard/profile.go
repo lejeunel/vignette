@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"strings"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	cmp "github.com/lejeunel/go-image-annotator/adapters/web/components"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	cmp "github.com/lejeunel/vignette/adapters/web/components"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

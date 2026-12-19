@@ -3,8 +3,8 @@ package presenters
 import (
 	"time"
 
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	v "github.com/lejeunel/go-image-annotator/modules/annotator/view"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	v "github.com/lejeunel/vignette/modules/annotator/view"
 )
 
 func MakeBoundingBox(b a.BoundingBox, c Colorizer) v.BoundingBox {

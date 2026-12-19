@@ -1,7 +1,7 @@
 package delete
 
 import (
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
+	pr "github.com/lejeunel/vignette/entities/profile"
 )
 
 type Repo interface {

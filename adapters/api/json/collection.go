@@ -4,12 +4,12 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	s "github.com/lejeunel/go-image-annotator/shared"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/clone"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/collection/list"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	s "github.com/lejeunel/vignette/shared"
+	"github.com/lejeunel/vignette/use-cases/collection/clone"
+	"github.com/lejeunel/vignette/use-cases/collection/delete"
+	"github.com/lejeunel/vignette/use-cases/collection/list"
 )
 
 type CollectionPresenter struct {

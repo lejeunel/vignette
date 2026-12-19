@@ -4,9 +4,9 @@ import (
 	"context"
 	"slices"
 
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	t "github.com/lejeunel/go-image-annotator/shared/testing"
+	g "github.com/lejeunel/vignette/entities/group"
+	e "github.com/lejeunel/vignette/shared/errors"
+	t "github.com/lejeunel/vignette/shared/testing"
 )
 
 type FakeRepo struct {

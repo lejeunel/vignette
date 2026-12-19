@@ -1,7 +1,7 @@
 package create
 
 import (
-	usr "github.com/lejeunel/go-image-annotator/entities/user"
+	usr "github.com/lejeunel/vignette/entities/user"
 )
 
 type UserRepo interface {

@@ -5,9 +5,9 @@ import (
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
-	an "github.com/lejeunel/go-image-annotator/adapters/web/annotator"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	rt "github.com/lejeunel/go-image-annotator/routes"
+	an "github.com/lejeunel/vignette/adapters/web/annotator"
+	im "github.com/lejeunel/vignette/entities/image"
+	rt "github.com/lejeunel/vignette/routes"
 )
 
 func (s *Server) Route(r chi.Router,

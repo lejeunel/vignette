@@ -6,12 +6,12 @@ import (
 	"strings"
 	"time"
 
-	a "github.com/lejeunel/go-image-annotator/entities/annotation"
-	an "github.com/lejeunel/go-image-annotator/entities/annotation"
-	clc "github.com/lejeunel/go-image-annotator/entities/collection"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	m "github.com/lejeunel/go-image-annotator/entities/meta"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	a "github.com/lejeunel/vignette/entities/annotation"
+	an "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	m "github.com/lejeunel/vignette/entities/meta"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type RawImage struct {

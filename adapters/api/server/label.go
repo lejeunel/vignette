@@ -3,10 +3,10 @@ package server
 import (
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/json"
-	"github.com/lejeunel/go-image-annotator/adapters/api/models"
-	pa "github.com/lejeunel/go-image-annotator/shared/pagination"
-	"github.com/lejeunel/go-image-annotator/use-cases/label/create"
+	"github.com/lejeunel/vignette/adapters/api/json"
+	"github.com/lejeunel/vignette/adapters/api/models"
+	pa "github.com/lejeunel/vignette/shared/pagination"
+	"github.com/lejeunel/vignette/use-cases/label/create"
 )
 
 func (s *Server) FindLabel(w http.ResponseWriter, r *http.Request, name string) {

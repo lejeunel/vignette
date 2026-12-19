@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"time"
 
-	g "github.com/lejeunel/go-image-annotator/globals"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	g "github.com/lejeunel/vignette/globals"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 // smtpCheckTimeout bounds the whole exchange made by Check.

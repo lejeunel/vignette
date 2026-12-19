@@ -3,10 +3,10 @@ package create
 import (
 	"testing"
 
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	pr "github.com/lejeunel/go-image-annotator/entities/profile"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	pr "github.com/lejeunel/vignette/entities/profile"
+	fk "github.com/lejeunel/vignette/fakes"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 

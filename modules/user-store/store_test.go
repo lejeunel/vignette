@@ -3,11 +3,11 @@ package userstore
 import (
 	"testing"
 
-	g "github.com/lejeunel/go-image-annotator/entities/group"
-	r "github.com/lejeunel/go-image-annotator/entities/role"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
+	g "github.com/lejeunel/vignette/entities/group"
+	r "github.com/lejeunel/vignette/entities/role"
+	u "github.com/lejeunel/vignette/entities/user"
 
-	fk "github.com/lejeunel/go-image-annotator/fakes"
+	fk "github.com/lejeunel/vignette/fakes"
 	"github.com/stretchr/testify/assert"
 )
 

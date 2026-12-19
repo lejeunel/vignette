@@ -1,10 +1,10 @@
 package sqlite
 
 import (
-	el "github.com/lejeunel/go-image-annotator/modules/event-logger"
-	l "github.com/lejeunel/go-image-annotator/use-cases/log"
-	lf "github.com/lejeunel/go-image-annotator/use-cases/log/find"
-	ll "github.com/lejeunel/go-image-annotator/use-cases/log/list"
+	el "github.com/lejeunel/vignette/modules/event-logger"
+	l "github.com/lejeunel/vignette/use-cases/log"
+	lf "github.com/lejeunel/vignette/use-cases/log/find"
+	ll "github.com/lejeunel/vignette/use-cases/log/list"
 )
 
 func NewLogInteractors(el el.IEventLogger) l.Interactors {

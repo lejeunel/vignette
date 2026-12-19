@@ -8,8 +8,8 @@ import (
 
 	sq "github.com/Masterminds/squirrel"
 	"github.com/jmoiron/sqlx"
-	ro "github.com/lejeunel/go-image-annotator/entities/role"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	ro "github.com/lejeunel/vignette/entities/role"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type RoleRepo struct {

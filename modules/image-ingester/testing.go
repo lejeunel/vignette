@@ -2,11 +2,11 @@ package ingester
 
 import (
 	"github.com/jonboulle/clockwork"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	fk "github.com/lejeunel/go-image-annotator/fakes"
-	kv "github.com/lejeunel/go-image-annotator/modules/string-validator"
-	vv "github.com/lejeunel/go-image-annotator/modules/value-validator"
+	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	fk "github.com/lejeunel/vignette/fakes"
+	kv "github.com/lejeunel/vignette/modules/string-validator"
+	vv "github.com/lejeunel/vignette/modules/value-validator"
 )
 
 type TestingTransactor struct {

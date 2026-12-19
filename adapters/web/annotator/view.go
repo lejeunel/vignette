@@ -4,14 +4,14 @@ import (
 	"fmt"
 	"net/http"
 
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	e "github.com/lejeunel/vignette/shared/errors"
 
-	b "github.com/lejeunel/go-image-annotator/adapters/web/builders"
-	ic "github.com/lejeunel/go-image-annotator/adapters/web/icons"
-	s "github.com/lejeunel/go-image-annotator/adapters/web/styles"
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	m "github.com/lejeunel/go-image-annotator/entities/meta"
-	v "github.com/lejeunel/go-image-annotator/modules/annotator/view"
+	b "github.com/lejeunel/vignette/adapters/web/builders"
+	ic "github.com/lejeunel/vignette/adapters/web/icons"
+	s "github.com/lejeunel/vignette/adapters/web/styles"
+	im "github.com/lejeunel/vignette/entities/image"
+	m "github.com/lejeunel/vignette/entities/meta"
+	v "github.com/lejeunel/vignette/modules/annotator/view"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

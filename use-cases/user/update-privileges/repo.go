@@ -1,6 +1,6 @@
 package update
 
-import usr "github.com/lejeunel/go-image-annotator/entities/user"
+import usr "github.com/lejeunel/vignette/entities/user"
 
 type UserRepo interface {
 	Find(usr.UserId) (*usr.BaseUser, error)

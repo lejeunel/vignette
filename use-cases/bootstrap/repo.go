@@ -1,8 +1,8 @@
 package bootstrap
 
 import (
-	r "github.com/lejeunel/go-image-annotator/entities/role"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
+	r "github.com/lejeunel/vignette/entities/role"
+	u "github.com/lejeunel/vignette/entities/user"
 )
 
 type UserRepo interface {

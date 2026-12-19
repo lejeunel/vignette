@@ -7,9 +7,9 @@ import (
 
 	"go.tomakado.io/dumbql/schema"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	qu "github.com/lejeunel/go-image-annotator/modules/query"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
+	im "github.com/lejeunel/vignette/entities/image"
+	qu "github.com/lejeunel/vignette/modules/query"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type windowExprs struct {

@@ -3,7 +3,7 @@ package role
 import (
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/use-cases/role/update"
+	"github.com/lejeunel/vignette/use-cases/role/update"
 )
 
 func (s *Server) Edit(w http.ResponseWriter, r *http.Request) {

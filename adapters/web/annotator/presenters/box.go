@@ -1,9 +1,9 @@
 package presenters
 
 import (
-	v "github.com/lejeunel/go-image-annotator/modules/annotator/view"
-	addbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/add-bbox"
-	updbox "github.com/lejeunel/go-image-annotator/use-cases/annotate/modify-bbox"
+	v "github.com/lejeunel/vignette/modules/annotator/view"
+	addbox "github.com/lejeunel/vignette/use-cases/annotate/add-bbox"
+	updbox "github.com/lejeunel/vignette/use-cases/annotate/modify-bbox"
 )
 
 type BoxGeometry struct {

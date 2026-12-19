@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"net/http"
 
-	bf "github.com/lejeunel/go-image-annotator/adapters/web/builders/form"
-	se "github.com/lejeunel/go-image-annotator/adapters/web/components/select"
-	"github.com/lejeunel/go-image-annotator/adapters/web/htmx"
-	rl "github.com/lejeunel/go-image-annotator/entities/role"
-	"github.com/lejeunel/go-image-annotator/use-cases/role/create"
+	bf "github.com/lejeunel/vignette/adapters/web/builders/form"
+	se "github.com/lejeunel/vignette/adapters/web/components/select"
+	"github.com/lejeunel/vignette/adapters/web/htmx"
+	rl "github.com/lejeunel/vignette/entities/role"
+	"github.com/lejeunel/vignette/use-cases/role/create"
 )
 
 type CreateRolePresenter struct {

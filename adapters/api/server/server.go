@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/lejeunel/go-image-annotator/adapters/api/json"
-	itrs "github.com/lejeunel/go-image-annotator/app/interactors"
+	"github.com/lejeunel/vignette/adapters/api/json"
+	itrs "github.com/lejeunel/vignette/app/interactors"
 )
 
 type Server struct {

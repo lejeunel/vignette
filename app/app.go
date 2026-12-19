@@ -5,15 +5,15 @@ import (
 	"log/slog"
 	"os"
 
-	itrs "github.com/lejeunel/go-image-annotator/app/interactors"
-	"github.com/lejeunel/go-image-annotator/config"
-	r "github.com/lejeunel/go-image-annotator/entities/role"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	a "github.com/lejeunel/go-image-annotator/modules/annotator"
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	q "github.com/lejeunel/go-image-annotator/modules/query"
-	s "github.com/lejeunel/go-image-annotator/shared/session"
-	bst "github.com/lejeunel/go-image-annotator/use-cases/bootstrap"
+	itrs "github.com/lejeunel/vignette/app/interactors"
+	"github.com/lejeunel/vignette/config"
+	r "github.com/lejeunel/vignette/entities/role"
+	u "github.com/lejeunel/vignette/entities/user"
+	a "github.com/lejeunel/vignette/modules/annotator"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	q "github.com/lejeunel/vignette/modules/query"
+	s "github.com/lejeunel/vignette/shared/session"
+	bst "github.com/lejeunel/vignette/use-cases/bootstrap"
 )
 
 type ImageFilterDocumenter interface {

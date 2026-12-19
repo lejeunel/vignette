@@ -5,8 +5,8 @@ import (
 	"net/url"
 	"strconv"
 
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	s "github.com/lejeunel/go-image-annotator/shared"
+	im "github.com/lejeunel/vignette/entities/image"
+	s "github.com/lejeunel/vignette/shared"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )

@@ -6,10 +6,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	lbl "github.com/lejeunel/go-image-annotator/entities/label"
-	u "github.com/lejeunel/go-image-annotator/entities/user"
-	e "github.com/lejeunel/go-image-annotator/shared/errors"
-	uuidw "github.com/lejeunel/go-image-annotator/shared/uuid"
+	lbl "github.com/lejeunel/vignette/entities/label"
+	u "github.com/lejeunel/vignette/entities/user"
+	e "github.com/lejeunel/vignette/shared/errors"
+	uuidw "github.com/lejeunel/vignette/shared/uuid"
 )
 
 type AnnotationId struct {

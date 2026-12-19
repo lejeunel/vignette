@@ -1,13 +1,13 @@
 package profile
 
 import (
-	auth "github.com/lejeunel/go-image-annotator/modules/authorizer"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/create"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/delete"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/find"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/list"
-	listall "github.com/lejeunel/go-image-annotator/use-cases/profile/list-all"
-	"github.com/lejeunel/go-image-annotator/use-cases/profile/update"
+	auth "github.com/lejeunel/vignette/modules/authorizer"
+	"github.com/lejeunel/vignette/use-cases/profile/create"
+	"github.com/lejeunel/vignette/use-cases/profile/delete"
+	"github.com/lejeunel/vignette/use-cases/profile/find"
+	"github.com/lejeunel/vignette/use-cases/profile/list"
+	listall "github.com/lejeunel/vignette/use-cases/profile/list-all"
+	"github.com/lejeunel/vignette/use-cases/profile/update"
 )
 
 type Interactors struct {

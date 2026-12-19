@@ -1,8 +1,8 @@
 package add
 
 import (
-	im "github.com/lejeunel/go-image-annotator/entities/image"
-	t "github.com/lejeunel/go-image-annotator/shared/testing"
+	im "github.com/lejeunel/vignette/entities/image"
+	t "github.com/lejeunel/vignette/shared/testing"
 )
 
 type FakePresenter struct {
