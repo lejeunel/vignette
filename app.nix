@@ -15,7 +15,7 @@ in
 
         src = ./.;
 
-        vendorHash = "sha256-rgTdLVCVA5QopmuIC9H4OPTG6pgoXcG1t2xNH1dRVhA";
+        vendorHash = "sha256-+wlfdmpHaDW3SMiDbhDxXWQHWrbeQGACtkb5Xm8lm8Q=";
 
         env.CGO_ENABLED = 0;
         nativeBuildInputs = with pkgs; [
