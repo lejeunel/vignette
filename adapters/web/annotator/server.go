@@ -20,23 +20,26 @@ type Server struct {
 	b.PageBuilder
 	a.Annotator
 	s.SessionManager
+	KeyBinder
 }
 
 func NewServer(
 	annotator a.Annotator,
 	pageBuilder b.PageBuilder,
 	sessionManager s.SessionManager,
+	keyBinder KeyBinder,
 ) *Server {
 	return &Server{
 		Annotator:      annotator,
 		SessionManager: sessionManager,
 		PageBuilder:    *pageBuilder.SetActiveSection(cmp.NoPageActive),
+		KeyBinder:      keyBinder,
 	}
 }
 
 func (s *Server) AnnotateImage(w http.ResponseWriter, r *http.Request) {
 	s.PageBuilder.SetUserIdentity(r.Context())
-	view := NewAnnotationView(s.PageBuilder)
+	view := NewAnnotationView(s.PageBuilder, s.KeyBinder)
 	p := ap.NewAnnotationPagePresenter(ap.NewCyclicColorizer(ap.Palette))
 	p.SetView(view)
 	collection := r.URL.Query().Get(rt.CollectionArgName)
@@ -64,7 +67,7 @@ func (s *Server) AnnotateImage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) MakeAnnotationPanel(w http.ResponseWriter, r *http.Request) {
-	view := NewAnnotationView(s.PageBuilder)
+	view := NewAnnotationView(s.PageBuilder, s.KeyBinder)
 	p := ap.NewAnnotationPagePresenter(ap.NewCyclicColorizer(ap.Palette))
 	p.SetView(view)
 	collection := r.URL.Query().Get(rt.CollectionArgName)

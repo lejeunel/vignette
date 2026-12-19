@@ -75,11 +75,9 @@ func (t *ImageLabelTable) Build() Node {
 						Td(Class("align-middle"),
 							Div(
 								Class("flex items-center justify-end pr-1 py-1"),
-								cmp.MakeIconizedButton(ic.Add, "Add image label",
-									Attr(`onclick="
-											Annotator.imageLabelMode();
-											Annotation.LabelPicker.open();
-								"`),
+								cmp.MakeIconizedButton(
+									ic.Add, "Add image label",
+									Attr("onclick", AddImageLabelAction.String()),
 								),
 							),
 						),

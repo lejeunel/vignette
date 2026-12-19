@@ -1,6 +1,9 @@
 package components
 
 import (
+	"fmt"
+	"strings"
+
 	im "github.com/lejeunel/vignette/entities/image"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
@@ -43,6 +46,10 @@ func MakeNavigationButton(
 		Raw(leftArrow),
 		Text(text),
 	)
+}
+
+func MakeIconizedButtonWithKey(icon, tooltip string, key string, attrs ...Node) Node {
+	return MakeIconizedButton(icon, fmt.Sprintf("%v (%v)", tooltip, strings.ToUpper(key)), attrs...)
 }
 
 func MakeIconizedButton(icon, tooltip string, attrs ...Node) Node {

@@ -22,6 +22,7 @@ type AnnotationView struct {
 	ImageInfosView
 	AnnotationsListView
 	ScrollerView
+	KeyBinder
 	image                *v.Image
 	boxes                []v.BoundingBox
 	polygons             []v.Polygon
@@ -159,6 +160,7 @@ func (v *AnnotationView) render(w http.ResponseWriter) {
 		Group([]Node{
 			Raw(labelModal),
 			Div(Class("flex flex-col"),
+				v.KeyBinder.Build(),
 				Div(Class("flex items-center mb-2"),
 					v.ScrollerView.Render(v.scrollerButtons, v.filters, v.ordering),
 					v.ShapeSelector()),
@@ -189,11 +191,12 @@ func (v *AnnotationView) render(w http.ResponseWriter) {
 	pb.Render(w)
 }
 
-func NewAnnotationView(pageBuilder b.PageBuilder) *AnnotationView {
+func NewAnnotationView(pageBuilder b.PageBuilder, keyBinder KeyBinder) *AnnotationView {
 	return &AnnotationView{
 		ImageView:      ImageView{},
 		ImageInfosView: ImageInfosView{},
 		ScrollerView:   ScrollerView{},
+		KeyBinder:      keyBinder,
 		PageBuilder:    *pageBuilder.SetHTMLTitle("Annotate"),
 	}
 }

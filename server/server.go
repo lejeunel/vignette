@@ -81,7 +81,12 @@ func MakeRootHandler(port int) (http.Handler, *slog.Logger) {
 	RouteAPISpecs(router)
 	RouteStaticFiles(router)
 
-	annotatorServer := an.NewServer(app.Annotator, pageBuilder, app.SessionManager)
+	annotatorServer := an.NewServer(
+		app.Annotator,
+		pageBuilder,
+		app.SessionManager,
+		an.MakeDefaultKeyBinder(),
+	)
 	annotatorServer.Route(router, webAuth)
 
 	collectionServer := clc.New(pageBuilder, app.Config.DefaultPageSize,
