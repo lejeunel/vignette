@@ -30,19 +30,19 @@ var queryModal string
 type PageColumnMode int
 
 const (
-	PageColumnThinMode PageColumnMode = iota
+	PageColumnDefaultMode PageColumnMode = iota
 	PageColumnExpandMode
 	PageColumnSidebarMode
 )
 
-const defaultColumn = "flex flex-col w-full min-w-0 px-15"
+var defaultColumn = "flex flex-col w-full min-w-0 px-15"
 
 func (m PageColumnMode) Class() Node {
 	switch m {
-	case PageColumnThinMode:
+	case PageColumnDefaultMode:
 		return Class(defaultColumn)
 	case PageColumnExpandMode:
-		return Class(defaultColumn)
+		return Class("flex flex-col w-full")
 	case PageColumnSidebarMode:
 		return Class("flex flex-col pt-10 pb-7 pl-25 pr-5 min-w-0 w-full")
 	default:
