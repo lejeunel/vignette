@@ -63,7 +63,7 @@ func (p *FakeDBStoreProvider) Get(path string) (fs.FileStore, error) {
 }
 
 type FakePresenter struct {
-	LastExam      Response
+	LastExam      Exam
 	Errors        []error
 	CheckedImages int
 	// CheckedImagesAtDone is CheckedImages when DoneCheckImageIntegrity was
@@ -76,7 +76,7 @@ func NewFakePresenter() *FakePresenter {
 	return &FakePresenter{CheckedImagesAtDone: -1}
 }
 
-func (p *FakePresenter) PresentExam(r Response) {
+func (p *FakePresenter) PresentExam(r Exam) {
 	p.LastExam = r
 	if r.Error != nil {
 		p.Errors = append(p.Errors, r.Error)
@@ -95,7 +95,7 @@ func (p *FakePresenter) ErrorCheckImageIntegrity(id im.ImageId) {
 func (p *FakePresenter) DoneCheckImageIntegrity() {
 	p.NumDone += 1
 	p.CheckedImagesAtDone = p.CheckedImages
-	p.LastExam = Response{}
+	p.LastExam = Exam{}
 }
 
 func (p *FakePresenter) GotErr(target error) bool {

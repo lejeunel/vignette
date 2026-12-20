@@ -1,6 +1,6 @@
 package doctor
 
-type Response struct {
+type Exam struct {
 	Description string
 	Error       error
 }

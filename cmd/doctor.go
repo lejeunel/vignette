@@ -23,7 +23,7 @@ var (
 			p := NewDoctorCLIPresenter(missingImagesLog)
 			itr.Execute(context.Background(), p)
 			p.Summarize()
-			if p.NumErrors > 0 {
+			if p.numErrors() > 0 {
 				os.Exit(1)
 			}
 		},

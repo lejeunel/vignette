@@ -83,7 +83,7 @@ func New(
 
 func (i *Interactor) Execute(ctx context.Context, out OutputPort) {
 	config, err := i.ConfigProvider.Get()
-	parseResponse := Response{Description: "Parsing configuration"}
+	parseResponse := Exam{Description: "Parsing configuration"}
 	if err != nil {
 		parseResponse.Error = err
 		out.PresentExam(parseResponse)
@@ -96,12 +96,12 @@ func (i *Interactor) Execute(ctx context.Context, out OutputPort) {
 
 	notifier, err := i.NotifierProvider.Get(*config)
 	if err != nil {
-		out.PresentExam(Response{
+		out.PresentExam(Exam{
 			Description: "Instantiating notification module",
 			Error:       err,
 		})
 	} else {
-		out.PresentExam(Response{
+		out.PresentExam(Exam{
 			Description: "Checking notification module",
 			Error:       notifier.Check(),
 		})
@@ -120,7 +120,7 @@ func (i *Interactor) Execute(ctx context.Context, out OutputPort) {
 		if err != nil {
 			if err != nil {
 				parseResponse.Error = err
-				out.PresentExam(Response{Description: "Build image store", Error: err})
+				out.PresentExam(Exam{Description: "Build image store", Error: err})
 				return
 			}
 		}
@@ -136,14 +136,14 @@ func (i *Interactor) Execute(ctx context.Context, out OutputPort) {
 
 func (i *Interactor) examineAdminPassword(c config.Config, out OutputPort) {
 	pwValidator := i.PasswordValidatorProvider.Get(c.PasswordMinEntropy)
-	out.PresentExam(Response{
+	out.PresentExam(Exam{
 		Description: "Initial administrator password",
 		Error:       pwValidator.Validate(c.InitialAdminPassword),
 	})
 }
 
 func (i *Interactor) examineAdminEmail(email string, out OutputPort) {
-	out.PresentExam(Response{
+	out.PresentExam(Exam{
 		Description: "Initial administrator email",
 		Error:       i.EmailValidator.Validate(email),
 	})
@@ -152,7 +152,7 @@ func (i *Interactor) examineAdminEmail(email string, out OutputPort) {
 // examineFileStore reports the error obtained when instantiating store, and
 // probes store only when it was instantiated.
 func examineFileStore(storeName string, store fs.FileStore, err error, out OutputPort) {
-	out.PresentExam(Response{
+	out.PresentExam(Exam{
 		Description: fmt.Sprintf("Instantiating %s", storeName),
 		Error:       err,
 	})
@@ -160,7 +160,7 @@ func examineFileStore(storeName string, store fs.FileStore, err error, out Outpu
 		return
 	}
 
-	out.PresentExam(Response{
+	out.PresentExam(Exam{
 		Description: fmt.Sprintf("Writing, reading, and deleting to %s", storeName),
 		Error:       checkFileStore(store),
 	})
@@ -201,7 +201,7 @@ func checkImageStoreIntegrity(ctx context.Context, store ImageStore, pageSize in
 	err := checkImageFiles(ctx, store, pageSize, imageCheckWorkers, out)
 	out.DoneCheckImageIntegrity()
 	if err != nil {
-		out.PresentExam(Response{Description: "Image store integrity", Error: err})
+		out.PresentExam(Exam{Description: "Image store integrity", Error: err})
 	}
 }
 
