@@ -86,9 +86,9 @@ func setupCloneTest() cloneTest {
 	collectionRepo := &fk.CollectionRepo{Existing: []clc.Collection{src}}
 	itr.CollectionRepo = collectionRepo
 	itr.ImageRepo = &fk.ImageRepo{
-		IterateBaseImages: []im.BaseImage{
-			{ImageId: im.NewImageId(), Collection: src.Name},
-			{ImageId: im.NewImageId(), Collection: src.Name},
+		Images: []im.BaseImage{
+			{Id: im.NewImageId(), Collection: src.Name},
+			{Id: im.NewImageId(), Collection: src.Name},
 		},
 	}
 	return cloneTest{itr, p, store, collectionRepo, src, "destination-collection"}

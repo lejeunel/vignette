@@ -14,7 +14,7 @@ func SetupDelete() (Request, im.BaseImage) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
 	req := Request{ImageId: image.Id.String(), Collection: collection.Name}
-	return req, im.BaseImage{ImageId: image.Id, Collection: collection.Name}
+	return req, im.BaseImage{Id: image.Id, Collection: collection.Name}
 }
 
 func TestHandleAuthError(t *testing.T) {

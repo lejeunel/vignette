@@ -11,7 +11,7 @@ func MakeScrollerButtons(adj im.AdjacentImages) v.ScrollerButtons {
 		buttons.Next = v.ScrollerButton{
 			IsActive:   true,
 			Text:       "Next",
-			ImageId:    adj.Next.ImageId.String(),
+			ImageId:    adj.Next.Id.String(),
 			Collection: adj.Next.Collection,
 		}
 	}
@@ -19,7 +19,7 @@ func MakeScrollerButtons(adj im.AdjacentImages) v.ScrollerButtons {
 		buttons.Prev = v.ScrollerButton{
 			IsActive:   true,
 			Text:       "Previous",
-			ImageId:    adj.Prev.ImageId.String(),
+			ImageId:    adj.Prev.Id.String(),
 			Collection: adj.Prev.Collection,
 		}
 	}

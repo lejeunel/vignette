@@ -40,7 +40,7 @@ func (s *ImageStore) Find(baseImage im.BaseImage) (*im.Image, error) {
 			return nil, e.ErrNotFound
 		}
 		return &im.Image{
-			Id:         baseImage.ImageId,
+			Id:         baseImage.Id,
 			Collection: clc.Collection{Name: baseImage.Collection},
 		}, nil
 	}
@@ -135,6 +135,6 @@ func (s ImageStore) Exists(id im.ImageId) (*bool, error) {
 
 func (s *ImageStore) recordCopy(id im.ImageId, dst clc.CollectionName) {
 	if s.Existing != nil {
-		s.Existing = append(s.Existing, im.BaseImage{ImageId: id, Collection: dst})
+		s.Existing = append(s.Existing, im.BaseImage{Id: id, Collection: dst})
 	}
 }

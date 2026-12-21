@@ -28,7 +28,6 @@ type ImageRepo struct {
 	ErrOnGetAdjacent             error
 	AddedImageId                 im.ImageId
 	AddedIntoCollection          *clc.CollectionName
-	ImageIsInCollection          bool
 	IsUsed_                      bool
 	GotFilters                   im.FilterStr
 	GotPagination                pa.PaginationParams
@@ -40,7 +39,7 @@ type ImageRepo struct {
 	HashAlreadyExists            bool
 	Count_                       int64
 	IterateIDs_                  []im.ImageId
-	IterateBaseImages            []im.BaseImage
+	Images                       []im.BaseImage
 	Adjacent                     im.AdjacentImages
 	ImageMissing                 bool
 }
@@ -73,8 +72,10 @@ func (r *ImageRepo) ImageExistsInCollection(
 	if r.ErrOnImageExistsInCollection != nil {
 		return false, r.ErrOnImageExistsInCollection
 	}
-	if r.ImageIsInCollection {
-		return true, nil
+	for _, image := range r.Images {
+		if (image.Id == imageId) && (image.Collection == collection) {
+			return true, nil
+		}
 	}
 	return false, nil
 }
@@ -106,7 +107,7 @@ func (r *ImageRepo) Slice(
 		result = append(result,
 			im.BaseImage{
 				Collection: collectionName,
-				ImageId:    im.NewImageId(),
+				Id:         im.NewImageId(),
 			})
 	}
 	count := int64(p.PageSize)
@@ -157,7 +158,7 @@ func (r ImageRepo) GetSpecs(im.ImageId) (*im.Specs, error) {
 
 func (r ImageRepo) Iterate(f im.FilterStr, pageSize int) iter.Seq2[im.BaseImage, error] {
 	return func(yield func(im.BaseImage, error) bool) {
-		for img := range slices.Values(r.IterateBaseImages) {
+		for img := range slices.Values(r.Images) {
 			if !yield(img, nil) {
 				return
 			}
@@ -189,8 +190,8 @@ func (r *ImageRepo) PaginateCollection(
 	name clc.CollectionName,
 	pag pag.PaginationParams,
 ) ([]im.BaseImage, *int64, error) {
-	count := int64(len(r.IterateBaseImages))
-	return r.IterateBaseImages, &count, nil
+	count := int64(len(r.Images))
+	return r.Images, &count, nil
 }
 
 func (r ImageRepo) IterateIDs(pageSize int) iter.Seq2[im.ImageId, error] {

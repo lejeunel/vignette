@@ -22,7 +22,7 @@ func setupCopyTest() copyTest {
 	dst := clc.NewCollection(clc.NewCollectionId(), "destination", clc.WithGroup("a-group"))
 	imageId := im.NewImageId()
 	store := &fk.ImageStore{
-		Existing: []im.BaseImage{{ImageId: imageId, Collection: src.Name}},
+		Existing: []im.BaseImage{{Id: imageId, Collection: src.Name}},
 	}
 	collections := &fk.CollectionRepo{Existing: []clc.Collection{src, dst}}
 	return copyTest{
@@ -78,7 +78,7 @@ func TestCopyImageAlreadyInDestinationShouldFail(t *testing.T) {
 	tc := setupCopyTest()
 	id, _ := im.NewImageIdFromString(tc.req.ImageId)
 	tc.store.Existing = append(tc.store.Existing,
-		im.BaseImage{ImageId: id, Collection: tc.req.Destination})
+		im.BaseImage{Id: id, Collection: tc.req.Destination})
 	tc.itr.Execute(t.Context(), tc.req, &tc.p)
 	assert.True(t, tc.p.GotDuplicationErr)
 	tc.assertNothingCopied(t)

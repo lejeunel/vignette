@@ -44,7 +44,7 @@ func TestSliceOneImageInGivenCollection(t *testing.T) {
 	)
 	assert.Equal(t, 1, len(r))
 	images := r
-	assert.True(t, images[0].ImageId == firstImage.Id)
+	assert.True(t, images[0].Id == firstImage.Id)
 	assert.True(t, images[0].Collection == firstCollection.Name)
 }
 
@@ -83,7 +83,7 @@ func TestSliceImagesOrderedById(t *testing.T) {
 	)
 
 	r, _, _ := imr.Slice("", "", pa.PaginationParams{PageSize: 2, Page: 1})
-	got := r[0].ImageId
+	got := r[0].Id
 	assert.Equal(t, image0.Id, got)
 }
 
@@ -125,6 +125,6 @@ func TestPaginateImagesInCollection(t *testing.T) {
 		collection.Name, pa.PaginationParams{PageSize: 2, Page: 1})
 	assert.NoError(t, err)
 	assert.Equal(t, 1, len(r))
-	assert.Equal(t, image0.Id, r[0].ImageId)
+	assert.Equal(t, image0.Id, r[0].Id)
 	assert.Equal(t, int64(1), *count)
 }

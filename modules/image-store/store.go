@@ -57,43 +57,43 @@ func (s ImageStore) Find(base im.BaseImage) (*im.Image, error) {
 		return nil, fmt.Errorf("fetching collection by name (%v): %w", base.Collection, err)
 	}
 
-	ok, err := s.ImageRepo.ImageExistsInCollection(base.ImageId, collection.Name)
+	ok, err := s.ImageRepo.ImageExistsInCollection(base.Id, collection.Name)
 	if err != nil {
 		return nil, fmt.Errorf("checking whether image %v exists in collection %v: %w",
-			base.ImageId, base.Collection, err)
+			base.Id, base.Collection, err)
 	}
 	if !ok {
 		return nil, fmt.Errorf("checking whether image %v exists in collection %v: %w",
-			base.ImageId, base.Collection, e.ErrNotFound)
+			base.Id, base.Collection, e.ErrNotFound)
 	}
 
-	labels, err := s.AnnotationRepo.FindImageLabels(base.ImageId, collection.Name)
+	labels, err := s.AnnotationRepo.FindImageLabels(base.Id, collection.Name)
 	if err != nil {
 		return nil, fmt.Errorf("fetching labels: %w", err)
 	}
 
-	boxes, err := s.AnnotationRepo.FindBoundingBoxes(base.ImageId, collection.Name)
+	boxes, err := s.AnnotationRepo.FindBoundingBoxes(base.Id, collection.Name)
 	if err != nil {
 		return nil, fmt.Errorf("fetching bounding boxes: %w", err)
 	}
 
-	polygons, err := s.AnnotationRepo.FindPolygons(base.ImageId, collection.Name)
+	polygons, err := s.AnnotationRepo.FindPolygons(base.Id, collection.Name)
 	if err != nil {
 		return nil, fmt.Errorf("fetching polygons: %w", err)
 	}
 
-	specs, err := s.ImageRepo.GetSpecs(base.ImageId)
+	specs, err := s.ImageRepo.GetSpecs(base.Id)
 	if err != nil {
 		return nil, fmt.Errorf("fetching image specs: %w", err)
 	}
 
-	meta, err := s.MetaRepo.List(base.Collection, base.ImageId)
+	meta, err := s.MetaRepo.List(base.Collection, base.Id)
 	if err != nil {
 		return nil, fmt.Errorf("fetching image meta-data: %w", err)
 	}
 
 	image := &im.Image{
-		Id:         base.ImageId,
+		Id:         base.Id,
 		Collection: *collection, Labels: labels,
 		BoundingBoxes: boxes,
 		Polygons:      polygons,
@@ -227,7 +227,7 @@ func (s ImageStore) DeepCopy(
 	dst clc.CollectionName,
 ) error {
 	errCtx := fmt.Errorf("deep-copying image %v from collection %v to collection %v", id, src, dst)
-	image, err := s.Find(im.BaseImage{ImageId: id, Collection: src})
+	image, err := s.Find(im.BaseImage{Id: id, Collection: src})
 	if err != nil {
 		return fmt.Errorf("%w: finding source image: %w", errCtx, err)
 	}

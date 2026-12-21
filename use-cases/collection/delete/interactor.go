@@ -115,7 +115,7 @@ func (i *Interactor) runTask(task t.Task, collection clc.Collection) {
 			return
 
 		}
-		if err := i.ImageStore.Delete(baseImage.ImageId, baseImage.Collection); err != nil {
+		if err := i.ImageStore.Delete(baseImage.Id, baseImage.Collection); err != nil {
 			i.LogError(task.Id, err)
 			return
 		}

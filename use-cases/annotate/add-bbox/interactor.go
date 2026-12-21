@@ -132,7 +132,7 @@ func (i Interactor) findLabel(name string) (*lbl.Label, error) {
 }
 
 func (i Interactor) findImage(imageId im.ImageId, collectionName string) (*im.Image, error) {
-	image, err := i.ImageStore.Find(im.BaseImage{ImageId: imageId, Collection: collectionName})
+	image, err := i.ImageStore.Find(im.BaseImage{Id: imageId, Collection: collectionName})
 	if err != nil {
 		return nil, err
 	}

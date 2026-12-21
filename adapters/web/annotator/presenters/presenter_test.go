@@ -18,7 +18,7 @@ func TestScrollerButtonsNextIdAndCollection(t *testing.T) {
 	collection := "my-collection"
 	buttons := MakeScrollerButtons(
 		im.AdjacentImages{
-			Next: &im.BaseImage{ImageId: id, Collection: collection},
+			Next: &im.BaseImage{Id: id, Collection: collection},
 		},
 	)
 	if buttons.Next.ImageId != id.String() {

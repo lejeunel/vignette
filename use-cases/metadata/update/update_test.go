@@ -61,7 +61,9 @@ func TestCheckImageInCollectionError(t *testing.T) {
 func TestImageNotInCollectionShouldFail(t *testing.T) {
 	itr, collection, image := Setup()
 	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
-	itr.ImageRepo = &fk.ImageRepo{ImageIsInCollection: false}
+	itr.ImageRepo = &fk.ImageRepo{
+		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
+	}
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{ImageId: image.Id.String(), Collection: collection.Name},
@@ -72,7 +74,9 @@ func TestImageNotInCollectionShouldFail(t *testing.T) {
 func TestCheckExistenceOfKeyError(t *testing.T) {
 	itr, collection, image := Setup()
 	itr.MetaDataRepo = &fk.MetaDataRepo{ErrOnKeyExists: e.ErrInternal}
-	itr.ImageRepo = &fk.ImageRepo{ImageIsInCollection: true}
+	itr.ImageRepo = &fk.ImageRepo{
+		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
+	}
 	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 	p := &FakePresenter{}
 	key, value := "the-key", "the-value"
@@ -133,7 +137,9 @@ func TestErrorOnUpdate(t *testing.T) {
 		ReturnValue:  value, ErrOnUpdate: e.ErrInternal,
 	}
 	itr.MetaDataRepo = m
-	itr.ImageRepo = &fk.ImageRepo{ImageIsInCollection: true}
+	itr.ImageRepo = &fk.ImageRepo{
+		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
+	}
 	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
@@ -148,7 +154,9 @@ func TestErrorOnUpdate(t *testing.T) {
 
 func TestUpdate(t *testing.T) {
 	itr, collection, image := Setup()
-	itr.ImageRepo = &fk.ImageRepo{ImageIsInCollection: true}
+	itr.ImageRepo = &fk.ImageRepo{
+		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
+	}
 	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 	key, value := "the-key", "the-value"
 	newValue := "the-new-value"

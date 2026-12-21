@@ -68,7 +68,7 @@ func (i *Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 
 func (i *Interactor) findImage(imageId im.ImageId, collection string) (*im.Image, error) {
 	baseErr := fmt.Errorf("fetching associated resources")
-	image, err := i.ImageStore.Find(im.BaseImage{ImageId: imageId, Collection: collection})
+	image, err := i.ImageStore.Find(im.BaseImage{Id: imageId, Collection: collection})
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", baseErr, err)
 	}

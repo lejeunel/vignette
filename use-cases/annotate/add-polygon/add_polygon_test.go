@@ -28,7 +28,7 @@ func SetupAddPolygon() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRep
 		Label: label.Name, Points: a.Points{Coordinates: [][2]float32{{0, 0}, {1, 0}, {1, 1}}},
 	}
 	imageStore := fk.ImageStore{
-		Existing: []im.BaseImage{{ImageId: image.Id, Collection: image.Collection.Name}},
+		Existing: []im.BaseImage{{Id: image.Id, Collection: image.Collection.Name}},
 	}
 	labelRepo := fk.LabelRepo{Existing: []lbl.Label{label}}
 	return req, image, label, imageStore, labelRepo

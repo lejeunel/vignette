@@ -25,7 +25,7 @@ type AdjacentImages struct {
 }
 
 type BaseImage struct {
-	ImageId    ImageId
+	Id         ImageId
 	Collection string
 }
 

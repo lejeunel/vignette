@@ -14,7 +14,7 @@ func Setup() (Interactor, clc.Collection, im.Image) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
 	return New(&fk.CollectionRepo{Existing: []clc.Collection{collection}},
-		&fk.ImageRepo{ImageIsInCollection: true},
+		&fk.ImageRepo{Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}}},
 		&fk.MetaDataRepo{}), collection, image
 }
 
@@ -51,7 +51,9 @@ func TestCheckImageInCollectionError(t *testing.T) {
 func TestImageNotInCollectionShouldFail(t *testing.T) {
 	itr, collection, image := Setup()
 	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
-	itr.ImageRepo = &fk.ImageRepo{ImageIsInCollection: false}
+	itr.ImageRepo = &fk.ImageRepo{
+		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
+	}
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{ImageId: image.Id.String(), Collection: collection.Name},
@@ -62,7 +64,9 @@ func TestImageNotInCollectionShouldFail(t *testing.T) {
 func TestCheckExistenceOfKeyError(t *testing.T) {
 	itr, collection, image := Setup()
 	itr.MetaDataRepo = &fk.MetaDataRepo{ErrOnKeyExists: e.ErrInternal}
-	itr.ImageRepo = &fk.ImageRepo{ImageIsInCollection: true}
+	itr.ImageRepo = &fk.ImageRepo{
+		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
+	}
 	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 	p := &FakePresenter{}
 	key := "the-key"

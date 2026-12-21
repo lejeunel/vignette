@@ -58,7 +58,7 @@ func (i *Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 	}
 
 	if _, err := i.ImageStore.Find(
-		im.BaseImage{ImageId: imageId, Collection: r.Source},
+		im.BaseImage{Id: imageId, Collection: r.Source},
 	); err != nil {
 		out.Error(fmt.Errorf("%v: finding source image: %w", errCtx, err))
 		return
@@ -90,7 +90,7 @@ func (i *Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		return
 	}
 
-	copied, err := i.ImageStore.Find(im.BaseImage{ImageId: imageId, Collection: dst.Name})
+	copied, err := i.ImageStore.Find(im.BaseImage{Id: imageId, Collection: dst.Name})
 	if err != nil {
 		out.Error(fmt.Errorf("%v: reading back copied image: %w", errCtx, err))
 		return
@@ -99,7 +99,7 @@ func (i *Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 }
 
 func (i *Interactor) checkNotInDestination(id im.ImageId, dst clc.CollectionName) error {
-	_, err := i.ImageStore.Find(im.BaseImage{ImageId: id, Collection: dst})
+	_, err := i.ImageStore.Find(im.BaseImage{Id: id, Collection: dst})
 	switch {
 	case err == nil:
 		return fmt.Errorf("image already in collection %v: %w", dst, e.ErrDuplicate)

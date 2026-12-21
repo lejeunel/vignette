@@ -59,8 +59,9 @@ func TestImageAlreadyExistsInCollectionShouldFail(t *testing.T) {
 		clc.WithGroup(group.Name))
 	destination := clc.NewCollection(clc.NewCollectionId(), "destination-collection",
 		clc.WithGroup(group.Name))
+	srcId := im.NewImageId()
 	itr := New(
-		&fk.ImageRepo{ImageIsInCollection: true},
+		&fk.ImageRepo{Images: []im.BaseImage{{Id: srcId, Collection: destination.Name}}},
 		&fk.CollectionRepo{Existing: []clc.Collection{source, destination}},
 	)
 	itr.Execute(
@@ -68,7 +69,7 @@ func TestImageAlreadyExistsInCollectionShouldFail(t *testing.T) {
 		Request{
 			SourceCollection:      source.Name,
 			DestinationCollection: destination.Name,
-			ImageId:               im.NewImageId().String(),
+			ImageId:               srcId.String(),
 		},
 		p,
 	)

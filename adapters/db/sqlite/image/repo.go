@@ -185,7 +185,7 @@ func (r ImageRepo) sliceAfterId(
 	}
 	var next *im.ImageId
 	if len(images) > 0 {
-		next = &images[len(images)-1].ImageId
+		next = &images[len(images)-1].Id
 	}
 	return images, next, nil
 }
@@ -387,7 +387,7 @@ func (r ImageRepo) fetchBaseImages(q sq.SelectBuilder) ([]im.BaseImage, error) {
 	}
 	images := []im.BaseImage{}
 	for _, r := range records {
-		images = append(images, im.BaseImage{ImageId: r.ImageId, Collection: r.CollectionName})
+		images = append(images, im.BaseImage{Id: r.ImageId, Collection: r.CollectionName})
 	}
 	return images, nil
 }
@@ -475,10 +475,10 @@ func (r ImageRepo) GetAdjacent(
 
 	result := im.AdjacentImages{}
 	if (row.NextId != nil) && (row.NextCollection != nil) {
-		result.Next = &im.BaseImage{ImageId: *row.NextId, Collection: *row.NextCollection}
+		result.Next = &im.BaseImage{Id: *row.NextId, Collection: *row.NextCollection}
 	}
 	if (row.PrevId != nil) && (row.PrevCollection != nil) {
-		result.Prev = &im.BaseImage{ImageId: *row.PrevId, Collection: *row.PrevCollection}
+		result.Prev = &im.BaseImage{Id: *row.PrevId, Collection: *row.PrevCollection}
 	}
 
 	return &result, nil

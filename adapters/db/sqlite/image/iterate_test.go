@@ -32,8 +32,8 @@ func TestIterateImages(t *testing.T) {
 		res = append(res, batch)
 	}
 	assert.Equal(t, 2, len(res))
-	assert.Equal(t, im0.Id.String(), res[0].ImageId.String())
-	assert.Equal(t, im1.Id.String(), res[1].ImageId.String())
+	assert.Equal(t, im0.Id.String(), res[0].Id.String())
+	assert.Equal(t, im1.Id.String(), res[1].Id.String())
 }
 
 func addImageFromString(t *testing.T, imr ImageRepo, id string) im.ImageId {

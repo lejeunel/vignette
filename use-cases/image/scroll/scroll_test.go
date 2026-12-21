@@ -77,12 +77,12 @@ func TestGetAdjacent(t *testing.T) {
 	itr := Setup()
 	collection := "my-collection"
 	nextId, prevId := im.NewImageId(), im.NewImageId()
-	next := im.BaseImage{ImageId: nextId, Collection: collection}
-	prev := im.BaseImage{ImageId: prevId, Collection: collection}
+	next := im.BaseImage{Id: nextId, Collection: collection}
+	prev := im.BaseImage{Id: prevId, Collection: collection}
 	adj := im.AdjacentImages{Next: &next, Prev: &prev}
 	itr.ImageRepo = &fk.ImageRepo{Adjacent: adj}
 	itr.Execute(t.Context(), Request{CurrentImageId: im.NewImageId().String()}, p)
 	assert.True(t, p.GotSuccess)
-	assert.Equal(t, nextId.String(), p.Got.Adj.Next.ImageId.String())
-	assert.Equal(t, prevId.String(), p.Got.Adj.Prev.ImageId.String())
+	assert.Equal(t, nextId.String(), p.Got.Adj.Next.Id.String())
+	assert.Equal(t, prevId.String(), p.Got.Adj.Prev.Id.String())
 }

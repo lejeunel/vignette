@@ -282,13 +282,13 @@ func TestAdjacency(t *testing.T) {
 				assert.Nil(t, adj.Prev, "previous")
 			} else {
 				assert.NotNil(t, adj.Prev)
-				assert.Equal(t, tt.wantPrev.String(), adj.Prev.ImageId.String())
+				assert.Equal(t, tt.wantPrev.String(), adj.Prev.Id.String())
 			}
 			if tt.wantNext == nil {
 				assert.Nil(t, adj.Next, "next")
 			} else {
 				assert.NotNil(t, adj.Next)
-				assert.Equal(t, tt.wantNext.String(), adj.Next.ImageId.String())
+				assert.Equal(t, tt.wantNext.String(), adj.Next.Id.String())
 			}
 		})
 	}

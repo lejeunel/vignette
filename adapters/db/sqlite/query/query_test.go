@@ -190,7 +190,7 @@ func TestFiltering(t *testing.T) {
 				pa.PaginationParams{Page: 1, PageSize: 10},
 			)
 			assert.NoError(t, err)
-			assert.Equal(t, tt.WantFirstId.String(), slice[0].ImageId.String(), tt.name)
+			assert.Equal(t, tt.WantFirstId.String(), slice[0].Id.String(), tt.name)
 		})
 	}
 }

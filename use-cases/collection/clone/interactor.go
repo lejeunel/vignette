@@ -204,9 +204,9 @@ func (i *Interactor) runTask(
 		}
 		var copyErr error
 		if deep {
-			copyErr = i.ImageStore.DeepCopy(sourceName, baseImage.ImageId, dst.Name)
+			copyErr = i.ImageStore.DeepCopy(sourceName, baseImage.Id, dst.Name)
 		} else {
-			copyErr = i.ImageStore.ShallowCopy(baseImage.ImageId, dst.Name)
+			copyErr = i.ImageStore.ShallowCopy(baseImage.Id, dst.Name)
 		}
 		if copyErr != nil {
 			i.LogError(task.Id, copyErr)
