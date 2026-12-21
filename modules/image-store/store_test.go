@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"testing"
+	"time"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
 	clc "github.com/lejeunel/vignette/entities/collection"
@@ -242,6 +243,26 @@ func TestDeepCopyOneImage(t *testing.T) {
 	err := store.DeepCopy(srcCollection.Name, image.Id, dstCollection.Name)
 	assert.NoError(t, err)
 	assert.NotNil(t, anrepo.AddedAnnotationId)
+}
+
+func TestDeepCopyKeepsAuthorAndTimeWithNewId(t *testing.T) {
+	store, srcCollection, image, dstCollection, _, anrepo := SetupCopy()
+	author := "the-author"
+	when := time.Date(2025, 6, 7, 8, 9, 10, 0, time.UTC)
+	anrepo.Labels[0].Author = &author
+	anrepo.Labels[0].Time = &when
+	originalId := anrepo.Labels[0].Id
+
+	err := store.DeepCopy(srcCollection.Name, image.Id, dstCollection.Name)
+	assert.NoError(t, err)
+	if assert.NotNil(t, anrepo.GotUserId) && assert.NotNil(t, anrepo.GotTime) {
+		assert.Equal(t, author, *anrepo.GotUserId)
+		assert.True(t, when.Equal(*anrepo.GotTime))
+	}
+	assert.Equal(t, dstCollection.Name, anrepo.AddedOnCollection)
+	if assert.NotNil(t, anrepo.AddedAnnotationId) {
+		assert.NotEqual(t, originalId, *anrepo.AddedAnnotationId)
+	}
 }
 
 func TestPaginateNonExistingCollectionShouldFail(t *testing.T) {

@@ -299,52 +299,23 @@ func (s ImageStore) DeepCopy(
 		return fmt.Errorf("%w: finding source image: %w", errCtx, err)
 	}
 
+	// The copies are new annotations; they keep their original author and time.
+	for i := range image.Labels {
+		image.Labels[i].Id = a.NewAnnotationId()
+	}
+	for i := range image.BoundingBoxes {
+		image.BoundingBoxes[i].Id = a.NewAnnotationId()
+	}
+	for i := range image.Polygons {
+		image.Polygons[i].Id = a.NewAnnotationId()
+	}
+
 	if err := s.Transactor.RunInTx(func(tx Repos) error {
 		if err := tx.ImageRepo.AddToCollection(image.Id, dst); err != nil {
 			return fmt.Errorf("%w: adding image to collection: %w", errCtx, err)
 		}
-		for _, label := range image.Labels {
-			label.Id = a.NewAnnotationId()
-			if err := tx.AnnotationRepo.AddImageLabel(
-				image.Id,
-				dst,
-				label,
-				label.Author,
-				label.Time,
-			); err != nil {
-				return fmt.Errorf("%w: adding image label: %w", errCtx, err)
-			}
-		}
-
-		for _, box := range image.BoundingBoxes {
-			box.Id = a.NewAnnotationId()
-			if err := tx.AnnotationRepo.AddBoundingBox(
-				image.Id,
-				dst,
-				box,
-				box.Author,
-				box.Time,
-			); err != nil {
-				return fmt.Errorf("%w: adding bounding boxes: %w", errCtx, err)
-			}
-		}
-		for _, poly := range image.Polygons {
-			poly.Id = a.NewAnnotationId()
-			if err := tx.AnnotationRepo.AddPolygon(
-				image.Id,
-				dst,
-				poly,
-				poly.Author,
-				poly.Time,
-			); err != nil {
-				return fmt.Errorf("%w: adding polygons: %w", errCtx, err)
-			}
-		}
-
-		for _, m := range image.Meta {
-			if err := tx.MetaRepo.Add(dst, image.Id, m.Key, m.Value); err != nil {
-				return fmt.Errorf("%w: adding meta-data with key %v: %w", errCtx, m.Key, err)
-			}
+		if err := s.writeAnnotations(tx, *image, dst); err != nil {
+			return fmt.Errorf("%w: %w", errCtx, err)
 		}
 		return nil
 	}); err != nil {
@@ -390,4 +361,37 @@ func (s ImageStore) Exists(id im.ImageId) (*bool, error) {
 
 func (s ImageStore) IterateImageIDs(pageSize int) iter.Seq2[im.ImageId, error] {
 	return s.ImageRepo.IterateIDs(pageSize)
+}
+
+// writeAnnotations writes the labels, bounding boxes, polygons and metadata of
+// image into collection dst. Each annotation is written with its own Id,
+// Author and Time, so callers set those beforehand.
+func (s ImageStore) writeAnnotations(tx Repos, image im.Image, dst clc.CollectionName) error {
+	for _, label := range image.Labels {
+		if err := tx.AnnotationRepo.AddImageLabel(
+			image.Id, dst, label, label.Author, label.Time,
+		); err != nil {
+			return fmt.Errorf("adding image label: %w", err)
+		}
+	}
+	for _, box := range image.BoundingBoxes {
+		if err := tx.AnnotationRepo.AddBoundingBox(
+			image.Id, dst, box, box.Author, box.Time,
+		); err != nil {
+			return fmt.Errorf("adding bounding box: %w", err)
+		}
+	}
+	for _, poly := range image.Polygons {
+		if err := tx.AnnotationRepo.AddPolygon(
+			image.Id, dst, poly, poly.Author, poly.Time,
+		); err != nil {
+			return fmt.Errorf("adding polygon: %w", err)
+		}
+	}
+	for _, meta := range image.Meta {
+		if err := tx.MetaRepo.Add(dst, image.Id, meta.Key, meta.Value); err != nil {
+			return fmt.Errorf("adding metadata with key %v: %w", meta.Key, err)
+		}
+	}
+	return nil
 }

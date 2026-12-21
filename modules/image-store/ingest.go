@@ -102,53 +102,16 @@ func (s ImageStore) ingestImage(
 		return fmt.Errorf("adding image to collection: %w", err)
 	}
 
-	for _, label := range image.Labels {
-		if err := tx.AnnotationRepo.AddImageLabel(
-			image.Id,
-			image.Collection.Name,
-			label,
-			&authorId,
-			&now,
-		); err != nil {
-			return fmt.Errorf("adding image label to collection: %w", err)
-		}
+	for i := range image.Labels {
+		image.Labels[i].Author, image.Labels[i].Time = &authorId, &now
 	}
-
-	for _, box := range image.BoundingBoxes {
-		if err := tx.AnnotationRepo.AddBoundingBox(
-			image.Id,
-			image.Collection.Name,
-			box,
-			&authorId,
-			&now,
-		); err != nil {
-			return fmt.Errorf("adding bounding box: %w", err)
-		}
+	for i := range image.BoundingBoxes {
+		image.BoundingBoxes[i].Author, image.BoundingBoxes[i].Time = &authorId, &now
 	}
-
-	for _, poly := range image.Polygons {
-		if err := tx.AnnotationRepo.AddPolygon(
-			image.Id,
-			image.Collection.Name,
-			poly,
-			&authorId,
-			&now,
-		); err != nil {
-			return fmt.Errorf("adding polygon: %w", err)
-		}
+	for i := range image.Polygons {
+		image.Polygons[i].Author, image.Polygons[i].Time = &authorId, &now
 	}
-
-	for _, meta := range image.Meta {
-		if err := tx.MetaRepo.Add(
-			image.Collection.Name,
-			image.Id,
-			meta.Key,
-			meta.Value,
-		); err != nil {
-			return fmt.Errorf("adding metadata with key %v: %w", meta.Key, err)
-		}
-	}
-	return nil
+	return s.writeAnnotations(tx, *image, image.Collection.Name)
 }
 
 func (s ImageStore) buildImage(id im.ImageId, collection clc.Collection, labelNames []string,

@@ -243,6 +243,28 @@ func TestAddImageLabel(t *testing.T) {
 	assert.Equal(t, 1, annotationRepo.NumImageLabelsAdded)
 }
 
+func TestIngestStampsAnnotationsWithUserAndTime(t *testing.T) {
+	repos := NewTestingRepos()
+	annotationRepo := &fk.AnnotationRepo{}
+	repos.AnnotationRepo = annotationRepo
+	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
+	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+
+	ing := newTestingIngestStore(repos, WithClock(clockwork.NewFakeClockAt(now)))
+	_, err := ing.Ingest(IngestRequest{
+		UserId:     "the-user",
+		Collection: collection.Name,
+		Labels:     []string{"a-label"},
+		Reader:     &fk.ImageReader{},
+	})
+	assert.NoError(t, err)
+	if assert.NotNil(t, annotationRepo.GotUserId) && assert.NotNil(t, annotationRepo.GotTime) {
+		assert.Equal(t, "the-user", *annotationRepo.GotUserId)
+		assert.True(t, now.Equal(*annotationRepo.GotTime))
+	}
+}
+
 func TestValidationErrOnImageMIMETypeInferShouldFail(t *testing.T) {
 	repos := NewTestingRepos()
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
