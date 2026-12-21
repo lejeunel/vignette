@@ -7,12 +7,12 @@ import (
 	clc "github.com/lejeunel/vignette/entities/collection"
 	u "github.com/lejeunel/vignette/entities/user"
 	auth "github.com/lejeunel/vignette/modules/authorizer"
-	ing "github.com/lejeunel/vignette/modules/image-ingester"
+	ing "github.com/lejeunel/vignette/modules/image-store"
 	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type Ingester interface {
-	Ingest(ing.Request) (*ing.Response, error)
+	Ingest(ing.IngestRequest) (*ing.IngestResponse, error)
 }
 
 type Interactor struct {
@@ -40,7 +40,7 @@ func New(ingester Ingester, repo CollectionRepo, opts ...Option) *Interactor {
 	return i
 }
 
-func (i Interactor) Execute(ctx context.Context, r ing.Request, out OutputPort) {
+func (i Interactor) Execute(ctx context.Context, r ing.IngestRequest, out OutputPort) {
 	errCtx := fmt.Errorf("ingesting image")
 	collection, err := i.findCollectionByName(r.Collection)
 	if err != nil {
@@ -64,7 +64,7 @@ func (i Interactor) Execute(ctx context.Context, r ing.Request, out OutputPort) 
 		)
 		return
 	}
-	response, err := i.Ingester.Ingest(ing.Request{
+	response, err := i.Ingester.Ingest(ing.IngestRequest{
 		UserId: user.Id, Collection: collection.Name, Labels: r.Labels,
 		BoundingBoxes: r.BoundingBoxes, Polygons: r.Polygons, Meta: r.Meta,
 		Reader: r.Reader,

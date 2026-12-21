@@ -13,7 +13,7 @@ import (
 	"github.com/lejeunel/vignette/adapters/api/models"
 	an "github.com/lejeunel/vignette/entities/annotation"
 	md "github.com/lejeunel/vignette/entities/meta"
-	ig "github.com/lejeunel/vignette/modules/image-ingester"
+	ig "github.com/lejeunel/vignette/modules/image-store"
 	pa "github.com/lejeunel/vignette/shared/pagination"
 	cp "github.com/lejeunel/vignette/use-cases/image/copy"
 	"github.com/lejeunel/vignette/use-cases/image/delete"
@@ -122,21 +122,21 @@ func (s *Server) ListImages(w http.ResponseWriter, r *http.Request, params ListI
 	s.Image.Slice.Execute(req, apijson.NewImagePresenter(w, s.Logger))
 }
 
-func NewImageIngestRequest(meta models.NewImage, reader io.Reader) (ig.Request, error) {
-	ingestReq := ig.Request{
+func NewImageIngestRequest(meta models.NewImage, reader io.Reader) (ig.IngestRequest, error) {
+	ingestReq := ig.IngestRequest{
 		Collection: meta.Collection,
 		Reader:     reader,
 	}
 	appendLabelsToIngestImageRequest(&ingestReq, meta.Labels)
 	appendBoundingBoxesToIngestImageRequest(&ingestReq, meta.BoundingBoxes)
 	if err := appendPolygonsToIngestImageRequest(&ingestReq, meta.Polygons); err != nil {
-		return ig.Request{}, err
+		return ig.IngestRequest{}, err
 	}
 	appendMetaToIngestImageRequest(&ingestReq, meta.Meta)
 	return ingestReq, nil
 }
 
-func appendMetaToIngestImageRequest(req *ig.Request, meta *map[string]any) {
+func appendMetaToIngestImageRequest(req *ig.IngestRequest, meta *map[string]any) {
 	if meta == nil {
 		return
 	}
@@ -145,7 +145,10 @@ func appendMetaToIngestImageRequest(req *ig.Request, meta *map[string]any) {
 	}
 }
 
-func appendBoundingBoxesToIngestImageRequest(req *ig.Request, boxes *[]models.IngestBoundingBox) {
+func appendBoundingBoxesToIngestImageRequest(
+	req *ig.IngestRequest,
+	boxes *[]models.IngestBoundingBox,
+) {
 	if boxes == nil {
 		return
 	}
@@ -160,7 +163,7 @@ func appendBoundingBoxesToIngestImageRequest(req *ig.Request, boxes *[]models.In
 }
 
 func appendPolygonsToIngestImageRequest(
-	req *ig.Request,
+	req *ig.IngestRequest,
 	polygons *[]models.IngestPolygon,
 ) error {
 	if polygons == nil {
@@ -176,7 +179,7 @@ func appendPolygonsToIngestImageRequest(
 	return nil
 }
 
-func appendLabelsToIngestImageRequest(req *ig.Request, labels *[]string) {
+func appendLabelsToIngestImageRequest(req *ig.IngestRequest, labels *[]string) {
 	if labels != nil {
 		req.Labels = *labels
 	}

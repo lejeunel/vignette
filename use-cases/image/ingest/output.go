@@ -1,10 +1,10 @@
 package ingest
 
 import (
-	ing "github.com/lejeunel/vignette/modules/image-ingester"
+	ing "github.com/lejeunel/vignette/modules/image-store"
 )
 
 type OutputPort interface {
-	SuccessIngestImage(ing.Response)
+	SuccessIngestImage(ing.IngestResponse)
 	Error(error)
 }

@@ -10,7 +10,7 @@ import (
 	m "github.com/lejeunel/vignette/entities/meta"
 	u "github.com/lejeunel/vignette/entities/user"
 	fk "github.com/lejeunel/vignette/fakes"
-	ig "github.com/lejeunel/vignette/modules/image-ingester"
+	ig "github.com/lejeunel/vignette/modules/image-store"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
@@ -25,7 +25,7 @@ func TestHandleAuthError(t *testing.T) {
 	},
 		WithAuth(&fk.Auth{ErrOnAuth: e.ErrAuthorization}))
 	p := &FakePresenter{}
-	itr.Execute(t.Context(), ig.Request{Collection: collection.Name}, p)
+	itr.Execute(t.Context(), ig.IngestRequest{Collection: collection.Name}, p)
 	assert.True(t, p.GotAuthErr)
 	assert.False(t, p.GotSuccess)
 }
@@ -33,7 +33,7 @@ func TestHandleAuthError(t *testing.T) {
 func TestNonExistingCollectionShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	itr := NewTestingInteractor(&fk.CollectionRepo{ErrOnFind: e.ErrNotFound})
-	itr.Execute(t.Context(), ig.Request{}, p)
+	itr.Execute(t.Context(), ig.IngestRequest{}, p)
 	assert.True(t, p.GotNotFoundErr)
 	assert.False(t, p.GotSuccess)
 }
@@ -49,7 +49,7 @@ func TestIngestion(t *testing.T) {
 	user := u.NewUser("a-user")
 	ctx := u.AppendUserToContext(t.Context(), user)
 	reader := bytes.NewReader([]byte("image-data"))
-	req := ig.Request{
+	req := ig.IngestRequest{
 		Collection: collection.Name,
 		Labels:     []string{"a-label"},
 		BoundingBoxes: []an.BoundingBoxRequest{

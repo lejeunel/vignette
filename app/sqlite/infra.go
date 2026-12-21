@@ -71,7 +71,7 @@ func BuildInfra(localPath string, imageStore fs.FileStore) Infra {
 	}
 }
 
-func BuildImageStoreFromInfra(infra Infra) ims.ImageStore {
+func BuildImageStoreFromInfra(infra Infra, opts ...ims.Option) ims.ImageStore {
 	return ims.New(
 		ims.Repos{
 			ImageRepo:      infra.ImageRepo,
@@ -81,5 +81,5 @@ func BuildImageStoreFromInfra(infra Infra) ims.ImageStore {
 			LabelRepo:      infra.LabelRepo,
 		},
 		tra.NewStoreTransactor(infra.DB, infra.FilterParser, infra.OrderStrParser),
-		infra.ImageFileStore, infra.FilterParser, infra.OrderParser)
+		infra.ImageFileStore, infra.FilterParser, infra.OrderParser, opts...)
 }

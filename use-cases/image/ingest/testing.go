@@ -2,18 +2,18 @@ package ingest
 
 import (
 	auth "github.com/lejeunel/vignette/modules/authorizer"
-	ing "github.com/lejeunel/vignette/modules/image-ingester"
+	ing "github.com/lejeunel/vignette/modules/image-store"
 	t "github.com/lejeunel/vignette/shared/testing"
 )
 
 // TestingIngester records the request it receives.
 type TestingIngester struct {
-	Got *ing.Request
+	Got *ing.IngestRequest
 }
 
-func (i *TestingIngester) Ingest(r ing.Request) (*ing.Response, error) {
+func (i *TestingIngester) Ingest(r ing.IngestRequest) (*ing.IngestResponse, error) {
 	i.Got = &r
-	return &ing.Response{Collection: r.Collection}, nil
+	return &ing.IngestResponse{Collection: r.Collection}, nil
 }
 
 func NewTestingIngester() *TestingIngester {
@@ -33,12 +33,12 @@ func NewTestingInteractor(repo CollectionRepo, opts ...Option) *Interactor {
 }
 
 type FakePresenter struct {
-	Got        *ing.Response
+	Got        *ing.IngestResponse
 	GotSuccess bool
 	t.TestingErrPresenter
 }
 
-func (p *FakePresenter) SuccessIngestImage(r ing.Response) {
+func (p *FakePresenter) SuccessIngestImage(r ing.IngestResponse) {
 	p.Got = &r
 	p.GotSuccess = true
 }

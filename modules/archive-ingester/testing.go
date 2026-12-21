@@ -1,15 +1,15 @@
 package ingester
 
 import (
-	ii "github.com/lejeunel/vignette/modules/image-ingester"
+	ii "github.com/lejeunel/vignette/modules/image-store"
 )
 
 type FakeImageIngester struct {
 	Err    error
-	Return ii.Response
+	Return ii.IngestResponse
 }
 
-func (i *FakeImageIngester) Ingest(r ii.Request) (*ii.Response, error) {
+func (i *FakeImageIngester) Ingest(r ii.IngestRequest) (*ii.IngestResponse, error) {
 	if i.Err != nil {
 		return nil, i.Err
 	}

@@ -11,7 +11,7 @@ import (
 
 	"github.com/lejeunel/vignette/adapters/api/models"
 	im "github.com/lejeunel/vignette/entities/image"
-	ig "github.com/lejeunel/vignette/modules/image-ingester"
+	ig "github.com/lejeunel/vignette/modules/image-store"
 	s "github.com/lejeunel/vignette/shared"
 	e "github.com/lejeunel/vignette/shared/errors"
 	cp "github.com/lejeunel/vignette/use-cases/image/copy"
@@ -119,7 +119,7 @@ func (p ImagePresenter) SuccessReadRawImage(r raw.Response) {
 	p.Writer.Write(data)
 }
 
-func (p ImagePresenter) SuccessIngestImage(r ig.Response) {
+func (p ImagePresenter) SuccessIngestImage(r ig.IngestResponse) {
 	id := r.ImageId.String()
 	response := models.ImageIngestionResponse{
 		Id: &id,

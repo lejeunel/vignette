@@ -1,18 +1,16 @@
 package sqlite
 
 import (
-	"crypto/sha256"
 	"log/slog"
 
 	itr "github.com/lejeunel/vignette/app/interactors"
 	cfg "github.com/lejeunel/vignette/config"
 	"github.com/lejeunel/vignette/modules/authorizer"
 
-	tra "github.com/lejeunel/vignette/adapters/db/sqlite/transactors"
 	aig "github.com/lejeunel/vignette/modules/archive-ingester"
 	ev "github.com/lejeunel/vignette/modules/email-validator"
 	el "github.com/lejeunel/vignette/modules/event-logger"
-	iig "github.com/lejeunel/vignette/modules/image-ingester"
+	ims "github.com/lejeunel/vignette/modules/image-store"
 	jq "github.com/lejeunel/vignette/modules/job-queue"
 	pv "github.com/lejeunel/vignette/modules/password-validator"
 	rea "github.com/lejeunel/vignette/modules/reader"
@@ -31,21 +29,12 @@ func BuildInteractors(
 	passwordValidator := pv.New(cfg.PasswordMinEntropy)
 	emailValidator := ev.New()
 
-	imstore := BuildImageStoreFromInfra(infra)
+	imstore := BuildImageStoreFromInfra(infra,
+		ims.WithSpecsDetector(rea.NewImageSpecsDetector(cfg.AllowedImageMIMETypes)),
+	)
 	eventlogger := el.New(infra.EventRepo, el.WithMaxNumTasksPerUser(cfg.MaxNumTasksPerUser))
 
-	imageIngester := iig.New(
-		infra.ImageRepo,
-		infra.CollectionRepo,
-		infra.LabelRepo,
-		infra.AnnotationRepo,
-		infra.MetaRepo,
-		tra.NewStoreTransactor(infra.DB, infra.FilterParser, infra.OrderStrParser),
-		infra.ImageFileStore,
-		sha256.New,
-		rea.NewImageSpecsDetector(cfg.AllowedImageMIMETypes),
-	)
-	archiveIngester := aig.New(imstore, imageIngester)
+	archiveIngester := aig.New(imstore, imstore)
 	jobQueue := jq.NewAsyncJobQueue(cfg.MaxConcurrentJobs)
 
 	return itr.Interactors{
@@ -71,7 +60,7 @@ func BuildInteractors(
 			imstore,
 			infra.ImageFileStore,
 			infra.TempFileStore,
-			imageIngester,
+			imstore,
 			archiveIngester,
 			infra.FilterParser,
 			infra.OrderParser,

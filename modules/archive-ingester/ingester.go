@@ -6,11 +6,11 @@ import (
 
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
-	ii "github.com/lejeunel/vignette/modules/image-ingester"
+	ii "github.com/lejeunel/vignette/modules/image-store"
 )
 
 type ImageIngester interface {
-	Ingest(r ii.Request) (*ii.Response, error)
+	Ingest(r ii.IngestRequest) (*ii.IngestResponse, error)
 }
 
 type ImageStore interface {
@@ -52,7 +52,7 @@ func (i ArchiveIngester) IngestArchive(r Request) (Response, error) {
 		}
 
 		r, err := i.ImageIngester.Ingest(
-			ii.Request{UserId: r.UserId, Collection: r.Collection, Reader: reader},
+			ii.IngestRequest{UserId: r.UserId, Collection: r.Collection, Reader: reader},
 		)
 		if err != nil {
 			reader.Close()

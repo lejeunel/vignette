@@ -1,14 +1,12 @@
-package ingester
+package image_store
 
 import (
 	"bytes"
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"hash"
 	"io"
 
-	"github.com/jonboulle/clockwork"
 	e "github.com/lejeunel/vignette/shared/errors"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
@@ -17,115 +15,43 @@ import (
 	lbl "github.com/lejeunel/vignette/entities/label"
 	m "github.com/lejeunel/vignette/entities/meta"
 	u "github.com/lejeunel/vignette/entities/user"
-	ast "github.com/lejeunel/vignette/modules/file-store"
-	ims "github.com/lejeunel/vignette/modules/image-store"
-	kv "github.com/lejeunel/vignette/modules/string-validator"
-	vv "github.com/lejeunel/vignette/modules/value-validator"
 )
 
 type ImageSpecsDetector interface {
 	Detect(io.Reader) (*im.Specs, io.Reader, error)
 }
 
-type ArtefactRepo interface {
-	Store(string, io.Reader) error
-	Delete(string) error
-}
-
-type Repos = ims.Repos
-
-type Transactor interface {
-	RunInTx(fn func(Repos) error) error
-}
-type ImageIngester struct {
-	NewHasher func() hash.Hash
-	Repos
-	Transactor
-	ArtefactRepo
-	ImageSpecsDetector
-	KeyValidator   kv.Validator
-	ValueValidator vv.Validator
-	clockwork.Clock
-}
-
-type Option func(*ImageIngester)
-
-func WithClock(c clockwork.Clock) Option {
-	return func(i *ImageIngester) {
-		i.Clock = c
-	}
-}
-
-func WithKeyValidator(v kv.Validator) Option {
-	return func(i *ImageIngester) {
-		i.KeyValidator = v
-	}
-}
-
-func WithValueValidator(v vv.Validator) Option {
-	return func(i *ImageIngester) {
-		i.ValueValidator = v
-	}
-}
-
-func New(
-	imr ims.ImageRepo,
-	clr ims.CollectionRepo,
-	lr ims.LabelRepo,
-	ar ims.AnnotationRepo,
-	mr ims.MetaRepo,
-	tra Transactor,
-	fileStore ast.FileStore,
-	newHasher func() hash.Hash,
-	specsDetector ImageSpecsDetector,
-	opts ...Option,
-) *ImageIngester {
-	i := &ImageIngester{
-		Repos: Repos{
-			ImageRepo: imr, LabelRepo: lr, CollectionRepo: clr,
-			AnnotationRepo: ar, MetaRepo: mr,
-		},
-		Transactor:   tra,
-		ArtefactRepo: fileStore, NewHasher: newHasher,
-		ImageSpecsDetector: specsDetector,
-		KeyValidator:       kv.NewNameValidator(),
-		ValueValidator:     vv.BaseTypeValidator{},
-		Clock:              clockwork.NewRealClock(),
-	}
-	for _, opt := range opts {
-		opt(i)
-	}
-	return i
-}
-
-func (i *ImageIngester) Ingest(r Request) (*Response, error) {
+func (s ImageStore) Ingest(r IngestRequest) (*IngestResponse, error) {
 	errCtx := "ingesting image"
-	collection, err := i.findCollectionByName(r.Collection)
+	if s.SpecsDetector == nil {
+		return nil, fmt.Errorf("%v: no image specs detector configured: %w", errCtx, e.ErrInternal)
+	}
+	collection, err := s.findCollectionByName(r.Collection)
 	if err != nil {
 		return nil, fmt.Errorf("%v: %w", errCtx, err)
 	}
 
 	imageId := im.NewImageId()
-	image, err := i.buildImage(imageId, *collection, r.Labels, r.BoundingBoxes,
+	image, err := s.buildImage(imageId, *collection, r.Labels, r.BoundingBoxes,
 		r.Polygons, r.Meta)
 	if err != nil {
 		return nil, fmt.Errorf("%v: %w", errCtx, err)
 	}
 
-	specs, reader, err := i.ImageSpecsDetector.Detect(r.Reader)
+	specs, reader, err := s.SpecsDetector.Detect(r.Reader)
 	if err != nil {
 		return nil, fmt.Errorf("%v: %w", errCtx, err)
 	}
 
 	image.Specs = *specs
-	hash, err := i.storeRawData(*image, reader)
+	hash, err := s.storeRawData(*image, reader)
 	if err != nil {
 		return nil, fmt.Errorf("%v: %w", errCtx, err)
 	}
-	specs.IngestedAt = i.Clock.Now()
-	if err := i.Transactor.RunInTx(func(tx Repos) error {
-		if err := i.ingestImage(tx, r.UserId, image, *hash, *specs); err != nil {
-			i.ArtefactRepo.Delete(image.Filename())
+	specs.IngestedAt = s.Clock.Now()
+	if err := s.Transactor.RunInTx(func(tx Repos) error {
+		if err := s.ingestImage(tx, r.UserId, image, *hash, *specs); err != nil {
+			s.FileStore.Delete(image.Filename())
 			return err
 		}
 		return nil
@@ -133,40 +59,40 @@ func (i *ImageIngester) Ingest(r Request) (*Response, error) {
 		return nil, fmt.Errorf("%v: %w", errCtx, err)
 	}
 
-	return &Response{ImageId: image.Id, Collection: collection.Name}, nil
+	return &IngestResponse{ImageId: image.Id, Collection: collection.Name}, nil
 }
 
-func (i *ImageIngester) storeRawData(image im.Image, reader io.Reader) (*[]byte, error) {
+func (s ImageStore) storeRawData(image im.Image, reader io.Reader) (*[]byte, error) {
 	data, err := io.ReadAll(reader)
 	if err != nil {
 		return nil, err
 	}
 
-	hasher := i.NewHasher()
+	hasher := s.NewHasher()
 	if _, err := hasher.Write(data); err != nil {
 		return nil, err
 	}
 	hash := hasher.Sum(nil)
 
-	if err := i.ensureDuplicateImageDoesNotExists(hash); err != nil {
+	if err := s.ensureDuplicateImageDoesNotExists(hash); err != nil {
 		return nil, err
 	}
 
-	if err := i.ArtefactRepo.Store(image.Filename(), bytes.NewReader(data)); err != nil {
+	if err := s.FileStore.Store(image.Filename(), bytes.NewReader(data)); err != nil {
 		return nil, err
 	}
 
 	return &hash, nil
 }
 
-func (i *ImageIngester) ingestImage(
+func (s ImageStore) ingestImage(
 	tx Repos,
 	authorId u.UserId,
 	image *im.Image,
 	hash []byte,
 	specs im.Specs,
 ) error {
-	now := i.Clock.Now()
+	now := s.Clock.Now()
 
 	if err := tx.ImageRepo.AddImage(image.Id, hash, specs); err != nil {
 		return fmt.Errorf("adding image: %w", err)
@@ -225,31 +151,31 @@ func (i *ImageIngester) ingestImage(
 	return nil
 }
 
-func (i *ImageIngester) buildImage(id im.ImageId, collection clc.Collection, labelNames []string,
+func (s ImageStore) buildImage(id im.ImageId, collection clc.Collection, labelNames []string,
 	bboxes []a.BoundingBoxRequest, polygons []a.PolygonRequest, meta []m.MetaData,
 ) (*im.Image, error) {
 	image := im.NewImage(id, collection)
 
-	if err := i.appendLabels(&image, labelNames); err != nil {
+	if err := s.appendLabels(&image, labelNames); err != nil {
 		return nil, err
 	}
 
-	if err := i.appendBoundingBoxes(&image, bboxes); err != nil {
+	if err := s.appendBoundingBoxes(&image, bboxes); err != nil {
 		return nil, err
 	}
-	if err := i.appendPolygons(&image, polygons); err != nil {
+	if err := s.appendPolygons(&image, polygons); err != nil {
 		return nil, err
 	}
-	if err := i.appendMeta(&image, meta); err != nil {
+	if err := s.appendMeta(&image, meta); err != nil {
 		return nil, err
 	}
 
 	return &image, nil
 }
 
-func (i *ImageIngester) appendLabels(image *im.Image, labelNames []string) error {
+func (s ImageStore) appendLabels(image *im.Image, labelNames []string) error {
 	for _, labelName := range labelNames {
-		label, err := i.findLabelByName(labelName)
+		label, err := s.findLabelByName(labelName)
 		if err != nil {
 			return err
 		}
@@ -260,10 +186,10 @@ func (i *ImageIngester) appendLabels(image *im.Image, labelNames []string) error
 	return nil
 }
 
-func (i *ImageIngester) appendBoundingBoxes(image *im.Image, bboxes []a.BoundingBoxRequest) error {
+func (s ImageStore) appendBoundingBoxes(image *im.Image, bboxes []a.BoundingBoxRequest) error {
 	baseErr := fmt.Errorf("appending bounding boxes")
 	for _, bbox := range bboxes {
-		label, err := i.findLabelByName(bbox.Label)
+		label, err := s.findLabelByName(bbox.Label)
 		if err != nil {
 			return fmt.Errorf("%w: %w", baseErr, err)
 		}
@@ -282,10 +208,10 @@ func (i *ImageIngester) appendBoundingBoxes(image *im.Image, bboxes []a.Bounding
 	return nil
 }
 
-func (i *ImageIngester) appendPolygons(image *im.Image, polygons []a.PolygonRequest) error {
+func (s ImageStore) appendPolygons(image *im.Image, polygons []a.PolygonRequest) error {
 	baseErr := fmt.Errorf("appending polygons")
 	for _, p := range polygons {
-		label, err := i.findLabelByName(p.Label)
+		label, err := s.findLabelByName(p.Label)
 		if err != nil {
 			return fmt.Errorf("%w: %w", baseErr, err)
 		}
@@ -303,13 +229,13 @@ func (i *ImageIngester) appendPolygons(image *im.Image, polygons []a.PolygonRequ
 
 // appendMeta validates metadata before anything is stored, so an invalid
 // key or value is rejected without touching the file store.
-func (i *ImageIngester) appendMeta(image *im.Image, meta []m.MetaData) error {
+func (s ImageStore) appendMeta(image *im.Image, meta []m.MetaData) error {
 	baseErr := fmt.Errorf("appending metadata")
 	for _, md := range meta {
-		if err := i.KeyValidator.Validate(md.Key); err != nil {
+		if err := s.KeyValidator.Validate(md.Key); err != nil {
 			return fmt.Errorf("%w: validating key %v: %w", baseErr, md.Key, err)
 		}
-		if err := i.ValueValidator.Validate(md.Value); err != nil {
+		if err := s.ValueValidator.Validate(md.Value); err != nil {
 			return fmt.Errorf("%w: validating value of key %v: %w", baseErr, md.Key, err)
 		}
 	}
@@ -317,8 +243,8 @@ func (i *ImageIngester) appendMeta(image *im.Image, meta []m.MetaData) error {
 	return nil
 }
 
-func (i *ImageIngester) findCollectionByName(name string) (*clc.Collection, error) {
-	collection, err := i.CollectionRepo.Find(name)
+func (s ImageStore) findCollectionByName(name string) (*clc.Collection, error) {
+	collection, err := s.CollectionRepo.Find(name)
 	baseErr := fmt.Errorf("finding collection with name %v", name)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", baseErr, err)
@@ -326,21 +252,21 @@ func (i *ImageIngester) findCollectionByName(name string) (*clc.Collection, erro
 	return collection, nil
 }
 
-func (i *ImageIngester) findLabelByName(name string) (*lbl.Label, error) {
+func (s ImageStore) findLabelByName(name string) (*lbl.Label, error) {
 	baseErr := fmt.Errorf("fetching label by name %v", name)
-	label, err := i.LabelRepo.FindLabel(name)
+	label, err := s.LabelRepo.FindLabel(name)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", baseErr, err)
 	}
 	return label, nil
 }
 
-func (i *ImageIngester) ensureDuplicateImageDoesNotExists(hash []byte) error {
+func (s ImageStore) ensureDuplicateImageDoesNotExists(hash []byte) error {
 	baseErr := fmt.Errorf(
 		"ensuring that duplicate image does not exist using hex hash %v",
 		hex.EncodeToString(hash),
 	)
-	duplicateId, err := i.ImageRepo.FindImageIdByHash(hash)
+	duplicateId, err := s.ImageRepo.FindImageIdByHash(hash)
 	if duplicateId != nil {
 		return fmt.Errorf(
 			"%w: found duplicate image with id %v: %w",

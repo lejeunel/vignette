@@ -1,27 +1,84 @@
 package image_store
 
 import (
+	"crypto/sha256"
 	"fmt"
+	"hash"
 	"io"
 	"iter"
 	"strings"
 
+	"github.com/jonboulle/clockwork"
 	a "github.com/lejeunel/vignette/entities/annotation"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	fs "github.com/lejeunel/vignette/modules/file-store"
+	kv "github.com/lejeunel/vignette/modules/string-validator"
+	vv "github.com/lejeunel/vignette/modules/value-validator"
 	e "github.com/lejeunel/vignette/shared/errors"
 	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
+// New builds an ImageStore. Ingestion additionally needs WithSpecsDetector;
+// the other ingestion dependencies have defaults.
 func New(
 	r Repos,
 	t Transactor,
 	f fs.FileStore,
 	fv FilterValidator,
 	ov OrderingValidator,
+	opts ...Option,
 ) ImageStore {
-	return ImageStore{r, t, f, fv, ov}
+	s := ImageStore{
+		Repos:             r,
+		Transactor:        t,
+		FileStore:         f,
+		FilterValidator:   fv,
+		OrderingValidator: ov,
+		NewHasher:         sha256.New,
+		KeyValidator:      kv.NewNameValidator(),
+		ValueValidator:    vv.BaseTypeValidator{},
+		Clock:             clockwork.NewRealClock(),
+	}
+	for _, opt := range opts {
+		opt(&s)
+	}
+	return s
+}
+
+type Option func(*ImageStore)
+
+// WithSpecsDetector sets the detector that reads the format and size of
+// ingested images. Ingest fails without one.
+func WithSpecsDetector(d ImageSpecsDetector) Option {
+	return func(s *ImageStore) {
+		s.SpecsDetector = d
+	}
+}
+
+// WithHasher sets the hash used to detect duplicate images (default sha256).
+func WithHasher(newHasher func() hash.Hash) Option {
+	return func(s *ImageStore) {
+		s.NewHasher = newHasher
+	}
+}
+
+func WithClock(c clockwork.Clock) Option {
+	return func(s *ImageStore) {
+		s.Clock = c
+	}
+}
+
+func WithKeyValidator(v kv.Validator) Option {
+	return func(s *ImageStore) {
+		s.KeyValidator = v
+	}
+}
+
+func WithValueValidator(v vv.Validator) Option {
+	return func(s *ImageStore) {
+		s.ValueValidator = v
+	}
 }
 
 type Transactor interface {
@@ -50,6 +107,15 @@ type ImageStore struct {
 	fs.FileStore
 	FilterValidator
 	OrderingValidator
+
+	// Ingestion dependencies.
+	// NewHasher returns a fresh hash for each ingested image, so concurrent
+	// ingestions never share hash state.
+	NewHasher      func() hash.Hash
+	SpecsDetector  ImageSpecsDetector
+	KeyValidator   kv.Validator
+	ValueValidator vv.Validator
+	Clock          clockwork.Clock
 }
 
 func (s ImageStore) Find(base im.BaseImage) (*im.Image, error) {

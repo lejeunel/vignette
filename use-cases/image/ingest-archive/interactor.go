@@ -15,7 +15,7 @@ import (
 	aig "github.com/lejeunel/vignette/modules/archive-ingester"
 	auth "github.com/lejeunel/vignette/modules/authorizer"
 	el "github.com/lejeunel/vignette/modules/event-logger"
-	iig "github.com/lejeunel/vignette/modules/image-ingester"
+	iig "github.com/lejeunel/vignette/modules/image-store"
 	jq "github.com/lejeunel/vignette/modules/job-queue"
 	e "github.com/lejeunel/vignette/shared/errors"
 )
@@ -25,7 +25,7 @@ type Auth interface {
 }
 
 type ImageIngester interface {
-	Ingest(iig.Request) (*iig.Response, error)
+	Ingest(iig.IngestRequest) (*iig.IngestResponse, error)
 }
 
 type ArchiveIngester interface {

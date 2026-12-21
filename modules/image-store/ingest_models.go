@@ -1,4 +1,4 @@
-package ingester
+package image_store
 
 import (
 	"io"
@@ -9,7 +9,7 @@ import (
 	u "github.com/lejeunel/vignette/entities/user"
 )
 
-type Request struct {
+type IngestRequest struct {
 	UserId        u.UserId
 	Collection    string
 	Labels        []string
@@ -19,7 +19,7 @@ type Request struct {
 	Reader        io.Reader
 }
 
-type Response struct {
+type IngestResponse struct {
 	ImageId    im.ImageId
 	Collection string
 }
