@@ -7,6 +7,7 @@ import (
 	an "github.com/lejeunel/vignette/adapters/db/sqlite/annotation"
 	clc "github.com/lejeunel/vignette/adapters/db/sqlite/collection"
 	im "github.com/lejeunel/vignette/adapters/db/sqlite/image"
+	lbl "github.com/lejeunel/vignette/adapters/db/sqlite/label"
 	m "github.com/lejeunel/vignette/adapters/db/sqlite/metadata"
 	s "github.com/lejeunel/vignette/modules/image-store"
 	qu "github.com/lejeunel/vignette/modules/query"
@@ -41,6 +42,7 @@ func (u *StoreTransactor) RunInTx(
 		CollectionRepo: clc.NewCollectionRepo(tx),
 		AnnotationRepo: an.NewAnnotationRepo(tx),
 		MetaRepo:       m.NewMetaRepo(tx),
+		LabelRepo:      lbl.NewLabelRepo(tx),
 	}
 
 	if err := fn(stores); err != nil {

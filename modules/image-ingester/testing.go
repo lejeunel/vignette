@@ -29,7 +29,7 @@ func NewTestingRepos() Repos {
 			Existing: []lbl.Label{lbl.NewLabel(lbl.NewLabelId(), "a-label")},
 		},
 		AnnotationRepo: &fk.AnnotationRepo{},
-		MetaDataRepo:   &fk.MetaDataRepo{},
+		MetaRepo:       &fk.MetaDataRepo{},
 	}
 }
 

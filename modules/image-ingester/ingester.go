@@ -18,6 +18,7 @@ import (
 	m "github.com/lejeunel/vignette/entities/meta"
 	u "github.com/lejeunel/vignette/entities/user"
 	ast "github.com/lejeunel/vignette/modules/file-store"
+	ims "github.com/lejeunel/vignette/modules/image-store"
 	kv "github.com/lejeunel/vignette/modules/string-validator"
 	vv "github.com/lejeunel/vignette/modules/value-validator"
 )
@@ -31,19 +32,12 @@ type ArtefactRepo interface {
 	Delete(string) error
 }
 
-type Repos struct {
-	ImageRepo
-	LabelRepo
-	CollectionRepo
-	AnnotationRepo
-	MetaDataRepo
-}
+type Repos = ims.Repos
+
 type Transactor interface {
 	RunInTx(fn func(Repos) error) error
 }
 type ImageIngester struct {
-	// NewHasher returns a fresh hash for each ingested image, so concurrent
-	// ingestions never share hash state.
 	NewHasher func() hash.Hash
 	Repos
 	Transactor
@@ -75,11 +69,11 @@ func WithValueValidator(v vv.Validator) Option {
 }
 
 func New(
-	imr ImageRepo,
-	clr CollectionRepo,
-	lr LabelRepo,
-	ar AnnotationRepo,
-	mr MetaDataRepo,
+	imr ims.ImageRepo,
+	clr ims.CollectionRepo,
+	lr ims.LabelRepo,
+	ar ims.AnnotationRepo,
+	mr ims.MetaRepo,
 	tra Transactor,
 	fileStore ast.FileStore,
 	newHasher func() hash.Hash,
@@ -89,7 +83,7 @@ func New(
 	i := &ImageIngester{
 		Repos: Repos{
 			ImageRepo: imr, LabelRepo: lr, CollectionRepo: clr,
-			AnnotationRepo: ar, MetaDataRepo: mr,
+			AnnotationRepo: ar, MetaRepo: mr,
 		},
 		Transactor:   tra,
 		ArtefactRepo: fileStore, NewHasher: newHasher,
@@ -219,7 +213,7 @@ func (i *ImageIngester) ingestImage(
 	}
 
 	for _, meta := range image.Meta {
-		if err := tx.MetaDataRepo.Add(
+		if err := tx.MetaRepo.Add(
 			image.Collection.Name,
 			image.Id,
 			meta.Key,

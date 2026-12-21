@@ -305,7 +305,7 @@ func TestHandleInvalidSpecsError(t *testing.T) {
 func TestAddMetadata(t *testing.T) {
 	repos := NewTestingRepos()
 	metaRepo := &fk.MetaDataRepo{}
-	repos.MetaDataRepo = metaRepo
+	repos.MetaRepo = metaRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 	ing := NewTestingImageIngester(repos)
@@ -332,7 +332,7 @@ func TestInvalidMetadataShouldFailBeforeStoringImage(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			repos := NewTestingRepos()
 			metaRepo := &fk.MetaDataRepo{}
-			repos.MetaDataRepo = metaRepo
+			repos.MetaRepo = metaRepo
 			collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 			repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 			fileStore := &fk.FileStore{}
@@ -353,7 +353,7 @@ func TestInvalidMetadataShouldFailBeforeStoringImage(t *testing.T) {
 
 func TestInternalErrOnAddMetadataMustDeleteImage(t *testing.T) {
 	repos := NewTestingRepos()
-	repos.MetaDataRepo = &fk.MetaDataRepo{ErrOnAdd: e.ErrInternal}
+	repos.MetaRepo = &fk.MetaDataRepo{ErrOnAdd: e.ErrInternal}
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 	fileStore := &fk.FileStore{}

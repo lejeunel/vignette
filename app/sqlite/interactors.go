@@ -40,7 +40,7 @@ func BuildInteractors(
 		infra.LabelRepo,
 		infra.AnnotationRepo,
 		infra.MetaRepo,
-		tra.NewIngestionTransactor(infra.DB),
+		tra.NewStoreTransactor(infra.DB, infra.FilterParser, infra.OrderStrParser),
 		infra.ImageFileStore,
 		sha256.New,
 		rea.NewImageSpecsDetector(cfg.AllowedImageMIMETypes),

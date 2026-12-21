@@ -78,6 +78,7 @@ func BuildImageStoreFromInfra(infra Infra) ims.ImageStore {
 			CollectionRepo: infra.CollectionRepo,
 			AnnotationRepo: infra.AnnotationRepo,
 			MetaRepo:       infra.MetaRepo,
+			LabelRepo:      infra.LabelRepo,
 		},
 		tra.NewStoreTransactor(infra.DB, infra.FilterParser, infra.OrderStrParser),
 		infra.ImageFileStore, infra.FilterParser, infra.OrderParser)

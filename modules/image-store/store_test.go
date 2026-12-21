@@ -41,6 +41,7 @@ func SetupRepos(image im.Image) Repos {
 		},
 		&fk.AnnotationRepo{},
 		&fk.MetaDataRepo{ReturnList: image.Meta},
+		&fk.LabelRepo{},
 	}
 }
 

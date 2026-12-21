@@ -7,6 +7,7 @@ import (
 	a "github.com/lejeunel/vignette/entities/annotation"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
 	m "github.com/lejeunel/vignette/entities/meta"
 	u "github.com/lejeunel/vignette/entities/user"
 	pag "github.com/lejeunel/vignette/shared/pagination"
@@ -37,6 +38,12 @@ type ImageRepo interface {
 	PaginateCollection(clc.CollectionName, pag.PaginationParams) ([]im.BaseImage, *int64, error)
 	Slice(im.FilterStr, im.OrderStr, pag.PaginationParams) ([]im.BaseImage, *int64, error)
 	IterateIDs(int) iter.Seq2[im.ImageId, error]
+	AddImage(im.ImageId, []byte, im.Specs) error
+	FindImageIdByHash([]byte) (*im.ImageId, error)
+}
+
+type LabelRepo interface {
+	FindLabel(string) (*lbl.Label, error)
 }
 
 type MetaRepo interface {

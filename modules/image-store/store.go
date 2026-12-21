@@ -41,6 +41,7 @@ type Repos struct {
 	CollectionRepo
 	AnnotationRepo
 	MetaRepo
+	LabelRepo
 }
 
 type ImageStore struct {
