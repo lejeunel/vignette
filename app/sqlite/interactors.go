@@ -42,7 +42,7 @@ func BuildInteractors(
 		infra.MetaRepo,
 		tra.NewIngestionTransactor(infra.DB),
 		infra.ImageFileStore,
-		sha256.New(),
+		sha256.New,
 		rea.NewImageSpecsDetector(cfg.AllowedImageMIMETypes),
 	)
 	archiveIngester := aig.New(imstore, imageIngester)

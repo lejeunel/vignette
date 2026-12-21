@@ -2,6 +2,7 @@ package ingester
 
 import (
 	"bytes"
+	"hash"
 	"testing"
 	"time"
 
@@ -219,10 +220,10 @@ func TestAddImageWithHash(t *testing.T) {
 	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 
 	ing := NewTestingImageIngester(repos)
-	hash := []byte("the-hash")
-	ing.Hasher = &fk.Hasher{Sum_: hash}
+	wantHash := []byte("the-hash")
+	ing.NewHasher = func() hash.Hash { return &fk.Hasher{Sum_: wantHash} }
 	ing.Ingest(Request{Collection: collection.Name, Reader: &fk.ImageReader{}})
-	assert.True(t, bytes.Equal(imageRepo.GotHash, hash))
+	assert.True(t, bytes.Equal(imageRepo.GotHash, wantHash))
 }
 
 func TestAddImageLabel(t *testing.T) {

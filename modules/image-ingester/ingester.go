@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"hash"
 	"io"
-	"sync"
 
 	"github.com/jonboulle/clockwork"
 	e "github.com/lejeunel/vignette/shared/errors"
@@ -43,7 +42,9 @@ type Transactor interface {
 	RunInTx(fn func(Repos) error) error
 }
 type ImageIngester struct {
-	Hasher hash.Hash
+	// NewHasher returns a fresh hash for each ingested image, so concurrent
+	// ingestions never share hash state.
+	NewHasher func() hash.Hash
 	Repos
 	Transactor
 	ArtefactRepo
@@ -51,7 +52,6 @@ type ImageIngester struct {
 	KeyValidator   kv.Validator
 	ValueValidator vv.Validator
 	clockwork.Clock
-	mu sync.Mutex
 }
 
 type Option func(*ImageIngester)
@@ -62,23 +62,29 @@ func WithClock(c clockwork.Clock) Option {
 	}
 }
 
-// WithKeyValidator overrides the validator applied to metadata keys.
 func WithKeyValidator(v kv.Validator) Option {
 	return func(i *ImageIngester) {
 		i.KeyValidator = v
 	}
 }
 
-// WithValueValidator overrides the validator applied to metadata values.
 func WithValueValidator(v vv.Validator) Option {
 	return func(i *ImageIngester) {
 		i.ValueValidator = v
 	}
 }
 
-func New(imr ImageRepo, clr CollectionRepo,
-	lr LabelRepo, ar AnnotationRepo, mr MetaDataRepo, tra Transactor,
-	fileStore ast.FileStore, hasher hash.Hash, specsDetector ImageSpecsDetector, opts ...Option,
+func New(
+	imr ImageRepo,
+	clr CollectionRepo,
+	lr LabelRepo,
+	ar AnnotationRepo,
+	mr MetaDataRepo,
+	tra Transactor,
+	fileStore ast.FileStore,
+	newHasher func() hash.Hash,
+	specsDetector ImageSpecsDetector,
+	opts ...Option,
 ) *ImageIngester {
 	i := &ImageIngester{
 		Repos: Repos{
@@ -86,7 +92,7 @@ func New(imr ImageRepo, clr CollectionRepo,
 			AnnotationRepo: ar, MetaDataRepo: mr,
 		},
 		Transactor:   tra,
-		ArtefactRepo: fileStore, Hasher: hasher,
+		ArtefactRepo: fileStore, NewHasher: newHasher,
 		ImageSpecsDetector: specsDetector,
 		KeyValidator:       kv.NewNameValidator(),
 		ValueValidator:     vv.BaseTypeValidator{},
@@ -142,13 +148,11 @@ func (i *ImageIngester) storeRawData(image im.Image, reader io.Reader) (*[]byte,
 		return nil, err
 	}
 
-	i.mu.Lock()
-	i.Hasher.Reset()
-	if _, err := i.Hasher.Write(data); err != nil {
+	hasher := i.NewHasher()
+	if _, err := hasher.Write(data); err != nil {
 		return nil, err
 	}
-	hash := i.Hasher.Sum(nil)
-	i.mu.Unlock()
+	hash := hasher.Sum(nil)
 
 	if err := i.ensureDuplicateImageDoesNotExists(hash); err != nil {
 		return nil, err

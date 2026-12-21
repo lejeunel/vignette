@@ -1,6 +1,8 @@
 package ingester
 
 import (
+	"hash"
+
 	"github.com/jonboulle/clockwork"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -33,7 +35,7 @@ func NewTestingRepos() Repos {
 
 func NewTestingImageIngester(repos Repos, opts ...Option) *ImageIngester {
 	i := &ImageIngester{
-		Hasher:             &fk.Hasher{},
+		NewHasher:          func() hash.Hash { return &fk.Hasher{} },
 		Repos:              repos,
 		Transactor:         &TestingTransactor{repos},
 		ArtefactRepo:       &fk.FileStore{},
