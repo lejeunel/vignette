@@ -132,7 +132,7 @@ func (s ImageStore) Find(id im.ImageId, collectionName clc.CollectionName) (*im.
 
 	labels, err := s.AnnotationRepo.FindImageLabels(id, collectionName)
 	if err != nil {
-		return nil, fmt.Errorf("fetching labels: %w", err)
+		return nil, fmt.Errorf("fetching image labels: %w", err)
 	}
 
 	boxes, err := s.AnnotationRepo.FindBoundingBoxes(id, collectionName)
@@ -381,8 +381,7 @@ func (s ImageStore) saveAnnotationsAndMeta(tx Repos,
 ) error {
 	for _, label := range labels {
 		if err := tx.AnnotationRepo.AddImageLabel(
-			id, dst, label, label.Author, label.Time,
-		); err != nil {
+			id, dst, label); err != nil {
 			return fmt.Errorf("adding image label: %w", err)
 		}
 	}

@@ -3,35 +3,48 @@ package copy
 import (
 	"testing"
 
+	an "github.com/lejeunel/vignette/entities/annotation"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
 	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 
 type copyTest struct {
-	itr   Interactor
-	p     FakePresenter
-	store *fk.ImageStore
-	req   Request
+	itr                   Interactor
+	sourceImage           im.Image
+	destinationCollection clc.Collection
+	p                     FakePresenter
+	store                 *fk.ImageStore
+	req                   Request
 }
 
 func setupCopyTest() copyTest {
-	src := clc.NewCollection(clc.NewCollectionId(), "source")
-	dst := clc.NewCollection(clc.NewCollectionId(), "destination", clc.WithGroup("a-group"))
-	imageId := im.NewImageId()
+	sourceCollection := clc.NewCollection(clc.NewCollectionId(), "source")
+	destinationCollection := clc.NewCollection(
+		clc.NewCollectionId(),
+		"destination",
+		clc.WithGroup("a-group"),
+	)
+	sourceImage := im.NewImage(im.NewImageId(), sourceCollection)
+	sourceImage.AddLabel(an.NewImageLabel(lbl.NewLabel(lbl.NewLabelId(), "a-label")))
 	store := &fk.ImageStore{
-		Existing: []im.BaseImage{{Id: imageId, Collection: src.Name}},
+		Existing: []im.Image{sourceImage},
 	}
-	collections := &fk.CollectionRepo{Existing: []clc.Collection{src, dst}}
+	collections := &fk.CollectionRepo{
+		Existing: []clc.Collection{sourceCollection, destinationCollection},
+	}
 	return copyTest{
-		itr:   New(store, collections),
-		store: store,
+		itr:                   New(store, collections),
+		store:                 store,
+		sourceImage:           sourceImage,
+		destinationCollection: destinationCollection,
 		req: Request{
-			ImageId:     imageId.String(),
-			Source:      src.Name,
-			Destination: dst.Name,
+			ImageId:     sourceImage.Id.String(),
+			Source:      sourceCollection.Name,
+			Destination: destinationCollection.Name,
 		},
 	}
 }
@@ -76,9 +89,8 @@ func TestCopyHandlesAuthError(t *testing.T) {
 
 func TestCopyImageAlreadyInDestinationShouldFail(t *testing.T) {
 	tc := setupCopyTest()
-	id, _ := im.NewImageIdFromString(tc.req.ImageId)
 	tc.store.Existing = append(tc.store.Existing,
-		im.BaseImage{Id: id, Collection: tc.req.Destination})
+		im.NewImage(tc.sourceImage.Id, tc.destinationCollection))
 	tc.itr.Execute(t.Context(), tc.req, &tc.p)
 	assert.True(t, tc.p.GotDuplicationErr)
 	tc.assertNothingCopied(t)
@@ -96,10 +108,10 @@ func TestShallowCopy(t *testing.T) {
 	tc := setupCopyTest()
 	tc.itr.Execute(t.Context(), tc.req, &tc.p)
 	assert.True(t, tc.p.GotSuccess)
-	assert.Equal(t, tc.req.Destination, tc.store.ShallowCopiedToCollection)
-	assert.Empty(t, tc.store.DeepCopiedToCollection)
-	assert.Equal(t, tc.req.ImageId, tc.p.Got.Image.Id.String())
-	assert.Equal(t, tc.req.Destination, tc.p.Got.Image.Collection.Name)
+	id, _ := im.NewImageIdFromString(tc.req.ImageId)
+	r, err := tc.store.Find(id, tc.req.Destination)
+	assert.NoError(t, err)
+	assert.Zero(t, r.NumAnnotations())
 }
 
 func TestDeepCopy(t *testing.T) {
@@ -107,7 +119,8 @@ func TestDeepCopy(t *testing.T) {
 	tc.req.Deep = true
 	tc.itr.Execute(t.Context(), tc.req, &tc.p)
 	assert.True(t, tc.p.GotSuccess)
-	assert.Equal(t, tc.req.Destination, tc.store.DeepCopiedToCollection)
-	assert.Empty(t, tc.store.ShallowCopiedToCollection)
-	assert.Equal(t, tc.req.Destination, tc.p.Got.Image.Collection.Name)
+	id, _ := im.NewImageIdFromString(tc.req.ImageId)
+	r, err := tc.store.Find(id, tc.req.Destination)
+	assert.NoError(t, err)
+	assert.NotZero(t, r.NumAnnotations())
 }

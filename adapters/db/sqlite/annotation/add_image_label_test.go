@@ -20,8 +20,6 @@ func TestInternalErrOnAddLabelShouldFail(t *testing.T) {
 		image.Id,
 		collection.Name,
 		a.NewImageLabel(label),
-		nil,
-		nil,
 	)
 	assert.ErrorIs(t, err, e.ErrInternal)
 }
@@ -42,13 +40,10 @@ func TestAddAndRetrieveImageLabels(t *testing.T) {
 	user := u.BaseUser{Id: "user@example.com"}
 	repos.User.Create(user)
 	now := time.Now()
-	repos.Annotation.AddImageLabel(
-		image.Id,
-		collection.Name,
-		a.NewImageLabel(label),
-		&user.Id,
-		&now,
-	)
+	l := a.NewImageLabel(label)
+	l.Author = &user.Id
+	l.Time = &now
+	repos.Annotation.AddImageLabel(image.Id, collection.Name, l)
 	labels, err := repos.Annotation.FindImageLabels(image.Id, collection.Name)
 	assert.NoError(t, err)
 	assert.Equal(t, 1, len(labels))

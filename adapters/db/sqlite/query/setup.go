@@ -94,7 +94,7 @@ func InitFilterTest(
 				lr.Create(label)
 				createdLabels[name] = label
 			}
-			ar.AddImageLabel(image.Id, collection.Name, an.NewImageLabel(label), nil, nil)
+			ar.AddImageLabel(image.Id, collection.Name, an.NewImageLabel(label))
 		}
 	}
 }

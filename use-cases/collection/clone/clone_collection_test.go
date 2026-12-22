@@ -4,8 +4,10 @@ import (
 	"testing"
 	"time"
 
+	an "github.com/lejeunel/vignette/entities/annotation"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
 	"github.com/lejeunel/vignette/entities/task"
 	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
@@ -73,49 +75,52 @@ type cloneTest struct {
 	p              FakePresenter
 	store          *fk.ImageStore
 	collectionRepo *fk.CollectionRepo
-	src            clc.Collection
+	sourceImage    im.Image
 	dst            string
 }
 
 func setupCloneTest() cloneTest {
 	itr, p := Setup()
-	src := clc.NewCollection(clc.NewCollectionId(), "source-collection",
+	sourceCollection := clc.NewCollection(clc.NewCollectionId(), "source-collection",
 		clc.WithCreatedAt(time.Now()), clc.WithGroup("a-group"), clc.WithProfile("a-profile"))
-	store := &fk.ImageStore{}
+	sourceImage := im.NewImage(im.NewImageId(), sourceCollection)
+	sourceImage.AddLabel(an.NewImageLabel(lbl.NewLabel(lbl.NewLabelId(), "a-label")))
+	store := &fk.ImageStore{Existing: []im.Image{sourceImage}}
 	itr.ImageStore = store
-	collectionRepo := &fk.CollectionRepo{Existing: []clc.Collection{src}}
+	collectionRepo := &fk.CollectionRepo{Existing: []clc.Collection{sourceCollection}}
 	itr.CollectionRepo = collectionRepo
 	itr.ImageRepo = &fk.ImageRepo{
 		Images: []im.BaseImage{
-			{Id: im.NewImageId(), Collection: src.Name},
-			{Id: im.NewImageId(), Collection: src.Name},
+			{Id: sourceImage.Id, Collection: sourceImage.Collection.Name},
 		},
 	}
-	return cloneTest{itr, p, store, collectionRepo, src, "destination-collection"}
+	return cloneTest{itr, p, store, collectionRepo, sourceImage, "destination-collection"}
 }
 
 func TestCloneInheritsSourceAttributes(t *testing.T) {
 	tc := setupCloneTest()
 	tc.itr.Execute(st.CreateCtxWithUserId(t.Context(), "user@mail.com"),
-		Request{Source: tc.src.Name, Destination: tc.dst}, &tc.p)
-	assert.Equal(t, *tc.src.Group, *tc.collectionRepo.Created.Group)
-	assert.Equal(t, *tc.src.Profile, *tc.collectionRepo.Created.Profile)
-	assert.NotEqual(t, tc.src.Id, tc.collectionRepo.Created.Id)
+		Request{Source: tc.sourceImage.Collection.Name, Destination: tc.dst}, &tc.p)
+	assert.Equal(t, *tc.sourceImage.Collection.Group, *tc.collectionRepo.Created.Group)
+	assert.Equal(t, *tc.sourceImage.Collection.Profile, *tc.collectionRepo.Created.Profile)
+	assert.NotEqual(t, tc.sourceImage.Collection.Id, tc.collectionRepo.Created.Id)
 }
 
 func TestShallowCloneByDefault(t *testing.T) {
 	tc := setupCloneTest()
 	tc.itr.Execute(st.CreateCtxWithUserId(t.Context(), "user@mail.com"),
-		Request{Source: tc.src.Name, Destination: tc.dst}, &tc.p)
-	assert.Equal(t, tc.dst, tc.store.ShallowCopiedToCollection)
-	assert.Empty(t, tc.store.DeepCopiedToCollection)
+		Request{Source: tc.sourceImage.Collection.Name, Destination: tc.dst}, &tc.p)
+	r, err := tc.store.Find(tc.sourceImage.Id, tc.dst)
+	assert.NoError(t, err)
+	assert.Zero(t, r.NumAnnotations())
 }
 
 func TestDeepClone(t *testing.T) {
 	tc := setupCloneTest()
 	deep := true
 	tc.itr.Execute(st.CreateCtxWithUserId(t.Context(), "user@mail.com"),
-		Request{Source: tc.src.Name, Destination: tc.dst, Deep: &deep}, &tc.p)
-	assert.Equal(t, tc.dst, tc.store.DeepCopiedToCollection)
-	assert.Empty(t, tc.store.ShallowCopiedToCollection)
+		Request{Source: tc.sourceImage.Collection.Name, Destination: tc.dst, Deep: &deep}, &tc.p)
+	r, err := tc.store.Find(tc.sourceImage.Id, tc.dst)
+	assert.NoError(t, err)
+	assert.NotZero(t, r.NumAnnotations())
 }

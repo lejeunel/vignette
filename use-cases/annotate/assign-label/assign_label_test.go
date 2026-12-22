@@ -29,7 +29,7 @@ func SetupAssignLabel() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRe
 		Label:      label.Name,
 	}
 	imageStore := fk.ImageStore{
-		Existing: []im.BaseImage{{Id: image.Id, Collection: image.Collection.Name}},
+		Existing: []im.Image{image},
 	}
 	labelRepo := fk.LabelRepo{Existing: []lbl.Label{label}}
 	return req, image, label, imageStore, labelRepo
@@ -80,63 +80,55 @@ func TestAssignNonExistingLabelShouldFail(t *testing.T) {
 
 func TestAddUserIdFromContext(t *testing.T) {
 	p := &FakePresenter{}
-	req, _, _, store, labelRepo := SetupAssignLabel()
-	repo := &fk.AnnotationRepo{}
-	itr := New(repo, &labelRepo, &store)
+	req, image, _, store, labelRepo := SetupAssignLabel()
+	repo := fk.NewAnnotationRepo()
+	itr := New(&repo, &labelRepo, &store)
 	user := u.NewUser("user@example.com")
 	ctx := u.AppendUserToContext(t.Context(), user)
 	itr.Execute(ctx, req, p)
-	assert.NotNil(t, repo.GotUserId)
-	assert.Equal(t, user.Id, *repo.GotUserId)
+	r, err := repo.FindImageLabels(image.Id, image.Collection.Name)
+	assert.NoError(t, err)
+	assert.Equal(t, 1, len(r))
+	assert.Equal(t, user.Id, *r[0].Author)
 }
 
 func TestTime(t *testing.T) {
 	p := &FakePresenter{}
-	req, _, _, store, labelRepo := SetupAssignLabel()
-	repo := &fk.AnnotationRepo{}
+	req, image, _, store, labelRepo := SetupAssignLabel()
+	repo := fk.NewAnnotationRepo()
 	now := time.Now()
-	itr := New(repo, &labelRepo,
+	itr := New(&repo, &labelRepo,
 		&store, WithClock(clockwork.NewFakeClockAt(now)))
 	itr.Execute(t.Context(), req, p)
-	assert.NotNil(t, repo.GotTime)
-	assert.Equal(t, now, *repo.GotTime)
+	l, err := repo.FindImageLabels(image.Id, image.Collection.Name)
+	assert.NoError(t, err)
+	assert.Equal(t, now, *l[0].Time)
 }
 
 func TestAssignLabelToImage(t *testing.T) {
 	p := &FakePresenter{}
 	req, image, label, store, labelRepo := SetupAssignLabel()
-	repo := &fk.AnnotationRepo{}
-	itr := New(repo, &labelRepo, &store)
+	repo := fk.NewAnnotationRepo()
+	itr := New(&repo, &labelRepo, &store)
 	itr.Execute(t.Context(), req, p)
-	resp := p.Got
-	assert.NotNil(t, repo.AddedAnnotationId)
-	assert.Equal(t, *repo.AddedAnnotationId, resp.Id)
-	assert.Equal(t, resp.Label, req.Label)
-	assert.Equal(t, resp.Collection, req.Collection)
-	assert.Equal(t, resp.ImageId, req.ImageId)
-	assert.Equal(t, repo.AddedLabelId, label.Id)
-	assert.Equal(t, repo.AddedOnImageId, image.Id)
-	assert.Equal(t, repo.AddedOnCollection, image.Collection.Name)
+	got := p.Got
+	l, err := repo.FindImageLabels(image.Id, image.Collection.Name)
+	assert.NoError(t, err)
+	assert.Equal(t, label.Name, l[0].Label.Name)
+	assert.Equal(t, got.Label, req.Label)
+	assert.Equal(t, got.Collection, req.Collection)
+	assert.Equal(t, got.ImageId, req.ImageId)
 }
 
 func TestAssignDuplicateLabelShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	req, _, label, store, labelRepo := SetupAssignLabel()
-	repo := &fk.AnnotationRepo{Labels: []an.ImageLabel{an.NewImageLabel(label)}}
-	itr := New(repo, &labelRepo, &store)
+	req, image, label, _, labelRepo := SetupAssignLabel()
+	repo := fk.NewAnnotationRepo()
+	image.AddLabel(an.NewImageLabel(label))
+	store := fk.ImageStore{Existing: []im.Image{image}}
+	itr := New(&repo, &labelRepo, &store)
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotValidationErr)
-	assert.False(t, p.GotSuccess)
-	assert.Equal(t, 0, repo.NumImageLabelsAdded)
-}
-
-func TestHandleErrOnFindImageLabels(t *testing.T) {
-	p := &FakePresenter{}
-	req, _, _, store, labelRepo := SetupAssignLabel()
-	repo := &fk.AnnotationRepo{ErrOnFindImageLabels: e.ErrInternal}
-	itr := New(repo, &labelRepo, &store)
-	itr.Execute(t.Context(), req, p)
-	assert.True(t, p.GotInternalErr)
 	assert.False(t, p.GotSuccess)
 	assert.Equal(t, 0, repo.NumImageLabelsAdded)
 }

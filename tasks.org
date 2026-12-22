@@ -10,4 +10,9 @@
 * DONE test image store with s3 bucket
 * DONE fix web paginator
 It shows a single "1" when placed on the first page. This should have 1 and 2.
-
+* TODO refactor fakes
+Currently works without using input arguments and simply returning
+pre-defined values. Make these work with hash maps instead, e.g.
+map[BaseImage][]ImageLabel, map[BaseImage][]BoundingBox
+** TODO AnnotationRepo
+*** TODO AddImageLabel and FindImageLabels

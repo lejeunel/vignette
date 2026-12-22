@@ -15,7 +15,7 @@ func Setup() (Interactor, im.Image) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
 	itr := New(&fk.ImageStore{
-		Existing: []im.BaseImage{{Id: image.Id, Collection: image.Collection.Name}},
+		Existing: []im.Image{image},
 	},
 		&fk.MetaDataRepo{},
 		&fk.StringValidator{},
@@ -71,15 +71,14 @@ func TestErrorAddMetaData(t *testing.T) {
 func TestAddMetaData(t *testing.T) {
 	itr, image := Setup()
 	key, value := "the-key", "the-value"
-	target := im.BaseImage{Id: image.Id, Collection: image.Collection.Name}
-	s := &fk.ImageStore{Existing: []im.BaseImage{target}}
+	s := &fk.ImageStore{Existing: []im.Image{image}}
 	m := &fk.MetaDataRepo{ReturnList: []m.MetaData{{Key: key, Value: value}}}
 	itr.MetaDataRepo = m
 	itr.ImageStore = s
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{
-			ImageId: target.Id.String(), Collection: target.Collection,
+			ImageId: image.Id.String(), Collection: image.Collection.Name,
 			Key: key, Value: value,
 		},
 		p)

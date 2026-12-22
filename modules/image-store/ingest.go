@@ -10,6 +10,7 @@ import (
 	e "github.com/lejeunel/vignette/shared/errors"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
+	an "github.com/lejeunel/vignette/entities/annotation"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -152,7 +153,7 @@ func (s ImageStore) appendLabels(image *im.Image, labelNames []string) error {
 		if err != nil {
 			return err
 		}
-		if err := image.AddLabel(*label); err != nil {
+		if err := image.AddLabel(an.NewImageLabel(*label)); err != nil {
 			return err
 		}
 	}

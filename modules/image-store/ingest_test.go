@@ -228,41 +228,36 @@ func TestAddImageWithHash(t *testing.T) {
 
 func TestAddImageLabel(t *testing.T) {
 	repos := NewTestingRepos()
-	annotationRepo := &fk.AnnotationRepo{}
-	repos.AnnotationRepo = annotationRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
-
 	ing := newTestingIngestStore(repos)
-	_, err := ing.Ingest(IngestRequest{
+	resp, err := ing.Ingest(IngestRequest{
 		Collection: collection.Name,
 		Labels:     []string{"a-label"},
 		Reader:     &fk.ImageReader{},
 	})
+	lbls, err := repos.AnnotationRepo.FindImageLabels(resp.ImageId, resp.Collection)
 	assert.NoError(t, err)
-	assert.Equal(t, 1, annotationRepo.NumImageLabelsAdded)
+	assert.Equal(t, 1, len(lbls))
 }
 
 func TestIngestStampsAnnotationsWithUserAndTime(t *testing.T) {
 	repos := NewTestingRepos()
-	annotationRepo := &fk.AnnotationRepo{}
-	repos.AnnotationRepo = annotationRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 
 	ing := newTestingIngestStore(repos, WithClock(clockwork.NewFakeClockAt(now)))
-	_, err := ing.Ingest(IngestRequest{
+	resp, _ := ing.Ingest(IngestRequest{
 		UserId:     "the-user",
 		Collection: collection.Name,
 		Labels:     []string{"a-label"},
 		Reader:     &fk.ImageReader{},
 	})
+	lbls, err := repos.AnnotationRepo.FindImageLabels(resp.ImageId, resp.Collection)
 	assert.NoError(t, err)
-	if assert.NotNil(t, annotationRepo.GotUserId) && assert.NotNil(t, annotationRepo.GotTime) {
-		assert.Equal(t, "the-user", *annotationRepo.GotUserId)
-		assert.True(t, now.Equal(*annotationRepo.GotTime))
-	}
+	assert.Equal(t, "the-user", *lbls[0].Author)
+	assert.True(t, now.Equal(*lbls[0].Time))
 }
 
 func TestValidationErrOnImageMIMETypeInferShouldFail(t *testing.T) {

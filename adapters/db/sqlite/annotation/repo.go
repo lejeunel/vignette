@@ -51,12 +51,19 @@ func (r AnnotationRepo) AddImageLabel(
 	imageId i.ImageId,
 	collection c.CollectionName,
 	ann a.ImageLabel,
-	userId *u.UserId,
-	t *time.Time,
 ) error {
 	query := `INSERT INTO annotations (id, image_id, collection_id, label_id, type, author, touched_at)
 		VALUES ($1,$2,(SELECT id FROM collections WHERE name=$3),$4,$5,$6,$7)`
-	_, err := r.Db.Exec(query, ann.Id, imageId, collection, ann.Label.Id, "image", userId, t)
+	_, err := r.Db.Exec(
+		query,
+		ann.Id,
+		imageId,
+		collection,
+		ann.Label.Id,
+		"image",
+		ann.Author,
+		ann.Time,
+	)
 	if err != nil {
 		return fmt.Errorf("adding image label annotation record: %v: %w", err, e.ErrInternal)
 	}

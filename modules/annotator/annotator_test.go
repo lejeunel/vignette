@@ -18,7 +18,7 @@ func createAnnotator() (*Annotator, *im.Image) {
 	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
 	box := an.NewBoundingBox(an.NewAnnotationId(), 1, 1, 1, 1, label)
 	image.AddBoundingBox(box)
-	image.AddLabel(label)
+	image.AddLabel(an.NewImageLabel(label))
 	annotator := NewAnnotator(
 		&FakeScroller{},
 		&FakeImageReader{},

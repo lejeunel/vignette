@@ -18,7 +18,7 @@ type AnnotationRepo interface {
 	FindBoundingBoxes(im.ImageId, clc.CollectionName) ([]a.BoundingBox, error)
 	FindPolygons(im.ImageId, clc.CollectionName) ([]a.Polygon, error)
 	RemoveAllAnnotations(im.ImageId, clc.CollectionName) error
-	AddImageLabel(im.ImageId, clc.CollectionName, a.ImageLabel, *u.UserId, *time.Time) error
+	AddImageLabel(im.ImageId, clc.CollectionName, a.ImageLabel) error
 	AddBoundingBox(im.ImageId, clc.CollectionName, a.BoundingBox, *u.UserId, *time.Time) error
 	AddPolygon(im.ImageId, clc.CollectionName, a.Polygon, *u.UserId, *time.Time) error
 }

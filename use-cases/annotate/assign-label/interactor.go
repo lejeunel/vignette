@@ -49,19 +49,13 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
 	}
-
 	label, err := i.findLabel(r.Label)
 	if err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
 	}
 
-	if err := i.ensureLabelNotAssigned(image, *label); err != nil {
-		out.Error(fmt.Errorf("%v: %w", errCtx, err))
-		return
-	}
-
-	imageLabel, err := i.addLabel(ctx, image.Id, image.Collection.Name, *label)
+	imageLabel, err := i.addLabel(ctx, *image, *label)
 	if err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
@@ -73,17 +67,6 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		Label:      r.Label,
 		Id:         imageLabel.Id,
 	})
-}
-
-// ensureLabelNotAssigned fetches the image-wise labels currently stored for
-// the image and applies the image entity's duplicate rule to them.
-func (i Interactor) ensureLabelNotAssigned(image *im.Image, label lbl.Label) error {
-	existing, err := i.AnnotationRepo.FindImageLabels(image.Id, image.Collection.Name)
-	if err != nil {
-		return fmt.Errorf("fetching image labels: %w", err)
-	}
-	image.Labels = existing
-	return image.AddLabel(label)
 }
 
 func (i Interactor) findLabel(name string) (*lbl.Label, error) {
@@ -104,8 +87,7 @@ func (i Interactor) findImage(imageId im.ImageId, collection string) (*im.Image,
 
 func (i Interactor) addLabel(
 	ctx context.Context,
-	imageId im.ImageId,
-	collection clc.CollectionName,
+	image im.Image,
 	label lbl.Label,
 ) (*an.ImageLabel, error) {
 	var userId *u.UserId
@@ -116,12 +98,16 @@ func (i Interactor) addLabel(
 	now := i.Clock.Now()
 
 	imageLabel := an.NewImageLabel(label)
+	imageLabel.Author = userId
+	imageLabel.Time = &now
+
+	if err := image.AddLabel(imageLabel); err != nil {
+		return nil, err
+	}
 	if err := i.AnnotationRepo.AddImageLabel(
-		imageId,
-		collection,
+		image.Id,
+		image.Collection.Name,
 		imageLabel,
-		userId,
-		&now,
 	); err != nil {
 		return nil, err
 	}

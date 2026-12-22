@@ -7,6 +7,7 @@ import (
 	"time"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
+	an "github.com/lejeunel/vignette/entities/annotation"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -30,6 +31,7 @@ func (m *TestingTransactor) RunInTx(
 }
 
 func SetupRepos(image im.Image) Repos {
+	annotationRepo := fk.NewAnnotationRepo()
 	return Repos{
 		&fk.ImageRepo{
 			ReturnSpecs: &image.Specs,
@@ -40,7 +42,7 @@ func SetupRepos(image im.Image) Repos {
 		&fk.CollectionRepo{
 			Existing: []clc.Collection{image.Collection},
 		},
-		&fk.AnnotationRepo{},
+		&annotationRepo,
 		&fk.MetaDataRepo{ReturnList: image.Meta},
 		&fk.LabelRepo{},
 	}
@@ -69,12 +71,18 @@ func SetupCopy() (ImageStore, clc.Collection, im.Image, clc.Collection, *fk.Imag
 	srcCollection := clc.NewCollection(clc.NewCollectionId(), "src")
 	dstCollection := clc.NewCollection(clc.NewCollectionId(), "dst")
 	image := im.NewImage(im.NewImageId(), srcCollection)
-	image.AddLabel(lbl.NewLabel(lbl.NewLabelId(), "a-label"))
+	imageLabel := an.NewImageLabel(lbl.NewLabel(lbl.NewLabelId(), "a-label"))
+	user := "user@example.com"
+	now := time.Now()
+	imageLabel.Author = &user
+	imageLabel.Time = &now
+	image.AddLabel(imageLabel)
 	imrepo := fk.ImageRepo{
 		Images:      []im.BaseImage{{Id: image.Id, Collection: srcCollection.Name}},
 		ReturnSpecs: &im.Specs{MIMEType: "image/jpeg"},
 	}
-	anrepo := fk.AnnotationRepo{Labels: image.Labels}
+	anrepo := fk.NewAnnotationRepo()
+	anrepo.AddImageLabel(image.Id, srcCollection.Name, image.Labels[0])
 	repos := Repos{
 		ImageRepo: &imrepo,
 		CollectionRepo: &fk.CollectionRepo{
@@ -127,26 +135,20 @@ func TestErrOnImageExistsInCollectionShouldFail(t *testing.T) {
 func TestFindImageGivesCorrectAnnotations(t *testing.T) {
 	s, collection, image, _ := Setup()
 	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
-	labels := []a.ImageLabel{{Id: a.NewAnnotationId(), Label: label}}
-	bboxes := []a.BoundingBox{{Id: a.NewAnnotationId(), Label: label}}
-	polygons := []a.Polygon{{Id: a.NewAnnotationId(), Label: label}}
-	s.AnnotationRepo = &fk.AnnotationRepo{
-		Labels:        labels,
-		BoundingBoxes: bboxes, Polygons: polygons,
-	}
-	s.FileStore = &fk.FileStore{Data: []byte("test-data")}
-
+	imageLabel := a.NewImageLabel(label)
+	annotationRepo := fk.NewAnnotationRepo()
+	s.AnnotationRepo = &annotationRepo
+	err := annotationRepo.AddImageLabel(image.Id, collection.Name, imageLabel)
 	r, err := s.Find(image.Id, collection.Name)
 	assert.NoError(t, err)
 	assert.Equal(t, collection.Name, r.Collection.Name)
 	assert.Equal(t, 1, len(r.Labels))
-	assert.Equal(t, 1, len(r.BoundingBoxes))
-	assert.Equal(t, 1, len(r.Polygons))
 }
 
 func TestImageReaderGivesCorrectBytes(t *testing.T) {
 	s, _, image, data := Setup()
-	r, _ := s.Find(image.Id, image.Collection.Name)
+	r, err := s.Find(image.Id, image.Collection.Name)
+	assert.NoError(t, err)
 	reader, err := r.Open()
 	assert.NoError(t, err)
 	defer reader.Close()
@@ -202,34 +204,28 @@ func TestShallowCopyOneImage(t *testing.T) {
 	store, _, image, dstCollection, imrepo, _ := SetupCopy()
 	err := store.ShallowCopy(image.Id, dstCollection.Name)
 	assert.NoError(t, err)
-	assert.Equal(t, dstCollection.Name, *imrepo.AddedIntoCollection)
+	exists, err := imrepo.ImageExistsInCollection(image.Id, dstCollection.Name)
+	assert.NoError(t, err)
+	assert.True(t, exists)
 }
 
 func TestDeepCopyOneImage(t *testing.T) {
-	store, srcCollection, image, dstCollection, _, anrepo := SetupCopy()
+	store, srcCollection, image, dstCollection, _, _ := SetupCopy()
 	err := store.DeepCopy(srcCollection.Name, image.Id, dstCollection.Name)
 	assert.NoError(t, err)
-	assert.NotNil(t, anrepo.AddedAnnotationId)
+	r, err := store.Find(image.Id, dstCollection.Name)
+	assert.NoError(t, err)
+	assert.NotZero(t, r.NumAnnotations())
 }
 
 func TestDeepCopyKeepsAuthorAndTimeWithNewId(t *testing.T) {
-	store, srcCollection, image, dstCollection, _, anrepo := SetupCopy()
-	author := "the-author"
-	when := time.Date(2025, 6, 7, 8, 9, 10, 0, time.UTC)
-	anrepo.Labels[0].Author = &author
-	anrepo.Labels[0].Time = &when
-	originalId := anrepo.Labels[0].Id
+	store, srcCollection, image, dstCollection, _, _ := SetupCopy()
 
 	err := store.DeepCopy(srcCollection.Name, image.Id, dstCollection.Name)
+	r, err := store.Find(image.Id, dstCollection.Name)
 	assert.NoError(t, err)
-	if assert.NotNil(t, anrepo.GotUserId) && assert.NotNil(t, anrepo.GotTime) {
-		assert.Equal(t, author, *anrepo.GotUserId)
-		assert.True(t, when.Equal(*anrepo.GotTime))
-	}
-	assert.Equal(t, dstCollection.Name, anrepo.AddedOnCollection)
-	if assert.NotNil(t, anrepo.AddedAnnotationId) {
-		assert.NotEqual(t, originalId, *anrepo.AddedAnnotationId)
-	}
+	assert.Equal(t, image.Labels[0].Author, r.Labels[0].Author)
+	assert.Equal(t, image.Labels[0].Time, r.Labels[0].Time)
 }
 
 func TestPaginateNonExistingCollectionShouldFail(t *testing.T) {

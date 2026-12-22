@@ -28,7 +28,7 @@ func SetupAddBox() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRepo) {
 		Height: float32(3.0), Angle: float32(32),
 	}
 	imageStore := fk.ImageStore{
-		Existing: []im.BaseImage{{Id: image.Id, Collection: image.Collection.Name}},
+		Existing: []im.Image{image},
 	}
 	labelRepo := fk.LabelRepo{Existing: []lbl.Label{label}}
 	return req, image, label, imageStore, labelRepo
@@ -65,7 +65,7 @@ func TestErrOnFindLabelShouldFail(t *testing.T) {
 	image := CreateImage()
 	itr := New(
 		&fk.ImageStore{
-			Existing: []im.BaseImage{{Id: image.Id, Collection: image.Collection.Name}},
+			Existing: []im.Image{image},
 		},
 		&fk.AnnotationRepo{},
 		&fk.LabelRepo{ErrOnFind: e.ErrInternal},

@@ -122,6 +122,7 @@ func TestImportImageInCollection(t *testing.T) {
 			DestinationCollection: collection.Name,
 		}, p)
 	assert.True(t, p.GotSuccess)
-	assert.Equal(t, imageId, repo.AddedImageId)
-	assert.Equal(t, collection.Name, *repo.AddedIntoCollection)
+	exists, err := repo.ImageExistsInCollection(imageId, collection.Name)
+	assert.NoError(t, err)
+	assert.True(t, exists)
 }

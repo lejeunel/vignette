@@ -10,16 +10,16 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func SetupDelete() (Request, im.BaseImage) {
+func SetupDelete() (Request, im.Image) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
 	req := Request{ImageId: image.Id.String(), Collection: collection.Name}
-	return req, im.BaseImage{Id: image.Id, Collection: collection.Name}
+	return req, image
 }
 
 func TestHandleAuthError(t *testing.T) {
 	req, existing := SetupDelete()
-	itr := New(&fk.ImageStore{Existing: []im.BaseImage{existing}},
+	itr := New(&fk.ImageStore{Existing: []im.Image{existing}},
 		WithAuth(fk.Auth{ErrOnAuth: e.ErrAuthorization}))
 	p := &FakePresenter{}
 	itr.Execute(t.Context(), req, p)
@@ -46,7 +46,7 @@ func TestErrorOnIdParsing(t *testing.T) {
 func TestErrorOnDelete(t *testing.T) {
 	p := &FakePresenter{}
 	req, existing := SetupDelete()
-	itr := New(&fk.ImageStore{ErrOnDelete: e.ErrInternal, Existing: []im.BaseImage{existing}})
+	itr := New(&fk.ImageStore{ErrOnDelete: e.ErrInternal, Existing: []im.Image{existing}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotInternalErr)
 	assert.False(t, p.GotSuccess)
@@ -55,7 +55,7 @@ func TestErrorOnDelete(t *testing.T) {
 func TestDelete(t *testing.T) {
 	p := &FakePresenter{}
 	req, existing := SetupDelete()
-	s := fk.ImageStore{Existing: []im.BaseImage{existing}}
+	s := fk.ImageStore{Existing: []im.Image{existing}}
 	itr := New(&s)
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)

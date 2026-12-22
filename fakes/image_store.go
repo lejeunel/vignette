@@ -28,21 +28,17 @@ type ImageStore struct {
 	ExistingImageFileIds      []im.ImageId
 	ErrOnIterateImageIDs      error
 	ErrOnExists               error
-	Existing                  []im.BaseImage
+	Existing                  []im.Image
 }
 
 func (s *ImageStore) Find(id im.ImageId, name clc.CollectionName) (*im.Image, error) {
 	if s.ErrOnFind != nil {
 		return nil, s.ErrOnFind
 	}
-	if s.Existing != nil {
-		if !slices.Contains(s.Existing, im.BaseImage{Id: id, Collection: name}) {
-			return nil, e.ErrNotFound
+	for _, image := range s.Existing {
+		if (image.Id == id) && (image.Collection.Name == name) {
+			return &image, nil
 		}
-		return &im.Image{
-			Id:         id,
-			Collection: clc.Collection{Name: name},
-		}, nil
 	}
 	return nil, e.ErrNotFound
 }
@@ -93,8 +89,18 @@ func (s *ImageStore) DeepCopy(
 	id im.ImageId,
 	dst clc.CollectionName,
 ) error {
-	s.DeepCopiedToCollection = dst
-	s.recordCopy(id, dst)
+	didCopy := false
+	for _, image := range s.Existing {
+		if (image.Id == id) && (image.Collection.Name == src) {
+			clone := image
+			clone.Collection = clc.NewCollection(clc.NewCollectionId(), dst)
+			s.Existing = append(s.Existing, clone)
+			didCopy = true
+		}
+	}
+	if !didCopy {
+		return e.ErrNotFound
+	}
 	return nil
 }
 
@@ -102,8 +108,17 @@ func (s *ImageStore) ShallowCopy(
 	id im.ImageId,
 	dst clc.CollectionName,
 ) error {
-	s.ShallowCopiedToCollection = dst
-	s.recordCopy(id, dst)
+	didCopy := false
+	for _, image := range s.Existing {
+		if image.Id == id {
+			clone := im.NewImage(id, clc.NewCollection(clc.NewCollectionId(), dst))
+			s.Existing = append(s.Existing, clone)
+			didCopy = true
+		}
+	}
+	if !didCopy {
+		return e.ErrNotFound
+	}
 	return nil
 }
 
@@ -131,10 +146,4 @@ func (s ImageStore) Exists(id im.ImageId) (*bool, error) {
 		return &result, nil
 	}
 	return &result, nil
-}
-
-func (s *ImageStore) recordCopy(id im.ImageId, dst clc.CollectionName) {
-	if s.Existing != nil {
-		s.Existing = append(s.Existing, im.BaseImage{Id: id, Collection: dst})
-	}
 }

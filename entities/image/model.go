@@ -9,7 +9,6 @@ import (
 	a "github.com/lejeunel/vignette/entities/annotation"
 	an "github.com/lejeunel/vignette/entities/annotation"
 	clc "github.com/lejeunel/vignette/entities/collection"
-	lbl "github.com/lejeunel/vignette/entities/label"
 	m "github.com/lejeunel/vignette/entities/meta"
 	e "github.com/lejeunel/vignette/shared/errors"
 )
@@ -63,17 +62,17 @@ func (i Image) Open() (io.ReadCloser, error) {
 	return i.Opener()
 }
 
-func (i *Image) AddLabel(l lbl.Label) error {
-	for _, label := range i.Labels {
-		if l.Name == label.Label.Name {
+func (i *Image) AddLabel(l a.ImageLabel) error {
+	for _, an := range i.Labels {
+		if an.Label.Name == l.Label.Name {
 			return fmt.Errorf(
 				"adding label %v to image: found duplicate: %w",
-				label.Label.Name,
+				l.Label.Name,
 				e.ErrValidation,
 			)
 		}
 	}
-	i.Labels = append(i.Labels, an.NewImageLabel(l))
+	i.Labels = append(i.Labels, l)
 	return nil
 }
 

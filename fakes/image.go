@@ -84,8 +84,7 @@ func (r *ImageRepo) AddToCollection(imageId im.ImageId, collection clc.Collectio
 	if r.ErrOnAddToCollection != nil {
 		return r.ErrOnAddToCollection
 	}
-	r.AddedImageId = imageId
-	r.AddedIntoCollection = &collection
+	r.Images = append(r.Images, im.BaseImage{Id: imageId, Collection: collection})
 	return nil
 }
 

@@ -1,17 +1,14 @@
 package assign_label
 
 import (
-	"time"
-
 	an "github.com/lejeunel/vignette/entities/annotation"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
-	u "github.com/lejeunel/vignette/entities/user"
 )
 
 type AnnotationRepo interface {
-	AddImageLabel(im.ImageId, clc.CollectionName, an.ImageLabel, *u.UserId, *time.Time) error
+	AddImageLabel(im.ImageId, clc.CollectionName, an.ImageLabel) error
 	FindImageLabels(im.ImageId, clc.CollectionName) ([]an.ImageLabel, error)
 }
 

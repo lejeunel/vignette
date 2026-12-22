@@ -170,7 +170,6 @@ func (i *Interactor) runTask(
 		)
 		return
 	}
-
 	src, err := i.CollectionRepo.Find(sourceName)
 	if err != nil {
 		i.Logger.Error(
@@ -203,6 +202,7 @@ func (i *Interactor) runTask(
 			return
 		}
 		var copyErr error
+
 		if deep {
 			copyErr = i.ImageStore.DeepCopy(sourceName, baseImage.Id, dst.Name)
 		} else {
