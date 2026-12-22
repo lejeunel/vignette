@@ -31,17 +31,17 @@ type ImageStore struct {
 	Existing                  []im.BaseImage
 }
 
-func (s *ImageStore) Find(baseImage im.BaseImage) (*im.Image, error) {
+func (s *ImageStore) Find(id im.ImageId, name clc.CollectionName) (*im.Image, error) {
 	if s.ErrOnFind != nil {
 		return nil, s.ErrOnFind
 	}
 	if s.Existing != nil {
-		if !slices.Contains(s.Existing, baseImage) {
+		if !slices.Contains(s.Existing, im.BaseImage{Id: id, Collection: name}) {
 			return nil, e.ErrNotFound
 		}
 		return &im.Image{
-			Id:         baseImage.Id,
-			Collection: clc.Collection{Name: baseImage.Collection},
+			Id:         id,
+			Collection: clc.Collection{Name: name},
 		}, nil
 	}
 	return nil, e.ErrNotFound

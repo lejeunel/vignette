@@ -20,7 +20,7 @@ import (
 )
 
 type ImageStore interface {
-	Find(base im.BaseImage) (*im.Image, error)
+	Find(im.ImageId, clc.CollectionName) (*im.Image, error)
 	DeepCopy(src clc.CollectionName, id im.ImageId, dst clc.CollectionName) error
 	ShallowCopy(id im.ImageId, dst clc.CollectionName) error
 }

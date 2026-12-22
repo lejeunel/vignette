@@ -12,7 +12,7 @@ import (
 )
 
 type ImageStore interface {
-	Find(im.BaseImage) (*im.Image, error)
+	Find(im.ImageId, clc.CollectionName) (*im.Image, error)
 	DeepCopy(src clc.CollectionName, id im.ImageId, dst clc.CollectionName) error
 	ShallowCopy(id im.ImageId, dst clc.CollectionName) error
 }
@@ -57,9 +57,7 @@ func (i *Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		return
 	}
 
-	if _, err := i.ImageStore.Find(
-		im.BaseImage{Id: imageId, Collection: r.Source},
-	); err != nil {
+	if _, err := i.ImageStore.Find(imageId, r.Source); err != nil {
 		out.Error(fmt.Errorf("%v: finding source image: %w", errCtx, err))
 		return
 	}
@@ -90,7 +88,7 @@ func (i *Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		return
 	}
 
-	copied, err := i.ImageStore.Find(im.BaseImage{Id: imageId, Collection: dst.Name})
+	copied, err := i.ImageStore.Find(imageId, dst.Name)
 	if err != nil {
 		out.Error(fmt.Errorf("%v: reading back copied image: %w", errCtx, err))
 		return
@@ -99,7 +97,7 @@ func (i *Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 }
 
 func (i *Interactor) checkNotInDestination(id im.ImageId, dst clc.CollectionName) error {
-	_, err := i.ImageStore.Find(im.BaseImage{Id: id, Collection: dst})
+	_, err := i.ImageStore.Find(id, dst)
 	switch {
 	case err == nil:
 		return fmt.Errorf("image already in collection %v: %w", dst, e.ErrDuplicate)

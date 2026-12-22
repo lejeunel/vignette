@@ -10,7 +10,7 @@ import (
 )
 
 type ImageStore interface {
-	Find(im.BaseImage) (*im.Image, error)
+	Find(im.ImageId, clc.CollectionName) (*im.Image, error)
 	Delete(im.ImageId, clc.CollectionName) error
 }
 
@@ -68,7 +68,7 @@ func (i *Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 
 func (i *Interactor) findImage(imageId im.ImageId, collection string) (*im.Image, error) {
 	baseErr := fmt.Errorf("fetching associated resources")
-	image, err := i.ImageStore.Find(im.BaseImage{Id: imageId, Collection: collection})
+	image, err := i.ImageStore.Find(imageId, collection)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", baseErr, err)
 	}

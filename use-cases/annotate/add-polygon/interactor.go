@@ -6,6 +6,7 @@ import (
 
 	"github.com/jonboulle/clockwork"
 	a "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
@@ -17,7 +18,7 @@ type Interface interface {
 	Execute(context.Context, Request, OutputPort)
 }
 type ImageStore interface {
-	Find(base im.BaseImage) (*im.Image, error)
+	Find(im.ImageId, clc.CollectionName) (*im.Image, error)
 }
 
 type Interactor struct {
@@ -123,7 +124,7 @@ func (i Interactor) findLabel(name string) (*lbl.Label, error) {
 }
 
 func (i Interactor) findImage(imageId im.ImageId, collectionName string) (*im.Image, error) {
-	image, err := i.ImageStore.Find(im.BaseImage{Id: imageId, Collection: collectionName})
+	image, err := i.ImageStore.Find(imageId, collectionName)
 	if err != nil {
 		return nil, err
 	}

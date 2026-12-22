@@ -10,8 +10,10 @@ import (
 
 	"github.com/jonboulle/clockwork"
 	a "github.com/lejeunel/vignette/entities/annotation"
+	an "github.com/lejeunel/vignette/entities/annotation"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
+	m "github.com/lejeunel/vignette/entities/meta"
 	fs "github.com/lejeunel/vignette/modules/file-store"
 	kv "github.com/lejeunel/vignette/modules/string-validator"
 	vv "github.com/lejeunel/vignette/modules/value-validator"
@@ -19,8 +21,6 @@ import (
 	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
-// New builds an ImageStore. Ingestion additionally needs WithSpecsDetector;
-// the other ingestion dependencies have defaults.
 func New(
 	r Repos,
 	t Transactor,
@@ -107,10 +107,6 @@ type ImageStore struct {
 	fs.FileStore
 	FilterValidator
 	OrderingValidator
-
-	// Ingestion dependencies.
-	// NewHasher returns a fresh hash for each ingested image, so concurrent
-	// ingestions never share hash state.
 	NewHasher      func() hash.Hash
 	SpecsDetector  ImageSpecsDetector
 	KeyValidator   kv.Validator
@@ -118,50 +114,51 @@ type ImageStore struct {
 	Clock          clockwork.Clock
 }
 
-func (s ImageStore) Find(base im.BaseImage) (*im.Image, error) {
-	collection, err := s.CollectionRepo.Find(base.Collection)
+func (s ImageStore) Find(id im.ImageId, collectionName clc.CollectionName) (*im.Image, error) {
+	collection, err := s.CollectionRepo.Find(collectionName)
 	if err != nil {
-		return nil, fmt.Errorf("fetching collection by name (%v): %w", base.Collection, err)
+		return nil, fmt.Errorf("fetching collection by name (%v): %w", collectionName, err)
 	}
 
-	ok, err := s.ImageRepo.ImageExistsInCollection(base.Id, collection.Name)
+	ok, err := s.ImageRepo.ImageExistsInCollection(id, collectionName)
 	if err != nil {
 		return nil, fmt.Errorf("checking whether image %v exists in collection %v: %w",
-			base.Id, base.Collection, err)
+			id, collectionName, err)
 	}
 	if !ok {
 		return nil, fmt.Errorf("checking whether image %v exists in collection %v: %w",
-			base.Id, base.Collection, e.ErrNotFound)
+			id, collectionName, e.ErrNotFound)
 	}
 
-	labels, err := s.AnnotationRepo.FindImageLabels(base.Id, collection.Name)
+	labels, err := s.AnnotationRepo.FindImageLabels(id, collectionName)
 	if err != nil {
 		return nil, fmt.Errorf("fetching labels: %w", err)
 	}
 
-	boxes, err := s.AnnotationRepo.FindBoundingBoxes(base.Id, collection.Name)
+	boxes, err := s.AnnotationRepo.FindBoundingBoxes(id, collectionName)
 	if err != nil {
 		return nil, fmt.Errorf("fetching bounding boxes: %w", err)
 	}
 
-	polygons, err := s.AnnotationRepo.FindPolygons(base.Id, collection.Name)
+	polygons, err := s.AnnotationRepo.FindPolygons(id, collectionName)
 	if err != nil {
 		return nil, fmt.Errorf("fetching polygons: %w", err)
 	}
 
-	specs, err := s.ImageRepo.GetSpecs(base.Id)
+	specs, err := s.ImageRepo.GetSpecs(id)
 	if err != nil {
 		return nil, fmt.Errorf("fetching image specs: %w", err)
 	}
 
-	meta, err := s.MetaRepo.List(base.Collection, base.Id)
+	meta, err := s.MetaRepo.List(collectionName, id)
 	if err != nil {
 		return nil, fmt.Errorf("fetching image meta-data: %w", err)
 	}
 
 	image := &im.Image{
-		Id:         base.Id,
-		Collection: *collection, Labels: labels,
+		Id:            id,
+		Collection:    *collection,
+		Labels:        labels,
 		BoundingBoxes: boxes,
 		Polygons:      polygons,
 		Specs:         *specs,
@@ -172,7 +169,6 @@ func (s ImageStore) Find(base im.BaseImage) (*im.Image, error) {
 	return image, nil
 }
 
-// opener defers fetching the raw-data of an image to the moment it is read.
 func (s ImageStore) opener(filename string) im.Opener {
 	return func() (io.ReadCloser, error) {
 		reader, err := s.FileStore.Get(filename)
@@ -213,7 +209,7 @@ func (s ImageStore) PaginateCollection(
 	}
 	images := []im.Image{}
 	for _, base := range base {
-		image, err := s.Find(base)
+		image, err := s.Find(base.Id, base.Collection)
 		if err != nil {
 			return nil, nil, fmt.Errorf("%w: %w", errCtx, err)
 		}
@@ -294,12 +290,11 @@ func (s ImageStore) DeepCopy(
 	dst clc.CollectionName,
 ) error {
 	errCtx := fmt.Errorf("deep-copying image %v from collection %v to collection %v", id, src, dst)
-	image, err := s.Find(im.BaseImage{Id: id, Collection: src})
+	image, err := s.Find(id, src)
 	if err != nil {
 		return fmt.Errorf("%w: finding source image: %w", errCtx, err)
 	}
 
-	// The copies are new annotations; they keep their original author and time.
 	for i := range image.Labels {
 		image.Labels[i].Id = a.NewAnnotationId()
 	}
@@ -314,7 +309,9 @@ func (s ImageStore) DeepCopy(
 		if err := tx.ImageRepo.AddToCollection(image.Id, dst); err != nil {
 			return fmt.Errorf("%w: adding image to collection: %w", errCtx, err)
 		}
-		if err := s.writeAnnotations(tx, *image, dst); err != nil {
+		if err := s.saveAnnotationsAndMeta(tx, image.Id, dst,
+			image.Labels, image.BoundingBoxes,
+			image.Polygons, image.Meta); err != nil {
 			return fmt.Errorf("%w: %w", errCtx, err)
 		}
 		return nil
@@ -337,7 +334,7 @@ func (s ImageStore) Slice(
 
 	images := []im.Image{}
 	for _, b := range baseImages {
-		image, err := s.Find(b)
+		image, err := s.Find(b.Id, b.Collection)
 		if err != nil {
 			return nil, nil, fmt.Errorf("%v: building aggregate: %w", errCtx, err)
 		}
@@ -363,35 +360,49 @@ func (s ImageStore) IterateImageIDs(pageSize int) iter.Seq2[im.ImageId, error] {
 	return s.ImageRepo.IterateIDs(pageSize)
 }
 
-// writeAnnotations writes the labels, bounding boxes, polygons and metadata of
-// image into collection dst. Each annotation is written with its own Id,
-// Author and Time, so callers set those beforehand.
-func (s ImageStore) writeAnnotations(tx Repos, image im.Image, dst clc.CollectionName) error {
-	for _, label := range image.Labels {
+func (s ImageStore) saveMeta(tx Repos,
+	id im.ImageId, dst clc.CollectionName,
+	metas []m.MetaData,
+) error {
+	for _, meta := range metas {
+		if err := tx.MetaRepo.Add(dst, id, meta.Key, meta.Value); err != nil {
+			return fmt.Errorf("adding metadata with key %v: %w", meta.Key, err)
+		}
+	}
+	return nil
+}
+
+func (s ImageStore) saveAnnotationsAndMeta(tx Repos,
+	id im.ImageId, dst clc.CollectionName,
+	labels []an.ImageLabel,
+	boxes []an.BoundingBox,
+	polys []an.Polygon,
+	metas []m.MetaData,
+) error {
+	for _, label := range labels {
 		if err := tx.AnnotationRepo.AddImageLabel(
-			image.Id, dst, label, label.Author, label.Time,
+			id, dst, label, label.Author, label.Time,
 		); err != nil {
 			return fmt.Errorf("adding image label: %w", err)
 		}
 	}
-	for _, box := range image.BoundingBoxes {
+	for _, box := range boxes {
 		if err := tx.AnnotationRepo.AddBoundingBox(
-			image.Id, dst, box, box.Author, box.Time,
+			id, dst, box, box.Author, box.Time,
 		); err != nil {
 			return fmt.Errorf("adding bounding box: %w", err)
 		}
 	}
-	for _, poly := range image.Polygons {
+	for _, poly := range polys {
 		if err := tx.AnnotationRepo.AddPolygon(
-			image.Id, dst, poly, poly.Author, poly.Time,
+			id, dst, poly, poly.Author, poly.Time,
 		); err != nil {
 			return fmt.Errorf("adding polygon: %w", err)
 		}
 	}
-	for _, meta := range image.Meta {
-		if err := tx.MetaRepo.Add(dst, image.Id, meta.Key, meta.Value); err != nil {
-			return fmt.Errorf("adding metadata with key %v: %w", meta.Key, err)
-		}
+
+	if err := s.saveMeta(tx, id, dst, metas); err != nil {
+		return err
 	}
 	return nil
 }

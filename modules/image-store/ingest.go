@@ -98,10 +98,6 @@ func (s ImageStore) ingestImage(
 		return fmt.Errorf("adding image: %w", err)
 	}
 
-	if err := tx.ImageRepo.AddToCollection(image.Id, image.Collection.Name); err != nil {
-		return fmt.Errorf("adding image to collection: %w", err)
-	}
-
 	for i := range image.Labels {
 		image.Labels[i].Author, image.Labels[i].Time = &authorId, &now
 	}
@@ -111,7 +107,21 @@ func (s ImageStore) ingestImage(
 	for i := range image.Polygons {
 		image.Polygons[i].Author, image.Polygons[i].Time = &authorId, &now
 	}
-	return s.writeAnnotations(tx, *image, image.Collection.Name)
+
+	if err := s.Transactor.RunInTx(func(tx Repos) error {
+		if err := tx.ImageRepo.AddToCollection(image.Id, image.Collection.Name); err != nil {
+			return fmt.Errorf("adding image to collection: %w", err)
+		}
+		if err := s.saveAnnotationsAndMeta(tx, image.Id, image.Collection.Name,
+			image.Labels, image.BoundingBoxes,
+			image.Polygons, image.Meta); err != nil {
+			return err
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (s ImageStore) buildImage(id im.ImageId, collection clc.Collection, labelNames []string,

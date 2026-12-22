@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	sauth "github.com/lejeunel/vignette/modules/authorizer"
 	kv "github.com/lejeunel/vignette/modules/string-validator"
@@ -19,7 +20,7 @@ type Auth interface {
 }
 
 type ImageStore interface {
-	Find(im.BaseImage) (*im.Image, error)
+	Find(im.ImageId, clc.CollectionName) (*im.Image, error)
 }
 
 type Interactor struct {
@@ -64,7 +65,7 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
 	}
-	image, err := i.ImageStore.Find(im.BaseImage{Id: imageId, Collection: r.Collection})
+	image, err := i.ImageStore.Find(imageId, r.Collection)
 	if err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return

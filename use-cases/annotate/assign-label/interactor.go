@@ -19,7 +19,7 @@ type Interface interface {
 	Execute(ctx context.Context, r Request, out OutputPort)
 }
 type ImageStore interface {
-	Find(base im.BaseImage) (*im.Image, error)
+	Find(im.ImageId, clc.CollectionName) (*im.Image, error)
 }
 
 type Interactor struct {
@@ -95,7 +95,7 @@ func (i Interactor) findLabel(name string) (*lbl.Label, error) {
 }
 
 func (i Interactor) findImage(imageId im.ImageId, collection string) (*im.Image, error) {
-	image, err := i.ImageStore.Find(im.BaseImage{Id: imageId, Collection: collection})
+	image, err := i.ImageStore.Find(imageId, collection)
 	if err != nil {
 		return nil, err
 	}

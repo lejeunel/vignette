@@ -92,50 +92,35 @@ func SetupCopy() (ImageStore, clc.Collection, im.Image, clc.Collection, *fk.Imag
 func TestNonExistingCollectionShouldFail(t *testing.T) {
 	s, _, _, _ := Setup()
 	s.CollectionRepo = &fk.CollectionRepo{ErrOnFind: e.ErrNotFound}
-	_, err := s.Find(im.BaseImage{
-		Id:         im.NewImageId(),
-		Collection: "a-collection",
-	})
+	_, err := s.Find(im.NewImageId(), "a-collection")
 	assert.ErrorIs(t, err, e.ErrNotFound)
 }
 
 func TestErrOnFindLabelShouldFail(t *testing.T) {
 	s, _, _, _ := Setup()
 	s.AnnotationRepo = &fk.AnnotationRepo{ErrOnFindImageLabels: e.ErrInternal}
-	_, err := s.Find(im.BaseImage{
-		Id:         im.NewImageId(),
-		Collection: "a-collection",
-	})
+	_, err := s.Find(im.NewImageId(), "a-collection")
 	assert.NotNil(t, err)
 }
 
 func TestErrOnFindBoundingBoxesShouldFail(t *testing.T) {
 	s, _, _, _ := Setup()
 	s.AnnotationRepo = &fk.AnnotationRepo{ErrOnFindBoundingBoxes: e.ErrInternal}
-	_, err := s.Find(im.BaseImage{
-		Id:         im.NewImageId(),
-		Collection: "a-collection",
-	})
+	_, err := s.Find(im.NewImageId(), "a-collection")
 	assert.NotNil(t, err)
 }
 
 func TestErrOnFindPolygonsShouldFail(t *testing.T) {
 	s, _, _, _ := Setup()
 	s.AnnotationRepo = &fk.AnnotationRepo{ErrOnFindPolygons: e.ErrInternal}
-	_, err := s.Find(im.BaseImage{
-		Id:         im.NewImageId(),
-		Collection: "a-collection",
-	})
+	_, err := s.Find(im.NewImageId(), "a-collection")
 	assert.NotNil(t, err)
 }
 
 func TestErrOnImageExistsInCollectionShouldFail(t *testing.T) {
 	s, _, _, _ := Setup()
 	s.ImageRepo = &fk.ImageRepo{ErrOnImageExistsInCollection: e.ErrInternal}
-	_, err := s.Find(im.BaseImage{
-		Id:         im.NewImageId(),
-		Collection: "a-collection",
-	})
+	_, err := s.Find(im.NewImageId(), "a-collection")
 	assert.NotNil(t, err)
 }
 
@@ -151,10 +136,7 @@ func TestFindImageGivesCorrectAnnotations(t *testing.T) {
 	}
 	s.FileStore = &fk.FileStore{Data: []byte("test-data")}
 
-	r, err := s.Find(im.BaseImage{
-		Id:         image.Id,
-		Collection: collection.Name,
-	})
+	r, err := s.Find(image.Id, collection.Name)
 	assert.NoError(t, err)
 	assert.Equal(t, collection.Name, r.Collection.Name)
 	assert.Equal(t, 1, len(r.Labels))
@@ -164,10 +146,7 @@ func TestFindImageGivesCorrectAnnotations(t *testing.T) {
 
 func TestImageReaderGivesCorrectBytes(t *testing.T) {
 	s, _, image, data := Setup()
-	r, _ := s.Find(im.BaseImage{
-		Id:         image.Id,
-		Collection: image.Collection.Name,
-	})
+	r, _ := s.Find(image.Id, image.Collection.Name)
 	reader, err := r.Open()
 	assert.NoError(t, err)
 	defer reader.Close()
@@ -180,10 +159,7 @@ func TestFindDoesNotFetchRawData(t *testing.T) {
 	s, _, image, _ := Setup()
 	fileStore := s.FileStore.(*fk.FileStore)
 
-	r, err := s.Find(im.BaseImage{
-		Id:         image.Id,
-		Collection: image.Collection.Name,
-	})
+	r, err := s.Find(image.Id, image.Collection.Name)
 	assert.NoError(t, err)
 	assert.Equal(t, 0, fileStore.NumGets)
 
@@ -203,10 +179,7 @@ func TestHandleErrorOnOpen(t *testing.T) {
 	s, _, image, _ := Setup()
 	s.FileStore = &fk.FileStore{ErrOnGet: e.ErrNotFound}
 
-	r, err := s.Find(im.BaseImage{
-		Id:         image.Id,
-		Collection: image.Collection.Name,
-	})
+	r, err := s.Find(image.Id, image.Collection.Name)
 	assert.NoError(t, err)
 
 	_, err = r.Open()
@@ -215,19 +188,13 @@ func TestHandleErrorOnOpen(t *testing.T) {
 
 func TestRetrieveSpecs(t *testing.T) {
 	s, _, image, _ := Setup()
-	r, _ := s.Find(im.BaseImage{
-		Id:         image.Id,
-		Collection: image.Collection.Name,
-	})
+	r, _ := s.Find(image.Id, image.Collection.Name)
 	assert.Equal(t, image.Specs, r.Specs)
 }
 
 func TestRetrieveMetaData(t *testing.T) {
 	s, collection, image, _ := Setup()
-	r, _ := s.Find(im.BaseImage{
-		Id:         image.Id,
-		Collection: collection.Name,
-	})
+	r, _ := s.Find(image.Id, collection.Name)
 	assert.Equal(t, image.Meta, r.Meta)
 }
 
