@@ -16,10 +16,8 @@ type CollectionRepo struct {
 	ErrOnUpdate     error
 	ErrOnGetGroup   error
 	ErrOnGetProfile error
-	Existing        []clc.Collection
+	Collections     []clc.Collection
 	IsPopulated_    bool
-	Count_          int
-	Created         clc.Collection
 	GotUpdateModel  clc.UpdateModel
 	ReturnGroup     string
 	ReturnProfile   string
@@ -30,7 +28,7 @@ func (r *CollectionRepo) Create(c clc.Collection) error {
 		return r.ErrOnCreate
 	}
 
-	r.Created = c
+	r.Collections = append(r.Collections, c)
 	return nil
 }
 
@@ -38,7 +36,7 @@ func (r *CollectionRepo) Exists(name string) (bool, error) {
 	if r.ErrOnExists != nil {
 		return false, r.ErrOnExists
 	}
-	for _, c := range r.Existing {
+	for _, c := range r.Collections {
 		if c.Name == name {
 			return true, nil
 		}
@@ -51,7 +49,7 @@ func (r *CollectionRepo) Find(name string) (*clc.Collection, error) {
 		return nil, r.ErrOnFind
 	}
 
-	for _, c := range r.Existing {
+	for _, c := range r.Collections {
 		if c.Name == name {
 			return &c, nil
 		}
@@ -76,11 +74,10 @@ func (r *CollectionRepo) IsPopulated(c string) (*bool, error) {
 }
 
 func (r *CollectionRepo) Count() (*int64, error) {
-	count := int64(0)
 	if r.ErrOnCount != nil {
-		return &count, r.ErrOnCount
+		return nil, r.ErrOnCount
 	}
-	res := int64(len(r.Existing))
+	res := int64(len(r.Collections))
 	return &res, nil
 }
 
@@ -90,11 +87,11 @@ func (r *CollectionRepo) List(req pa.PaginationParams) (*[]clc.Collection, error
 	}
 
 	result := []clc.Collection{}
-	for i := range len(r.Existing) {
+	for i := range len(r.Collections) {
 		if i == req.PageSize {
 			break
 		}
-		result = append(result, r.Existing[i])
+		result = append(result, r.Collections[i])
 	}
 	return &result, nil
 }

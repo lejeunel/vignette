@@ -14,8 +14,8 @@ func TestHandleInternalErrOnCount(t *testing.T) {
 	p := &FakePresenter{}
 
 	itr := New(&fk.CollectionRepo{
-		Existing:   []clc.Collection{clc.NewCollection(clc.NewCollectionId(), "a-collection")},
-		ErrOnCount: e.ErrInternal,
+		Collections: []clc.Collection{clc.NewCollection(clc.NewCollectionId(), "a-collection")},
+		ErrOnCount:  e.ErrInternal,
 	}, 1, 10)
 	itr.Execute(t.Context(), pa.PaginationParams{Page: 1, PageSize: 1}, p)
 	assert.Equal(t, p.GotInternalErr, true)
@@ -35,7 +35,7 @@ func TestListCollection(t *testing.T) {
 	page := int64(1)
 
 	repo := &fk.CollectionRepo{
-		Existing: []clc.Collection{clc.NewCollection(clc.NewCollectionId(), "a-collection")},
+		Collections: []clc.Collection{clc.NewCollection(clc.NewCollectionId(), "a-collection")},
 	}
 	p := &FakePresenter{}
 	itr := New(repo, 1, 10)

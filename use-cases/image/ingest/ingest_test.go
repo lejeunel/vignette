@@ -21,7 +21,7 @@ func TestHandleAuthError(t *testing.T) {
 		"a-collection",
 		clc.WithGroup(group.Name))
 	itr := NewTestingInteractor(&fk.CollectionRepo{
-		Existing: []clc.Collection{collection},
+		Collections: []clc.Collection{collection},
 	},
 		WithAuth(&fk.Auth{ErrOnAuth: e.ErrAuthorization}))
 	p := &FakePresenter{}
@@ -42,7 +42,7 @@ func TestIngestion(t *testing.T) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	ingester := NewTestingIngester()
 	itr := NewTestingInteractor(&fk.CollectionRepo{
-		Existing: []clc.Collection{collection},
+		Collections: []clc.Collection{collection},
 	})
 	itr.Ingester = ingester
 

@@ -22,7 +22,7 @@ func Setup(t *testing.T) (Interactor, clc.Collection, grp.Group, context.Context
 		&fk.ImageStore{},
 		&fk.ImageRepo{},
 		&fk.CollectionRepo{
-			Existing: []clc.Collection{collection},
+			Collections: []clc.Collection{collection},
 		},
 		&fk.JobQueue{},
 		&fk.EventLogger{}, fk.NewLogger(),
@@ -34,7 +34,7 @@ func TestHandleAuthError(t *testing.T) {
 	itr, _, _, _ := Setup(t)
 	p := &FakePresenter{}
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	itr.Auth = &fk.Auth{ErrOnAuth: e.ErrAuthorization}
 	itr.Execute(t.Context(), collection.Name, p)
 	assert.True(t, p.GotAuthErr)
@@ -53,7 +53,7 @@ func TestDeleteNonExistingCollectionShouldFail(t *testing.T) {
 func TestHandleInternalErrorOnDelete(t *testing.T) {
 	itr, collection, _, _ := Setup(t)
 	itr.CollectionRepo = &fk.CollectionRepo{
-		Existing:    []clc.Collection{collection},
+		Collections: []clc.Collection{collection},
 		ErrOnDelete: e.ErrInternal,
 	}
 	p := &FakePresenter{}
@@ -63,7 +63,7 @@ func TestHandleInternalErrorOnDelete(t *testing.T) {
 
 func TestDeleteEmptyCollection(t *testing.T) {
 	itr, collection, _, ctx := Setup(t)
-	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	p := &FakePresenter{}
 	itr.Execute(ctx, "my-collection", p)
 	assert.True(t, p.GotSuccess)

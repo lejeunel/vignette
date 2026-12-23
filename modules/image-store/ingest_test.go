@@ -67,7 +67,7 @@ func TestHandleAddLabelInternalErr(t *testing.T) {
 func TestAddImageDuplicateHashShouldFail(t *testing.T) {
 	repos := NewTestingRepos()
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	repos.ImageRepo = &fk.ImageRepo{HashAlreadyExists: true}
 	ing := newTestingIngestStore(repos)
 	_, err := ing.Ingest(IngestRequest{Reader: &fk.ImageReader{}, Collection: collection.Name})
@@ -77,7 +77,7 @@ func TestAddImageDuplicateHashShouldFail(t *testing.T) {
 func TestHandleDuplicateHashInternalErr(t *testing.T) {
 	repos := NewTestingRepos()
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	repos.ImageRepo = &fk.ImageRepo{ErrOnFindHash: e.ErrInternal}
 	ing := newTestingIngestStore(repos)
 	_, err := ing.Ingest(IngestRequest{Collection: collection.Name, Reader: &fk.ImageReader{}})
@@ -98,7 +98,7 @@ func TestNonExistingBBoxLabelShouldFail(t *testing.T) {
 func TestHandleBoundingBoxValidationError(t *testing.T) {
 	repos := NewTestingRepos()
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)
 	_, err := ing.Ingest(IngestRequest{
 		Collection: collection.Name,
@@ -114,7 +114,7 @@ func TestHandleAddBoundingBoxInternalErr(t *testing.T) {
 	repos := NewTestingRepos()
 	repos.AnnotationRepo = &fk.AnnotationRepo{ErrOnAddBoundingBox: e.ErrInternal}
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)
 	_, err := ing.Ingest(IngestRequest{
 		Collection: collection.Name,
@@ -131,7 +131,7 @@ func TestInternalErrOnAddLabelMustDeleteImage(t *testing.T) {
 	repos := NewTestingRepos()
 	repos.AnnotationRepo = &fk.AnnotationRepo{ErrOnAddLabel: e.ErrInternal}
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)
 	ing.FileStore = fileStore
 	ing.Ingest(IngestRequest{
@@ -147,7 +147,7 @@ func TestCorrectDataIsStored(t *testing.T) {
 	ing := newTestingIngestStore(repos)
 	ing.FileStore = artefactRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	ing.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	ing.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 
 	data := []byte("the-data")
 	ing.Ingest(IngestRequest{
@@ -163,7 +163,7 @@ func TestAddBoundingBoxToImage(t *testing.T) {
 	repos.AnnotationRepo = &anRepo
 	ing := newTestingIngestStore(repos)
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	ing.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	ing.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 
 	r, err := ing.Ingest(IngestRequest{
 		Collection: collection.Name,
@@ -184,7 +184,7 @@ func TestAddPolygon(t *testing.T) {
 	repos.AnnotationRepo = &anRepo
 	ing := newTestingIngestStore(repos)
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	ing.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	ing.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 
 	r, err := ing.Ingest(IngestRequest{
 		Collection: collection.Name,
@@ -208,7 +208,7 @@ func TestInternalErrOnAddImageShouldFail(t *testing.T) {
 	repos.ImageRepo = &fk.ImageRepo{ErrOnAddImage: e.ErrInternal}
 	ing := newTestingIngestStore(repos)
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	ing.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	ing.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 
 	_, err := ing.Ingest(IngestRequest{
 		Collection: collection.Name,
@@ -222,7 +222,7 @@ func TestAddImageWithHash(t *testing.T) {
 	imageRepo := &fk.ImageRepo{}
 	repos.ImageRepo = imageRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 
 	ing := newTestingIngestStore(repos)
 	wantHash := []byte("the-hash")
@@ -234,7 +234,7 @@ func TestAddImageWithHash(t *testing.T) {
 func TestAddImageLabel(t *testing.T) {
 	repos := NewTestingRepos()
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)
 	resp, err := ing.Ingest(IngestRequest{
 		Collection: collection.Name,
@@ -249,7 +249,7 @@ func TestAddImageLabel(t *testing.T) {
 func TestIngestStampsAnnotationsWithUserAndTime(t *testing.T) {
 	repos := NewTestingRepos()
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 
 	ing := newTestingIngestStore(repos, WithClock(clockwork.NewFakeClockAt(now)))
@@ -268,7 +268,7 @@ func TestIngestStampsAnnotationsWithUserAndTime(t *testing.T) {
 func TestValidationErrOnImageMIMETypeInferShouldFail(t *testing.T) {
 	repos := NewTestingRepos()
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)
 	ing.SpecsDetector = &fk.SpecsDetector{Err: e.ErrValidation}
 	_, err := ing.Ingest(IngestRequest{Collection: collection.Name, Reader: &fk.ImageReader{}})
@@ -280,7 +280,7 @@ func TestShouldAddMIMEType(t *testing.T) {
 	imageRepo := &fk.ImageRepo{}
 	repos.ImageRepo = imageRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)
 	specs := im.Specs{MIMEType: "image/jpeg"}
 	ing.SpecsDetector = &fk.SpecsDetector{Return: specs}
@@ -293,7 +293,7 @@ func TestCollectionWithoutGroup(t *testing.T) {
 	ing := newTestingIngestStore(repos)
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	ing.CollectionRepo = &fk.CollectionRepo{
-		Existing: []clc.Collection{collection},
+		Collections: []clc.Collection{collection},
 	}
 	_, err := ing.Ingest(IngestRequest{Reader: &fk.ImageReader{}, Collection: collection.Name})
 	assert.NoError(t, err)
@@ -304,7 +304,7 @@ func TestShouldStoreIngestionTime(t *testing.T) {
 	imRepo := &fk.ImageRepo{}
 	repos.ImageRepo = imRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)
 	specs := im.Specs{MIMEType: "image/jpeg"}
 	now := time.Now()
@@ -317,7 +317,7 @@ func TestShouldStoreIngestionTime(t *testing.T) {
 func TestHandleInvalidSpecsError(t *testing.T) {
 	repos := NewTestingRepos()
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)
 	ing.SpecsDetector = &fk.SpecsDetector{Err: e.ErrValidation}
 	_, err := ing.Ingest(IngestRequest{Collection: collection.Name})
@@ -329,7 +329,7 @@ func TestAddMetadata(t *testing.T) {
 	metaRepo := &fk.MetaDataRepo{}
 	repos.MetaRepo = metaRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)
 
 	_, err := ing.Ingest(IngestRequest{
@@ -356,7 +356,7 @@ func TestInvalidMetadataShouldFailBeforeStoringImage(t *testing.T) {
 			metaRepo := &fk.MetaDataRepo{}
 			repos.MetaRepo = metaRepo
 			collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-			repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+			repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 			fileStore := &fk.FileStore{}
 			ing := newTestingIngestStore(repos, tt.opt)
 			ing.FileStore = fileStore
@@ -377,7 +377,7 @@ func TestInternalErrOnAddMetadataMustDeleteImage(t *testing.T) {
 	repos := NewTestingRepos()
 	repos.MetaRepo = &fk.MetaDataRepo{ErrOnAdd: e.ErrInternal}
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	fileStore := &fk.FileStore{}
 	ing := newTestingIngestStore(repos)
 	ing.FileStore = fileStore
@@ -396,7 +396,7 @@ func TestInvalidPolygonShouldFailBeforeStoringImage(t *testing.T) {
 	anRepo := fk.NewAnnotationRepo()
 	repos.AnnotationRepo = &anRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	fileStore := &fk.FileStore{}
 	ing := newTestingIngestStore(repos)
 	ing.FileStore = fileStore

@@ -88,12 +88,14 @@ func TestCreateCollection(t *testing.T) {
 		Profile:     &profile.Name,
 	}
 	itr.Execute(t.Context(), req, p)
-	assert.Equal(t, req.Name, repo.Created.Name)
-	assert.Equal(t, *req.Group, *repo.Created.Group)
-	assert.Equal(t, *req.Profile, *repo.Created.Profile)
-	assert.Equal(t, *req.Description, *repo.Created.Description)
-	assert.Equal(t, now, repo.Created.CreatedAt)
-	assert.False(t, repo.Created.Id.IsNil())
+	r, err := repo.Find(req.Name)
+	assert.NoError(t, err)
+	assert.Equal(t, req.Name, r.Name)
+	assert.Equal(t, *req.Group, *r.Group)
+	assert.Equal(t, *req.Profile, *r.Profile)
+	assert.Equal(t, *req.Description, *r.Description)
+	assert.Equal(t, now, r.CreatedAt)
+	assert.False(t, r.Id.IsNil())
 
 	assert.Equal(t, req.Name, p.Got.Name)
 	assert.Equal(t, req.Group, p.Got.Group)

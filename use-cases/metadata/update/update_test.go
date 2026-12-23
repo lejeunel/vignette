@@ -49,7 +49,7 @@ func TestMissingCollectionShouldFail(t *testing.T) {
 
 func TestCheckImageInCollectionError(t *testing.T) {
 	itr, collection, image := Setup()
-	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	itr.ImageRepo = &fk.ImageRepo{ErrOnImageExistsInCollection: e.ErrInternal}
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
@@ -60,7 +60,7 @@ func TestCheckImageInCollectionError(t *testing.T) {
 
 func TestImageNotInCollectionShouldFail(t *testing.T) {
 	itr, collection, image := Setup()
-	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	itr.ImageRepo = &fk.ImageRepo{
 		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
 	}
@@ -77,7 +77,7 @@ func TestCheckExistenceOfKeyError(t *testing.T) {
 	itr.ImageRepo = &fk.ImageRepo{
 		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
 	}
-	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	p := &FakePresenter{}
 	key, value := "the-key", "the-value"
 	itr.Execute(t.Context(),
@@ -140,7 +140,7 @@ func TestErrorOnUpdate(t *testing.T) {
 	itr.ImageRepo = &fk.ImageRepo{
 		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
 	}
-	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{
@@ -157,7 +157,7 @@ func TestUpdate(t *testing.T) {
 	itr.ImageRepo = &fk.ImageRepo{
 		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
 	}
-	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
+	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	key, value := "the-key", "the-value"
 	newValue := "the-new-value"
 	m := &fk.MetaDataRepo{

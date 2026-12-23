@@ -39,7 +39,7 @@ func TestReceiveTaskPayload(t *testing.T) {
 	itr, p := Setup()
 	sourceCollection := clc.NewCollection(clc.NewCollectionId(), "source-collection")
 	destinationCollection := clc.NewCollection(clc.NewCollectionId(), "destination-collection")
-	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{sourceCollection}}
+	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{sourceCollection}}
 	itr.Execute(st.CreateCtxWithUserId(t.Context(), "user@mail.com"),
 		Request{
 			Source:      sourceCollection.Name,
@@ -52,7 +52,7 @@ func TestReceiveTaskPayload(t *testing.T) {
 func TestCloningToAlreadyExistingCollectionShouldFail(t *testing.T) {
 	itr, p := Setup()
 	destinationCollection := clc.NewCollection(clc.NewCollectionId(), "destination-collection")
-	itr.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{destinationCollection}}
+	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{destinationCollection}}
 	itr.Execute(
 		st.CreateCtxWithUserId(t.Context(), "user@mail.com"),
 		Request{Destination: destinationCollection.Name},
@@ -87,7 +87,7 @@ func setupCloneTest() cloneTest {
 	sourceImage.AddLabel(an.NewImageLabel(lbl.NewLabel(lbl.NewLabelId(), "a-label")))
 	store := &fk.ImageStore{Existing: []im.Image{sourceImage}}
 	itr.ImageStore = store
-	collectionRepo := &fk.CollectionRepo{Existing: []clc.Collection{sourceCollection}}
+	collectionRepo := &fk.CollectionRepo{Collections: []clc.Collection{sourceCollection}}
 	itr.CollectionRepo = collectionRepo
 	itr.ImageRepo = &fk.ImageRepo{
 		Images: []im.BaseImage{
@@ -101,9 +101,10 @@ func TestCloneInheritsSourceAttributes(t *testing.T) {
 	tc := setupCloneTest()
 	tc.itr.Execute(st.CreateCtxWithUserId(t.Context(), "user@mail.com"),
 		Request{Source: tc.sourceImage.Collection.Name, Destination: tc.dst}, &tc.p)
-	assert.Equal(t, *tc.sourceImage.Collection.Group, *tc.collectionRepo.Created.Group)
-	assert.Equal(t, *tc.sourceImage.Collection.Profile, *tc.collectionRepo.Created.Profile)
-	assert.NotEqual(t, tc.sourceImage.Collection.Id, tc.collectionRepo.Created.Id)
+	r, _ := tc.collectionRepo.Find(tc.dst)
+	assert.Equal(t, *tc.sourceImage.Collection.Group, *r.Group)
+	assert.Equal(t, *tc.sourceImage.Collection.Profile, *r.Profile)
+	assert.NotEqual(t, tc.sourceImage.Collection.Id, r.Id)
 }
 
 func TestShallowCloneByDefault(t *testing.T) {

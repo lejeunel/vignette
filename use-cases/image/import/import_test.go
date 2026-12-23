@@ -20,7 +20,7 @@ func TestHandleAuthError(t *testing.T) {
 
 	itr := New(
 		&fk.ImageRepo{},
-		&fk.CollectionRepo{Existing: []clc.Collection{srcCollection, dstCollection}},
+		&fk.CollectionRepo{Collections: []clc.Collection{srcCollection, dstCollection}},
 		WithAuth(fk.Auth{ErrOnAuth: e.ErrAuthorization}),
 	)
 	p := &FakePresenter{}
@@ -62,7 +62,7 @@ func TestImageAlreadyExistsInCollectionShouldFail(t *testing.T) {
 	srcId := im.NewImageId()
 	itr := New(
 		&fk.ImageRepo{Images: []im.BaseImage{{Id: srcId, Collection: destination.Name}}},
-		&fk.CollectionRepo{Existing: []clc.Collection{source, destination}},
+		&fk.CollectionRepo{Collections: []clc.Collection{source, destination}},
 	)
 	itr.Execute(
 		t.Context(),
@@ -83,7 +83,7 @@ func TestInternalErrOnImageAlreadyExistsInCollectionShouldFail(t *testing.T) {
 	source := clc.NewCollection(clc.NewCollectionId(), "source-collection")
 	itr := New(
 		&fk.ImageRepo{ErrOnImageExistsInCollection: e.ErrInternal},
-		&fk.CollectionRepo{Existing: []clc.Collection{destination, source}},
+		&fk.CollectionRepo{Collections: []clc.Collection{destination, source}},
 	)
 	itr.Execute(t.Context(), Request{
 		SourceCollection: source.Name, ImageId: im.NewImageId().String(),
@@ -99,7 +99,7 @@ func TestInternalErrOnImportShouldFail(t *testing.T) {
 	source := clc.NewCollection(clc.NewCollectionId(), "source-collection")
 	itr := New(
 		&fk.ImageRepo{ErrOnAddToCollection: e.ErrInternal},
-		&fk.CollectionRepo{Existing: []clc.Collection{source, destination}},
+		&fk.CollectionRepo{Collections: []clc.Collection{source, destination}},
 	)
 	itr.Execute(t.Context(), Request{
 		SourceCollection: source.Name,
@@ -114,7 +114,7 @@ func TestImportImageInCollection(t *testing.T) {
 	imageId := im.NewImageId()
 	collection := clc.NewCollection(clc.NewCollectionId(), "dst-collection")
 	repo := &fk.ImageRepo{}
-	itr := New(repo, &fk.CollectionRepo{Existing: []clc.Collection{collection}})
+	itr := New(repo, &fk.CollectionRepo{Collections: []clc.Collection{collection}})
 	itr.Execute(t.Context(),
 		Request{
 			ImageId:               imageId.String(),

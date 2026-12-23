@@ -40,7 +40,7 @@ func SetupRepos(image im.Image) Repos {
 			},
 		},
 		&fk.CollectionRepo{
-			Existing: []clc.Collection{image.Collection},
+			Collections: []clc.Collection{image.Collection},
 		},
 		&annotationRepo,
 		&fk.MetaDataRepo{ReturnList: image.Meta},
@@ -86,7 +86,7 @@ func SetupCopy() (ImageStore, clc.Collection, im.Image, clc.Collection, *fk.Imag
 	repos := Repos{
 		ImageRepo: &imrepo,
 		CollectionRepo: &fk.CollectionRepo{
-			Existing: []clc.Collection{srcCollection, dstCollection},
+			Collections: []clc.Collection{srcCollection, dstCollection},
 		},
 		AnnotationRepo: &anrepo,
 		MetaRepo:       &fk.MetaDataRepo{},

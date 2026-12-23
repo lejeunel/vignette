@@ -34,7 +34,7 @@ func TestUpdateCollection(t *testing.T) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	p := &FakePresenter{}
 	repo := &fk.CollectionRepo{
-		Existing: []clc.Collection{collection},
+		Collections: []clc.Collection{collection},
 	}
 	itr := New(repo, &fk.GroupRepo{}, &fk.ProfileRepo{})
 	description := "updated-description"
@@ -53,7 +53,7 @@ func TestUpdateCollectionWithNameAlreadyTakenShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	anotherCollection := clc.NewCollection(clc.NewCollectionId(), "another-collection")
-	itr := New(&fk.CollectionRepo{Existing: []clc.Collection{collection, anotherCollection}},
+	itr := New(&fk.CollectionRepo{Collections: []clc.Collection{collection, anotherCollection}},
 		&fk.GroupRepo{}, &fk.ProfileRepo{})
 	itr.Execute(t.Context(), Request{Name: collection.Name, NewName: anotherCollection.Name}, p)
 	assert.True(t, p.GotDuplicationErr)
@@ -63,7 +63,7 @@ func TestUpdateCollectionWithNameAlreadyTakenShouldFail(t *testing.T) {
 func TestUpdateCollectionWithNoGroup(t *testing.T) {
 	p := &FakePresenter{}
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	itr := New(&fk.CollectionRepo{Existing: []clc.Collection{collection}},
+	itr := New(&fk.CollectionRepo{Collections: []clc.Collection{collection}},
 		&fk.GroupRepo{}, &fk.ProfileRepo{})
 	itr.Execute(t.Context(), Request{Name: collection.Name, NewName: collection.Name}, p)
 	assert.True(t, p.GotSuccess)
@@ -75,7 +75,7 @@ func TestUpdateCollectionGroup(t *testing.T) {
 	newGroup := g.NewGroup(g.NewGroupId(), "new-group")
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	clcRepo := &fk.CollectionRepo{
-		Existing:    []clc.Collection{collection},
+		Collections: []clc.Collection{collection},
 		ReturnGroup: currentGroup.Name,
 	}
 	itr := New(
@@ -100,7 +100,7 @@ func TestUpdateCollectionProfile(t *testing.T) {
 	currentProfile := "current-profile"
 	newProfile := pr.NewProfile(pr.NewProfileId(), "new-profile")
 	clcRepo := &fk.CollectionRepo{
-		Existing:      []clc.Collection{collection},
+		Collections:   []clc.Collection{collection},
 		ReturnProfile: currentProfile,
 	}
 	itr := New(

@@ -14,5 +14,11 @@ It shows a single "1" when placed on the first page. This should have 1 and 2.
 Currently works without using input arguments and simply returning
 pre-defined values. Make these work with hash maps instead, e.g.
 map[BaseImage][]ImageLabel, map[BaseImage][]BoundingBox
-** DONE AnnotationRepo
+** TODO AnnotationRepo
 *** DONE AddImageLabel and FindImageLabels
+*** TODO UpdateBoundingBox
+*** TODO UpdatePolygon
+*** TODO UpdateImageLabel
+*** TODO UpdateLabelOfAnnotation
+** TODO ProfileRepo
+*** TODO Update

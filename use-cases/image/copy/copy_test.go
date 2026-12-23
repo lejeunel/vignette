@@ -34,7 +34,7 @@ func setupCopyTest() copyTest {
 		Existing: []im.Image{sourceImage},
 	}
 	collections := &fk.CollectionRepo{
-		Existing: []clc.Collection{sourceCollection, destinationCollection},
+		Collections: []clc.Collection{sourceCollection, destinationCollection},
 	}
 	return copyTest{
 		itr:                   New(store, collections),
