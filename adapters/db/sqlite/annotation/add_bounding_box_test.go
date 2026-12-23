@@ -20,7 +20,7 @@ func TestInternalErrOnAddBBoxShouldFail(t *testing.T) {
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
 	bbox := a.NewBoundingBox(a.NewAnnotationId(), 1, 1, 1, 1, label)
 	db.Close()
-	err := repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox, nil, nil)
+	err := repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
 	assert.ErrorIs(t, err, e.ErrInternal)
 }
 
@@ -29,7 +29,7 @@ func TestInternalErrOnFindBBoxShouldFail(t *testing.T) {
 	repos := NewAnnotationTestRepos(db)
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
 	bbox := a.NewBoundingBox(a.NewAnnotationId(), 1, 1, 1, 1, label)
-	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox, nil, nil)
+	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
 	db.Close()
 	_, err := repos.Annotation.FindBoundingBoxes(image.Id, collection.Name)
 	assert.ErrorIs(t, err, e.ErrInternal)
@@ -50,7 +50,9 @@ func TestRetrieveAddedBoundingBox(t *testing.T) {
 	user := u.BaseUser{Id: "user@example.com"}
 	repos.User.Create(user)
 	now := time.Now()
-	err := repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox, &user.Id, &now)
+	bbox.Author = &user.Id
+	bbox.Time = &now
+	err := repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
 	assert.NoError(t, err)
 	r, err := repos.Annotation.FindBoundingBoxes(image.Id, collection.Name)
 	assert.Nil(t, err)
@@ -74,7 +76,9 @@ func TestAnnotationExists(t *testing.T) {
 	user := u.BaseUser{Id: "user@example.com"}
 	repos.User.Create(user)
 	now := time.Now()
-	err := repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox, &user.Id, &now)
+	bbox.Author = &user.Id
+	bbox.Time = &now
+	err := repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
 	assert.NoError(t, err)
 	exists, err := repos.Annotation.Exists(bbox.Id)
 	assert.NoError(t, err)

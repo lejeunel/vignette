@@ -105,12 +105,12 @@ func (i Interactor) addBox(ctx context.Context, image *im.Image, box a.BoundingB
 		userId = &user.Id
 	}
 	now := i.Clock.Now()
+	box.Time = &now
+	box.Author = userId
 	if err := i.Repo.AddBoundingBox(
 		image.Id,
 		image.Collection.Name,
 		box,
-		userId,
-		&now,
 	); err != nil {
 		return err
 	}

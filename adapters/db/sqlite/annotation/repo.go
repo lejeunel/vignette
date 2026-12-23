@@ -176,8 +176,6 @@ func (r AnnotationRepo) AddPolygon(
 	imageId i.ImageId,
 	collection c.CollectionName,
 	polygon a.Polygon,
-	userId *u.UserId,
-	t *time.Time,
 ) error {
 	pointSpecs := []PointSpec{}
 	for _, p := range polygon.Points.Coordinates {
@@ -195,8 +193,8 @@ func (r AnnotationRepo) AddPolygon(
 		polygon.Label.Id,
 		"polygon",
 		coordsString,
-		userId,
-		t,
+		polygon.Author,
+		polygon.Time,
 	)
 	if err != nil {
 		return fmt.Errorf("inserting polygon: %v: %w", err, e.ErrInternal)
@@ -254,8 +252,6 @@ func (r AnnotationRepo) AddBoundingBox(
 	imageId i.ImageId,
 	collection c.CollectionName,
 	box a.BoundingBox,
-	userId *u.UserId,
-	t *time.Time,
 ) error {
 	coordsBytes, _ := json.Marshal(
 		BoundingBoxSpecs{
@@ -277,8 +273,8 @@ func (r AnnotationRepo) AddBoundingBox(
 		box.Label.Id,
 		"bounding_box",
 		coordsString,
-		userId,
-		t,
+		box.Author,
+		box.Time,
 	)
 	if err != nil {
 		return fmt.Errorf("inserting bounding box: %v: %w", err, e.ErrInternal)

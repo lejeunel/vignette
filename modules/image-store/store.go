@@ -387,15 +387,13 @@ func (s ImageStore) saveAnnotationsAndMeta(tx Repos,
 	}
 	for _, box := range boxes {
 		if err := tx.AnnotationRepo.AddBoundingBox(
-			id, dst, box, box.Author, box.Time,
-		); err != nil {
+			id, dst, box); err != nil {
 			return fmt.Errorf("adding bounding box: %w", err)
 		}
 	}
 	for _, poly := range polys {
 		if err := tx.AnnotationRepo.AddPolygon(
-			id, dst, poly, poly.Author, poly.Time,
-		); err != nil {
+			id, dst, poly); err != nil {
 			return fmt.Errorf("adding polygon: %w", err)
 		}
 	}

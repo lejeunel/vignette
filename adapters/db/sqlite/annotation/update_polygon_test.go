@@ -17,7 +17,7 @@ func TestErrOnUpdateShouldFail(t *testing.T) {
 	repos := NewAnnotationTestRepos(db)
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
 	polygon := a.NewPolygon(a.NewAnnotationId(), TestingPolygonPoints, label)
-	repos.Annotation.AddPolygon(image.Id, collection.Name, polygon, nil, nil)
+	repos.Annotation.AddPolygon(image.Id, collection.Name, polygon)
 	db.Close()
 	err := repos.Annotation.UpdatePolygon(
 		polygon.Id,
@@ -36,7 +36,7 @@ func TestUpdatePolygon(t *testing.T) {
 	repos := NewAnnotationTestRepos(s.NewInMemory())
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
 	polygon := a.NewPolygon(a.NewAnnotationId(), TestingPolygonPoints, label)
-	repos.Annotation.AddPolygon(image.Id, collection.Name, polygon, nil, nil)
+	repos.Annotation.AddPolygon(image.Id, collection.Name, polygon)
 	newLabel := lbl.NewLabel(lbl.NewLabelId(), "a-new-label")
 	repos.Label.Create(newLabel)
 	user := u.BaseUser{Id: "user@example.com"}

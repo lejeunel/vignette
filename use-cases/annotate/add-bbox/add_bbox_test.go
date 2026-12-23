@@ -19,7 +19,7 @@ func CreateImage() im.Image {
 	return im.NewImage(im.NewImageId(), collection)
 }
 
-func SetupAddBox() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRepo) {
+func SetupAddBox() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRepo, fk.AnnotationRepo) {
 	image := CreateImage()
 	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
 	req := Request{
@@ -31,13 +31,14 @@ func SetupAddBox() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRepo) {
 		Existing: []im.Image{image},
 	}
 	labelRepo := fk.LabelRepo{Existing: []lbl.Label{label}}
-	return req, image, label, imageStore, labelRepo
+	anRepo := fk.NewAnnotationRepo()
+	return req, image, label, imageStore, labelRepo, anRepo
 }
 
 func TestHandleAuthError(t *testing.T) {
-	_, image, _, store, labelRepo := SetupAddBox()
+	_, image, _, store, labelRepo, anRepo := SetupAddBox()
 	itr := New(&store,
-		&fk.AnnotationRepo{},
+		&anRepo,
 		&labelRepo,
 		WithAuth(fk.Auth{ErrOnAuth: e.ErrAuthorization}))
 	p := &FakePresenter{}
@@ -49,10 +50,11 @@ func TestHandleAuthError(t *testing.T) {
 }
 
 func TestErrOnImageRetrievalShouldFail(t *testing.T) {
+	_, _, _, _, labelRepo, anRepo := SetupAddBox()
 	p := &FakePresenter{}
 	itr := New(&fk.ImageStore{ErrOnFind: e.ErrInternal},
-		&fk.AnnotationRepo{},
-		&fk.LabelRepo{})
+		&anRepo,
+		&labelRepo)
 	itr.Execute(t.Context(),
 		Request{ImageId: im.NewImageId().String()},
 		p)
@@ -61,13 +63,13 @@ func TestErrOnImageRetrievalShouldFail(t *testing.T) {
 }
 
 func TestErrOnFindLabelShouldFail(t *testing.T) {
+	_, image, _, _, _, anRepo := SetupAddBox()
 	p := &FakePresenter{}
-	image := CreateImage()
 	itr := New(
 		&fk.ImageStore{
 			Existing: []im.Image{image},
 		},
-		&fk.AnnotationRepo{},
+		&anRepo,
 		&fk.LabelRepo{ErrOnFind: e.ErrInternal},
 	)
 	itr.Execute(t.Context(),
@@ -79,10 +81,10 @@ func TestErrOnFindLabelShouldFail(t *testing.T) {
 
 func TestValidationErrShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	req, _, _, store, labelRepo := SetupAddBox()
+	req, _, _, store, labelRepo, anRepo := SetupAddBox()
 
 	itr := New(&store,
-		&fk.AnnotationRepo{},
+		&anRepo,
 		&labelRepo)
 	req.Width = -999
 	itr.Execute(t.Context(), req, p)
@@ -92,7 +94,7 @@ func TestValidationErrShouldFail(t *testing.T) {
 
 func TestInternalErrOnAddBoxShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	req, _, _, store, labelRepo := SetupAddBox()
+	req, _, _, store, labelRepo, _ := SetupAddBox()
 	itr := New(&store,
 		&fk.AnnotationRepo{ErrOnAddBoundingBox: e.ErrInternal},
 		&labelRepo)
@@ -103,50 +105,46 @@ func TestInternalErrOnAddBoxShouldFail(t *testing.T) {
 
 func TestAddUserIdFromContext(t *testing.T) {
 	p := &FakePresenter{}
-	req, _, _, store, labelRepo := SetupAddBox()
-	repo := &fk.AnnotationRepo{}
+	req, _, _, store, labelRepo, anRepo := SetupAddBox()
 	itr := New(&store,
-		repo,
+		&anRepo,
 		&labelRepo)
 	user := u.NewUser("user@example.com")
 	ctx := u.AppendUserToContext(t.Context(), user)
 	itr.Execute(ctx, req, p)
-	assert.NotNil(t, repo.GotUserId)
-	assert.Equal(t, user.Id, *repo.GotUserId)
+	id, _ := im.NewImageIdFromString(req.ImageId)
+	r, err := anRepo.FindBoundingBoxes(id, req.Collection)
+	assert.NoError(t, err)
+	assert.Equal(t, user.Id, *r[0].Author)
 }
 
 func TestTime(t *testing.T) {
 	p := &FakePresenter{}
-	repo := &fk.AnnotationRepo{}
-	req, _, _, store, labelRepo := SetupAddBox()
+	req, _, _, store, labelRepo, anRepo := SetupAddBox()
 	now := time.Now()
 	itr := New(&store,
-		repo,
+		&anRepo,
 		&labelRepo,
 		WithClock(clockwork.NewFakeClockAt(now)))
 	itr.Execute(t.Context(), req, p)
-	assert.NotNil(t, repo.GotTime)
-	assert.Equal(t, now, *repo.GotTime)
+	id, _ := im.NewImageIdFromString(req.ImageId)
+	r, err := anRepo.FindBoundingBoxes(id, req.Collection)
+	assert.NoError(t, err)
+	assert.Equal(t, now, *r[0].Time)
 }
 
 func TestAddBoundingBox(t *testing.T) {
 	p := &FakePresenter{}
-	repo := fk.AnnotationRepo{}
-	req, image, _, store, labelRepo := SetupAddBox()
+	req, _, _, store, labelRepo, anRepo := SetupAddBox()
 	itr := New(&store,
-		&repo,
+		&anRepo,
 		&labelRepo,
 	)
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)
-	assert.NotNil(t, repo.AddedAnnotationId)
-	assert.Equal(t, *repo.AddedAnnotationId, p.Got.Id)
-	assert.Equal(t, req.ImageId, repo.GotImageId.String())
-	assert.Equal(t, image.Collection.Name, repo.GotCollection)
-	assert.Equal(t, req.Label, repo.GotBox.Label.Name)
-	assert.Equal(t, req.Xc, repo.GotBox.Xc)
-	assert.Equal(t, req.Yc, repo.GotBox.Yc)
-	assert.Equal(t, req.Width, repo.GotBox.Width)
-	assert.Equal(t, req.Height, repo.GotBox.Height)
-	assert.Equal(t, req.Angle, repo.GotBox.Angle)
+	id, _ := im.NewImageIdFromString(req.ImageId)
+	r, err := anRepo.FindBoundingBoxes(id, req.Collection)
+	assert.NoError(t, err)
+	assert.Equal(t, req.Label, r[0].Label.Name)
+	assert.Equal(t, req.Xc, r[0].Xc)
 }

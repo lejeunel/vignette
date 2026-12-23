@@ -27,7 +27,7 @@ func TestUpdateLabelOfAnnotation(t *testing.T) {
 	repos := NewAnnotationTestRepos(s.NewInMemory())
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
 	bbox := a.NewBoundingBox(a.NewAnnotationId(), 1, 1, 1, 1, label)
-	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox, nil, nil)
+	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
 	newLabel := lbl.NewLabel(lbl.NewLabelId(), "another-label")
 	repos.Label.Create(newLabel)
 	user := u.BaseUser{Id: "user@example.com"}

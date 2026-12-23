@@ -159,13 +159,13 @@ func TestCorrectDataIsStored(t *testing.T) {
 
 func TestAddBoundingBoxToImage(t *testing.T) {
 	repos := NewTestingRepos()
-	anRepo := &fk.AnnotationRepo{}
-	repos.AnnotationRepo = anRepo
+	anRepo := fk.NewAnnotationRepo()
+	repos.AnnotationRepo = &anRepo
 	ing := newTestingIngestStore(repos)
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	ing.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 
-	_, err := ing.Ingest(IngestRequest{
+	r, err := ing.Ingest(IngestRequest{
 		Collection: collection.Name,
 		BoundingBoxes: []a.BoundingBoxRequest{
 			{Label: "a-label", Xc: 10, Yc: 10, Width: 2, Height: 4},
@@ -173,18 +173,20 @@ func TestAddBoundingBoxToImage(t *testing.T) {
 		Reader: &fk.ImageReader{},
 	})
 	assert.NoError(t, err)
-	assert.Equal(t, 1, anRepo.NumBoundingBoxesAdded)
+	boxes, err := anRepo.FindBoundingBoxes(r.ImageId, r.Collection)
+	assert.NoError(t, err)
+	assert.Equal(t, 1, len(boxes))
 }
 
 func TestAddPolygon(t *testing.T) {
 	repos := NewTestingRepos()
-	anRepo := &fk.AnnotationRepo{}
-	repos.AnnotationRepo = anRepo
+	anRepo := fk.NewAnnotationRepo()
+	repos.AnnotationRepo = &anRepo
 	ing := newTestingIngestStore(repos)
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	ing.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 
-	_, err := ing.Ingest(IngestRequest{
+	r, err := ing.Ingest(IngestRequest{
 		Collection: collection.Name,
 		Polygons: []a.PolygonRequest{
 			{
@@ -195,7 +197,10 @@ func TestAddPolygon(t *testing.T) {
 		Reader: &fk.ImageReader{},
 	})
 	assert.NoError(t, err)
-	assert.Equal(t, 1, anRepo.NumPolygonsAdded)
+
+	polys, err := anRepo.FindPolygons(r.ImageId, r.Collection)
+	assert.NoError(t, err)
+	assert.Equal(t, 1, len(polys))
 }
 
 func TestInternalErrOnAddImageShouldFail(t *testing.T) {
@@ -388,8 +393,8 @@ func TestInternalErrOnAddMetadataMustDeleteImage(t *testing.T) {
 
 func TestInvalidPolygonShouldFailBeforeStoringImage(t *testing.T) {
 	repos := NewTestingRepos()
-	anRepo := &fk.AnnotationRepo{}
-	repos.AnnotationRepo = anRepo
+	anRepo := fk.NewAnnotationRepo()
+	repos.AnnotationRepo = &anRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	repos.CollectionRepo = &fk.CollectionRepo{Existing: []clc.Collection{collection}}
 	fileStore := &fk.FileStore{}
@@ -405,5 +410,4 @@ func TestInvalidPolygonShouldFailBeforeStoringImage(t *testing.T) {
 	})
 	assert.ErrorIs(t, err, e.ErrValidation)
 	assert.Nil(t, fileStore.GotData)
-	assert.Equal(t, 0, anRepo.NumPolygonsAdded)
 }

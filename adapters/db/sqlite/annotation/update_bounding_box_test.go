@@ -18,7 +18,7 @@ func TestInternalErrOnUpdateBoundingBoxShouldFail(t *testing.T) {
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
 	annotationId := a.NewAnnotationId()
 	bbox := a.NewBoundingBox(annotationId, 1, 1, 1, 1, label)
-	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox, nil, nil)
+	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
 	db.Close()
 	err := repos.Annotation.UpdateBoundingBox(annotationId,
 		a.BoundingBoxUpdatables{LabelId: label.Id, Xc: 1, Yc: 1, Width: 1, Height: 1}, nil, nil)
@@ -32,7 +32,7 @@ func TestUpdateBoundingBox(t *testing.T) {
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
 	annotationId := a.NewAnnotationId()
 	bbox := a.NewBoundingBox(annotationId, 1, 1, 1, 1, label)
-	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox, nil, nil)
+	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
 	newLabel := lbl.NewLabel(lbl.NewLabelId(), "a-new-label")
 	repos.Label.Create(newLabel)
 	user := u.BaseUser{Id: "user@example.com"}

@@ -130,5 +130,7 @@ func TestAssignDuplicateLabelShouldFail(t *testing.T) {
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotValidationErr)
 	assert.False(t, p.GotSuccess)
-	assert.Equal(t, 0, repo.NumImageLabelsAdded)
+	r, err := repo.FindImageLabels(image.Id, image.Collection.Name)
+	assert.NoError(t, err)
+	assert.Equal(t, 0, len(r))
 }

@@ -22,30 +22,20 @@ type AnnotationRepo struct {
 	ErrOnFindImageLabels      error
 	ErrOnRemoveAllAnnotations error
 	ErrOnGetSpecs             error
-	GotImageId                im.ImageId
-	GotCollection             clc.CollectionName
 	GotUserId                 *u.UserId
 	GotTime                   *time.Time
 	GotBox                    a.BoundingBox
 	GotPolygon                a.Polygon
-	AddedAnnotationId         *a.AnnotationId
-	AddedLabelId              lbl.LabelId
-	AddedOnImageId            im.ImageId
-	AddedOnCollection         clc.CollectionName
 	GotUpdatableBox           a.BoundingBoxUpdatables
 	GotUpdatablePoly          a.PolygonUpdatables
 	GotRemovedAnnotation      a.AnnotationId
 	ErrOnRemoveAnnotation     error
 	UpdatedAnnotationId       a.AnnotationId
 	UpdatedLabelId            lbl.LabelId
-	NumBoundingBoxesAdded     int
-	NumImageLabelsAdded       int
-	NumPolygonsAdded          int
 	RemovedAllAnnotations     bool
-	Labels                    []a.ImageLabel
 	ImageLabels               map[im.BaseImage][]a.ImageLabel
-	BoundingBoxes             []a.BoundingBox
-	Polygons                  []a.Polygon
+	BoundingBoxes             map[im.BaseImage][]a.BoundingBox
+	Polygons                  map[im.BaseImage][]a.Polygon
 	Specs                     im.Specs
 	NoGroup                   bool
 	ExistingAnnotations       []a.AnnotationId
@@ -63,19 +53,14 @@ func (r *AnnotationRepo) AddBoundingBox(
 	imageId im.ImageId,
 	collection clc.CollectionName,
 	box a.BoundingBox,
-	userId *u.UserId,
-	t *time.Time,
 ) error {
 	if r.ErrOnAddBoundingBox != nil {
 		return r.ErrOnAddBoundingBox
 	}
-	r.GotImageId = imageId
-	r.GotCollection = collection
-	r.GotBox = box
-	r.AddedAnnotationId = &box.Id
-	r.GotUserId = userId
-	r.GotTime = t
-	r.NumBoundingBoxesAdded += 1
+	r.BoundingBoxes[im.BaseImage{Id: imageId, Collection: collection}] = append(
+		r.BoundingBoxes[im.BaseImage{Id: imageId, Collection: collection}],
+		box,
+	)
 	return nil
 }
 
@@ -83,19 +68,15 @@ func (r *AnnotationRepo) AddPolygon(
 	imageId im.ImageId,
 	collection clc.CollectionName,
 	poly a.Polygon,
-	userId *u.UserId,
-	t *time.Time,
 ) error {
 	if r.ErrOnAddPoly != nil {
 		return r.ErrOnAddPoly
 	}
-	r.GotImageId = imageId
-	r.GotCollection = collection
-	r.GotPolygon = poly
-	r.AddedAnnotationId = &poly.Id
-	r.GotUserId = userId
-	r.GotTime = t
-	r.NumPolygonsAdded += 1
+	r.Polygons[im.BaseImage{Id: imageId, Collection: collection}] = append(
+		r.Polygons[im.BaseImage{Id: imageId, Collection: collection}],
+		poly,
+	)
+
 	return nil
 }
 
@@ -184,10 +165,12 @@ func (r *AnnotationRepo) FindBoundingBoxes(
 	if r.ErrOnFindBoundingBoxes != nil {
 		return nil, r.ErrOnFindBoundingBoxes
 	}
-	if r.BoundingBoxes != nil {
-		return r.BoundingBoxes, nil
+	b, ok := r.BoundingBoxes[im.BaseImage{Id: imageId, Collection: collection}]
+	if !ok {
+		return nil, nil
 	}
-	return nil, nil
+
+	return b, nil
 }
 
 func (r *AnnotationRepo) FindPolygons(
@@ -197,10 +180,12 @@ func (r *AnnotationRepo) FindPolygons(
 	if r.ErrOnFindPolygons != nil {
 		return nil, r.ErrOnFindPolygons
 	}
-	if r.Polygons != nil {
-		return r.Polygons, nil
+	p, ok := r.Polygons[im.BaseImage{Id: imageId, Collection: collection}]
+	if !ok {
+		return nil, nil
 	}
-	return nil, nil
+
+	return p, nil
 }
 
 func (r *AnnotationRepo) FindImageLabels(
@@ -226,5 +211,9 @@ func (r *AnnotationRepo) RemoveAllAnnotations(imageId im.ImageId, collection str
 }
 
 func NewAnnotationRepo() AnnotationRepo {
-	return AnnotationRepo{ImageLabels: make(map[im.BaseImage][]a.ImageLabel)}
+	return AnnotationRepo{
+		ImageLabels:   make(map[im.BaseImage][]a.ImageLabel),
+		BoundingBoxes: make(map[im.BaseImage][]a.BoundingBox),
+		Polygons:      make(map[im.BaseImage][]a.Polygon),
+	}
 }

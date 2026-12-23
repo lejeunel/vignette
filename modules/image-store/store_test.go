@@ -220,7 +220,6 @@ func TestDeepCopyOneImage(t *testing.T) {
 
 func TestDeepCopyKeepsAuthorAndTimeWithNewId(t *testing.T) {
 	store, srcCollection, image, dstCollection, _, _ := SetupCopy()
-
 	err := store.DeepCopy(srcCollection.Name, image.Id, dstCollection.Name)
 	r, err := store.Find(image.Id, dstCollection.Name)
 	assert.NoError(t, err)

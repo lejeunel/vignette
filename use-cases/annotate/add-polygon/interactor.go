@@ -103,12 +103,12 @@ func (i Interactor) addPolygon(ctx context.Context, image *im.Image, poly a.Poly
 		userId = &user.Id
 	}
 	now := i.Clock.Now()
+	poly.Time = &now
+	poly.Author = userId
 	if err := i.Repo.AddPolygon(
 		image.Id,
 		image.Collection.Name,
 		poly,
-		userId,
-		&now,
 	); err != nil {
 		return err
 	}
