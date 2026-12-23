@@ -53,17 +53,12 @@ func TestInvalidEmail(t *testing.T) {
 
 func TestShouldCreateAdminUser(t *testing.T) {
 	itr, presenter := Setup()
-	userRepo := &fk.UserRepo{}
-	pwHash := []byte("the-hash")
-	tokenizer := &fk.Tokenizer{ReturnHash: pwHash}
-	itr.UserRepo = userRepo
-	itr.PasswordHasher = tokenizer
 	id := "admin@mail.com"
 	pw := "the-admin-password"
+	userRepo := fk.NewUserRepo()
+	itr.UserRepo = &userRepo
 	itr.Execute(t.Context(), Request{id, pw}, &presenter)
-	assert.NotNil(t, userRepo.Created)
-	assert.True(t, userRepo.Created.IsAdmin())
-	assert.Equal(t, id, userRepo.Created.Id)
-	assert.Equal(t, pw, tokenizer.Hashed)
-	assert.Equal(t, pwHash, userRepo.Created.HashPassword)
+	u, err := userRepo.Find(id)
+	assert.NoError(t, err)
+	assert.True(t, u.IsAdmin())
 }

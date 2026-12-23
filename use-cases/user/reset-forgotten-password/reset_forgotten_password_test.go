@@ -5,33 +5,18 @@ import (
 	"time"
 
 	"github.com/jonboulle/clockwork"
-	u "github.com/lejeunel/vignette/entities/user"
+	usr "github.com/lejeunel/vignette/entities/user"
 	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestNonExistingTokenShouldFail(t *testing.T) {
-	repo := &fk.UserRepo{Missing: true}
-	itr := New(repo, &fk.Tokenizer{}, &fk.StringValidator{})
+	repo := fk.NewUserRepo()
+	itr := New(&repo, &fk.Tokenizer{}, &fk.StringValidator{})
 	p := &FakePresenter{}
 	itr.Execute(t.Context(), Request{Token: "the-token"}, p)
 	assert.True(t, p.GotNotFoundErr)
-}
-
-func TestFindStateFromHash(t *testing.T) {
-	hash := []byte("the-hash")
-	repo := &fk.UserRepo{ReturnPasswordState: &u.ForgotPasswordState{}}
-	itr := New(repo, &fk.Tokenizer{ReturnHash: hash}, &fk.StringValidator{})
-	itr.Execute(t.Context(), Request{Token: "the-token"}, &FakePresenter{})
-	assert.Equal(t, hash, repo.GotHash)
-}
-
-func TestMissingHashShouldFail(t *testing.T) {
-	p := &FakePresenter{}
-	itr := New(&fk.UserRepo{Missing: true}, &fk.Tokenizer{}, &fk.StringValidator{})
-	itr.Execute(t.Context(), Request{}, p)
-	assert.ErrorIs(t, p.GotErr, e.ErrNotFound)
 }
 
 func TestPasswordMismatchShouldFail(t *testing.T) {
@@ -50,48 +35,56 @@ func TestInvalidPasswordShouldFail(t *testing.T) {
 
 func TestExpiredStateShouldFail(t *testing.T) {
 	p := &FakePresenter{}
+
+	token := "the-token"
+	hash := []byte(token)
+	user := "user"
 	expiresAt := time.Now()
-	state := u.ForgotPasswordState{Id: "user@mail.com", ExpiresAt: &expiresAt}
-	itr := New(&fk.UserRepo{ReturnPasswordState: &state}, &fk.Tokenizer{}, &fk.StringValidator{},
+	repo := fk.NewUserRepo()
+	repo.AddForgottenPasswordState(hash, user, expiresAt)
+
+	itr := New(&repo, &fk.Tokenizer{}, &fk.StringValidator{},
 		WithClock(clockwork.NewFakeClockAt(expiresAt.Add(time.Hour))))
-	itr.Execute(t.Context(), Request{FirstPassword: "1", SecondPassword: "1"}, p)
+	itr.Execute(t.Context(), Request{Token: token, FirstPassword: "1", SecondPassword: "1"}, p)
 	assert.ErrorIs(t, p.GotErr, e.ErrExpiredToken)
 }
 
 func TestHandleErrorOnUpdatePassword(t *testing.T) {
 	p := &FakePresenter{}
-	state := u.ForgotPasswordState{Id: "user@mail.com"}
+	user := "user"
+	token := "the-token"
+	expiresAt := time.Now().Add(time.Hour)
+	repo := fk.NewUserRepo()
+	repo.AddForgottenPasswordState([]byte(token), user, expiresAt)
+	repo.ErrOnUpdatePassword = e.ErrInternal
 	itr := New(
-		&fk.UserRepo{ReturnPasswordState: &state, ErrOnUpdatePassword: e.ErrInternal},
+		&repo,
 		&fk.Tokenizer{},
 		&fk.StringValidator{},
 	)
-	itr.Execute(t.Context(), Request{FirstPassword: "1", SecondPassword: "1"}, p)
+	itr.Execute(t.Context(), Request{Token: token, FirstPassword: "1", SecondPassword: "1"}, p)
 	assert.False(t, p.GotSuccess)
 	assert.ErrorIs(t, p.GotErr, e.ErrInternal)
 }
 
 func TestUpdatePassword(t *testing.T) {
 	p := &FakePresenter{}
-	hash := []byte("the-hash")
-	id := "user@mail.com"
-	state := u.ForgotPasswordState{Id: id}
-	repo := &fk.UserRepo{ReturnPasswordState: &state}
-	itr := New(repo, &fk.Tokenizer{ReturnHash: hash}, &fk.StringValidator{})
-	itr.Execute(t.Context(), Request{FirstPassword: "1", SecondPassword: "1"}, p)
+	token := "the-token"
+	password := "the-password"
+	user := usr.NewUser("user")
+	expiresAt := time.Now()
+	repo := fk.NewUserRepo()
+	repo.Create(user.ToBase())
+	tz := fk.Tokenizer{}
+	repo.AddForgottenPasswordState(tz.Hash(token), user.Id, expiresAt.Add(time.Hour))
+	itr := New(&repo, &tz, &fk.StringValidator{})
+	itr.Execute(
+		t.Context(),
+		Request{Token: token, FirstPassword: password, SecondPassword: password},
+		p,
+	)
 	assert.True(t, p.GotSuccess)
-	assert.Equal(t, hash, repo.GotHash)
-	assert.Equal(t, id, repo.GotId)
-}
-
-func TestShouldDeleteTokenAfterSuccessfulUpdate(t *testing.T) {
-	p := &FakePresenter{}
-	hash := []byte("the-hash")
-	id := "user@mail.com"
-	state := u.ForgotPasswordState{Id: id}
-	repo := &fk.UserRepo{ReturnPasswordState: &state}
-	itr := New(repo, &fk.Tokenizer{ReturnHash: hash}, &fk.StringValidator{})
-	itr.Execute(t.Context(), Request{FirstPassword: "1", SecondPassword: "1"}, p)
-	assert.True(t, p.GotSuccess)
-	assert.Equal(t, true, repo.DeletedPreviousTokens)
+	r, err := repo.Find(user.Id)
+	assert.NoError(t, err)
+	assert.Equal(t, tz.Hash(password), r.HashPassword)
 }

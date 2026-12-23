@@ -15,9 +15,10 @@ func TestFindUser(t *testing.T) {
 	groups := []g.Group{g.NewGroup(g.NewGroupId(), "a-group")}
 	roles := []r.Role{r.NewRole(r.NewRoleId(), "a-role")}
 	user := u.NewUser("user@example.com", u.WithGroups(groups), u.WithRoles(roles))
-	base := user.ToBase()
+	repo := fk.NewUserRepo()
+	repo.Create(user.ToBase())
 	store := UserStore{
-		&fk.UserRepo{Return: &base},
+		&repo,
 		&fk.GroupRepo{Existing: groups},
 		&fk.RoleRepo{ExistingRoles: roles},
 	}

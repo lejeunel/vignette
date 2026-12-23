@@ -4,13 +4,15 @@ import (
 	"testing"
 
 	grp "github.com/lejeunel/vignette/entities/group"
+	usr "github.com/lejeunel/vignette/entities/user"
 	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 
 func Setup() (Interactor, FakePresenter) {
-	itr := New(&fk.UserRepo{}, &fk.GroupRepo{}, &fk.RoleRepo{}, &fk.Tokenizer{},
+	userRepo := fk.NewUserRepo()
+	itr := New(&userRepo, &fk.GroupRepo{}, &fk.RoleRepo{}, &fk.Tokenizer{},
 		&fk.Tokenizer{}, &fk.StringValidator{})
 	p := FakePresenter{}
 	return itr, p
@@ -27,7 +29,9 @@ func TestHandleAuthError(t *testing.T) {
 func TestHandleDuplicateError(t *testing.T) {
 	userId := "user@example.com"
 	itr, presenter := Setup()
-	itr.UserRepo = &fk.UserRepo{ExistingIds: []string{userId}}
+	repo := fk.NewUserRepo()
+	repo.Create(usr.NewUser(userId).ToBase())
+	itr.UserRepo = &repo
 	itr.Execute(t.Context(), Request{Id: userId}, &presenter)
 	assert.True(t, presenter.GotDuplicationErr)
 	assert.False(t, presenter.GotSuccess)
@@ -43,97 +47,105 @@ func TestFailOnInvalidId(t *testing.T) {
 
 func TestCreateWithTokenHash(t *testing.T) {
 	itr, presenter := Setup()
-	hash := []byte("the-hash")
-	userRepo := &fk.UserRepo{}
-	itr.UserRepo = userRepo
-	itr.APITokenGenerator = &fk.Tokenizer{ReturnHash: hash}
+	token := "the-token"
+	userRepo := fk.NewUserRepo()
+	itr.UserRepo = &userRepo
+	tz := fk.Tokenizer{GenerateToken: token}
+	itr.APITokenGenerator = &tz
 	itr.Execute(t.Context(), Request{Id: "user"}, &presenter)
-	assert.Equal(t, hash, userRepo.Created.HashPAT)
+	r, _ := userRepo.Find("user")
+	assert.Equal(t, tz.Hash(token), r.HashPAT)
 }
 
 func TestCreateWithRandomPassword(t *testing.T) {
-	userRepo := &fk.UserRepo{}
-	passwordHash := []byte("a-password-hash")
+	userRepo := fk.NewUserRepo()
+	password := "a-password"
 	itr, presenter := Setup()
-	itr.PasswordGenerator = &fk.Tokenizer{ReturnHash: passwordHash}
-	itr.UserRepo = userRepo
+	tz := fk.Tokenizer{GenerateToken: password}
+	itr.PasswordGenerator = &tz
+	itr.UserRepo = &userRepo
 	itr.Execute(t.Context(), Request{Id: "user"}, &presenter)
-	assert.Equal(t, passwordHash, userRepo.Created.HashPassword)
+	r, _ := userRepo.Find("user")
+	assert.Equal(t, tz.Hash(password), r.HashPassword)
 }
 
-func TestCreateWithPassword(t *testing.T) {
+func TestCreateWithCustomPassword(t *testing.T) {
 	itr, presenter := Setup()
 	password := "a-password"
-	hash := []byte("the-hash")
-	userRepo := &fk.UserRepo{}
-	pwGenerator := &fk.Tokenizer{ReturnHash: hash}
-	itr.UserRepo = userRepo
-	itr.PasswordGenerator = pwGenerator
+	userRepo := fk.NewUserRepo()
+	tz := &fk.Tokenizer{}
+	itr.UserRepo = &userRepo
+	itr.PasswordGenerator = tz
 	itr.Execute(t.Context(), Request{Id: "user", Password: &password}, &presenter)
-	assert.Equal(t, password, pwGenerator.Hashed)
-	assert.Equal(t, hash, userRepo.Created.HashPassword)
+	r, _ := userRepo.Find("user")
+	assert.Equal(t, tz.Hash(password), r.HashPassword)
 }
 
 func TestCreateWithRolesAndGroups(t *testing.T) {
 	roles := []string{"a-role"}
 	groups := []string{"a-group"}
-	userRepo := &fk.UserRepo{}
 	groupRepo := &fk.GroupRepo{Existing: []grp.Group{grp.NewGroup(grp.NewGroupId(), "a-group")}}
 	roleRepo := &fk.RoleRepo{ExistingNames: roles}
+	userRepo := fk.NewUserRepo()
 	itr, presenter := Setup()
-	itr.UserRepo = userRepo
+	itr.UserRepo = &userRepo
 	itr.GroupRepo = groupRepo
 	itr.RoleRepo = roleRepo
 	itr.Execute(t.Context(), Request{Id: "user", Roles: &roles, Groups: &groups}, &presenter)
+	r, _ := userRepo.Find("user")
 	assert.True(t, presenter.GotSuccess)
-	assert.Equal(t, roles, userRepo.Created.Roles)
-	assert.Equal(t, groups, userRepo.Created.Groups)
+	assert.Equal(t, roles, r.Roles)
+	assert.Equal(t, groups, r.Groups)
 }
 
 func TestMissingGroupShouldFail(t *testing.T) {
 	itr, presenter := Setup()
 	groups := []string{"missing-group"}
-	userRepo := &fk.UserRepo{}
-	itr.UserRepo = userRepo
+	userRepo := fk.NewUserRepo()
+	itr.UserRepo = &userRepo
 	itr.Execute(t.Context(), Request{Id: "user", Groups: &groups}, &presenter)
 	assert.True(t, presenter.GotNotFoundErr)
 	assert.False(t, presenter.GotSuccess)
-	assert.Nil(t, userRepo.Created)
+	_, err := userRepo.Find("user")
+	assert.ErrorIs(t, e.ErrNotFound, err)
 }
 
 func TestMissingRoleShouldFail(t *testing.T) {
 	itr, presenter := Setup()
 	roles := []string{"missing-role"}
-	userRepo := &fk.UserRepo{}
-	itr.UserRepo = userRepo
+	userRepo := fk.NewUserRepo()
+	itr.UserRepo = &userRepo
 	itr.Execute(t.Context(), Request{Id: "user", Roles: &roles}, &presenter)
 	assert.True(t, presenter.GotNotFoundErr)
 	assert.False(t, presenter.GotSuccess)
-	assert.Nil(t, userRepo.Created)
+	_, err := userRepo.Find("user")
+	assert.ErrorIs(t, e.ErrNotFound, err)
 }
 
 func TestHandleErrorOnCheckingGroupExistence(t *testing.T) {
 	itr, presenter := Setup()
 	groups := []string{"a-group"}
-	userRepo := &fk.UserRepo{}
+	userRepo := fk.NewUserRepo()
 	groupRepo := &fk.GroupRepo{ErrOnExists: e.ErrInternal}
-	itr.UserRepo = userRepo
+	itr.UserRepo = &userRepo
 	itr.GroupRepo = groupRepo
 	itr.Execute(t.Context(), Request{Id: "user", Groups: &groups}, &presenter)
 	assert.True(t, presenter.GotInternalErr)
 	assert.False(t, presenter.GotSuccess)
-	assert.Nil(t, userRepo.Created)
+	_, err := userRepo.Find("user")
+	assert.ErrorIs(t, e.ErrNotFound, err)
 }
 
 func TestHandleErrorOnCheckingRoleExistence(t *testing.T) {
 	itr, presenter := Setup()
 	roles := []string{"a-role"}
-	userRepo := &fk.UserRepo{}
+	userRepo := fk.NewUserRepo()
 	roleRepo := &fk.RoleRepo{ErrOnExists: e.ErrInternal}
-	itr.UserRepo = userRepo
+	itr.UserRepo = &userRepo
 	itr.RoleRepo = roleRepo
 	itr.Execute(t.Context(), Request{Id: "user", Roles: &roles}, &presenter)
 	assert.True(t, presenter.GotInternalErr)
 	assert.False(t, presenter.GotSuccess)
-	assert.Nil(t, userRepo.Created)
+	_, err := userRepo.Find("user")
+	assert.ErrorIs(t, e.ErrNotFound, err)
 }

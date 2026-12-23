@@ -3,27 +3,29 @@ package renew_token
 import (
 	"testing"
 
+	usr "github.com/lejeunel/vignette/entities/user"
 	fk "github.com/lejeunel/vignette/fakes"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestNonExistingUserShouldFail(t *testing.T) {
-	repo := &fk.UserRepo{Missing: true}
-	itr := New(repo, &fk.Tokenizer{})
+	repo := fk.NewUserRepo()
+	itr := New(&repo, &fk.Tokenizer{})
 	p := &FakePresenter{}
 	itr.Execute(t.Context(), "user", p)
 	assert.True(t, p.GotNotFoundErr)
 }
 
-func TestCreateWithTokenHash(t *testing.T) {
-	token := "new-token"
-	hash := []byte("new-hash")
-	repo := &fk.UserRepo{ExistingIds: []string{"user"}}
-	itr := New(repo, &fk.Tokenizer{ReturnValue: token, ReturnHash: hash})
+func TestRenewAccessToken(t *testing.T) {
+	newToken := "new-token"
+	user := usr.NewUser("user")
+	repo := fk.NewUserRepo()
+	repo.Create(user.ToBase())
+	tz := fk.Tokenizer{GenerateToken: newToken}
+	itr := New(&repo, &tz)
 	p := &FakePresenter{}
-	id := "user"
-	itr.Execute(t.Context(), id, p)
-	assert.Equal(t, token, p.Got.PersonalAccessToken)
-	assert.Equal(t, hash, repo.GotHash)
-	assert.Equal(t, id, repo.GotId)
+	itr.Execute(t.Context(), user.Id, p)
+	assert.Equal(t, newToken, p.Got.PersonalAccessToken)
+	r, _ := repo.Find(user.Id)
+	assert.Equal(t, tz.Hash(newToken), r.HashPAT)
 }

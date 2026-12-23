@@ -33,12 +33,11 @@ func (i *Interactor) Execute(ctx context.Context, userId string, out OutputPort)
 		out.Error(fmt.Errorf("%v: checking user %v exists: %w", errCtx, userId, e.ErrNotFound))
 		return
 	}
-
 	if err := i.Repo.DeleteForgottenPasswordTokens(userId); err != nil {
+		fmt.Println(err)
 		out.Error(fmt.Errorf("%v: deleting previous tokens: %w", errCtx, e.ErrInternal))
 		return
 	}
-
 	token, err := i.tokenGenerator.Generate()
 	if err != nil {
 		out.Error(fmt.Errorf("%v: generating token: %w", errCtx, err))

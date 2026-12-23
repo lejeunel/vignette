@@ -20,9 +20,9 @@ func Setup() (Interactor, clc.Collection, im.Image, g.Group) {
 }
 
 func TestHandleAuthError(t *testing.T) {
-	itr, collection, image, group := Setup()
+	itr, collection, image, _ := Setup()
 	itr.Auth = &fk.Auth{ErrOnAuth: e.ErrAuthorization}
-	itr.CollectionRepo = &fk.CollectionRepo{ReturnGroup: group.Name}
+	itr.CollectionRepo = &fk.CollectionRepo{}
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{ImageId: image.Id.String(), Collection: collection.Name},

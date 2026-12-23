@@ -12,25 +12,31 @@ import (
 func TestPasswordMismatchShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	user := u.NewUser("user@example.com").ToBase()
-	itr := New(&fk.UserRepo{Return: &user}, &fk.Tokenizer{}, &fk.StringValidator{})
-	itr.Execute(t.Context(), Request{FirstPassword: "1", SecondPassword: "2"}, p)
+	repo := fk.NewUserRepo()
+	repo.Create(user)
+	itr := New(&repo, &fk.Tokenizer{}, &fk.StringValidator{})
+	itr.Execute(t.Context(), Request{Id: user.Id, FirstPassword: "1", SecondPassword: "2"}, p)
 	assert.ErrorIs(t, p.GotErr, e.ErrPasswordMismatch)
 }
 
 func TestInvalidPasswordShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	user := u.NewUser("user@example.com").ToBase()
-	itr := New(&fk.UserRepo{Return: &user}, &fk.Tokenizer{}, &fk.StringValidator{Invalid: true})
-	itr.Execute(t.Context(), Request{FirstPassword: "1", SecondPassword: "1"}, p)
+	repo := fk.NewUserRepo()
+	repo.Create(user)
+	itr := New(&repo, &fk.Tokenizer{}, &fk.StringValidator{Invalid: true})
+	itr.Execute(t.Context(), Request{Id: user.Id, FirstPassword: "1", SecondPassword: "1"}, p)
 	assert.ErrorIs(t, p.GotErr, e.ErrInvalidPassword)
 }
 
 func TestHandleErrorOnUpdatePassword(t *testing.T) {
 	p := &FakePresenter{}
 	user := u.NewUser("user@example.com").ToBase()
-	itr := New(&fk.UserRepo{Return: &user, ErrOnUpdatePassword: e.ErrInternal},
-		&fk.Tokenizer{}, &fk.StringValidator{})
-	itr.Execute(t.Context(), Request{FirstPassword: "1", SecondPassword: "1"}, p)
+	repo := fk.NewUserRepo()
+	repo.Create(user)
+	repo.ErrOnUpdatePassword = e.ErrInternal
+	itr := New(&repo, &fk.Tokenizer{}, &fk.StringValidator{})
+	itr.Execute(t.Context(), Request{Id: user.Id, FirstPassword: "1", SecondPassword: "1"}, p)
 	assert.False(t, p.GotSuccess)
 	assert.ErrorIs(t, p.GotErr, e.ErrInternal)
 }
@@ -38,8 +44,9 @@ func TestHandleErrorOnUpdatePassword(t *testing.T) {
 func TestFailWhenCurrentPasswordIsWrong(t *testing.T) {
 	p := &FakePresenter{}
 	user := u.NewUser("user@mail.com").ToBase()
-	repo := &fk.UserRepo{Return: &user}
-	itr := New(repo, &fk.Tokenizer{FailVerify: true}, &fk.StringValidator{})
+	repo := fk.NewUserRepo()
+	repo.Create(user)
+	itr := New(&repo, &fk.Tokenizer{FailVerify: true}, &fk.StringValidator{})
 	current := "asdf"
 	itr.Execute(t.Context(),
 		Request{Id: user.Id, CurrentPassword: current, FirstPassword: "1", SecondPassword: "1"}, p)
@@ -49,12 +56,15 @@ func TestFailWhenCurrentPasswordIsWrong(t *testing.T) {
 
 func TestChangePassword(t *testing.T) {
 	p := &FakePresenter{}
-	hash := []byte("the-hash")
 	user := u.NewUser("user@mail.com").ToBase()
-	repo := &fk.UserRepo{Return: &user}
-	itr := New(repo, &fk.Tokenizer{ReturnHash: hash}, &fk.StringValidator{})
-	itr.Execute(t.Context(), Request{Id: user.Id, FirstPassword: "1", SecondPassword: "1"}, p)
+	pw := "new-password"
+	repo := fk.NewUserRepo()
+	repo.Create(user)
+	tz := fk.Tokenizer{}
+	itr := New(&repo, &tz, &fk.StringValidator{})
+	itr.Execute(t.Context(), Request{Id: user.Id, FirstPassword: pw, SecondPassword: pw}, p)
 	assert.True(t, p.GotSuccess)
-	assert.Equal(t, hash, repo.GotHash)
-	assert.Equal(t, user.Id, repo.GotId)
+	r, err := repo.Find(user.Id)
+	assert.NoError(t, err)
+	assert.Equal(t, tz.Hash(pw), r.HashPassword)
 }

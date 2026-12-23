@@ -4,6 +4,7 @@ import (
 	"slices"
 	"time"
 
+	rl "github.com/lejeunel/vignette/entities/role"
 	usr "github.com/lejeunel/vignette/entities/user"
 	e "github.com/lejeunel/vignette/shared/errors"
 	pag "github.com/lejeunel/vignette/shared/pagination"
@@ -21,19 +22,11 @@ type UserRepo struct {
 	ErrOnSetAdmin                  error
 	ErrOnSetGroups                 error
 	ErrOnSetRoles                  error
-	Missing                        bool
-	Return                         *usr.BaseUser
+	Users                          []usr.BaseUser
+	ForgotPasswordStates           map[string]usr.ForgotPasswordState
 	GotNewGroup                    *string
-	ExistingIds                    []string
 	GotNewRole                     *string
-	GotId                          usr.UserId
-	GotHash                        []byte
-	ReturnPasswordState            *usr.ForgotPasswordState
-	Created                        *usr.BaseUser
-	DeletedPreviousTokens          bool
 	GotExpiresAt                   time.Time
-	Count_                         int64
-	CountAdmins_                   int64
 	GotSetAdmin                    bool
 	GotUnassignedRole              string
 	SetGroups_                     []string
@@ -43,29 +36,41 @@ type UserRepo struct {
 }
 
 func (r *UserRepo) Find(id string) (*usr.BaseUser, error) {
-	if r.Missing {
-		return nil, e.ErrNotFound
-	}
 	if r.ErrOnFind != nil {
 		return nil, r.ErrOnFind
 	}
-	return r.Return, nil
+	for _, u := range r.Users {
+		if u.Id == id {
+			return &u, nil
+		}
+	}
+	return nil, e.ErrNotFound
 }
 
 func (r *UserRepo) FindResetPasswordState(hash []byte) (*usr.ForgotPasswordState, error) {
-	if r.Missing {
-		return nil, e.ErrNotFound
+	for h, s := range r.ForgotPasswordStates {
+		if h == string(hash) {
+			return &s, nil
+		}
 	}
-	r.GotHash = hash
-	return r.ReturnPasswordState, nil
+	return nil, e.ErrNotFound
 }
 
 func (r *UserRepo) UpdatePassword(id usr.UserId, hash []byte) error {
 	if r.ErrOnUpdatePassword != nil {
 		return r.ErrOnUpdatePassword
 	}
-	r.GotId = id
-	r.GotHash = hash
+	didUpdate := false
+	for i, u := range r.Users {
+		if u.Id == id {
+			r.Users[i].HashPassword = hash
+			didUpdate = true
+			break
+		}
+	}
+	if !didUpdate {
+		return e.ErrNotFound
+	}
 	return nil
 }
 
@@ -73,26 +78,39 @@ func (r *UserRepo) Create(u usr.BaseUser) error {
 	if r.ErrOnCreate != nil {
 		return r.ErrOnCreate
 	}
-	r.Created = &u
+	r.Users = append(r.Users, u)
 	return nil
 }
 
 func (r *UserRepo) Exists(id string) (bool, error) {
-	if slices.Contains(r.ExistingIds, id) {
-		return true, nil
+	for _, u := range r.Users {
+		if u.Id == id {
+			return true, nil
+		}
 	}
 	return false, nil
 }
 
-func (r *UserRepo) Delete(string) error {
+func (r *UserRepo) Delete(id string) error {
 	if r.ErrOnDelete != nil {
 		return r.ErrOnDelete
+	}
+	for i, u := range r.Users {
+		if u.Id == id {
+			r.Users = append(r.Users[:i], r.Users[i+1:]...)
+			break
+		}
 	}
 	return nil
 }
 
-func (r *UserRepo) DeleteForgottenPasswordTokens(usr.UserId) error {
-	r.DeletedPreviousTokens = true
+func (r *UserRepo) DeleteForgottenPasswordTokens(id usr.UserId) error {
+	for hash, state := range r.ForgotPasswordStates {
+		if state.Id == id {
+			delete(r.ForgotPasswordStates, hash)
+			return nil
+		}
+	}
 	return nil
 }
 
@@ -100,9 +118,7 @@ func (r *UserRepo) AddForgottenPasswordState(hash []byte, id usr.UserId, expires
 	if r.ErrOnAddForgottenPasswordState != nil {
 		return r.ErrOnAddForgottenPasswordState
 	}
-	r.GotId = id
-	r.GotHash = hash
-	r.GotExpiresAt = expires
+	r.ForgotPasswordStates[string(hash)] = usr.ForgotPasswordState{Id: id, ExpiresAt: &expires}
 	return nil
 }
 
@@ -110,7 +126,8 @@ func (r *UserRepo) Count() (*int64, error) {
 	if r.ErrOnCount != nil {
 		return nil, r.ErrOnCount
 	}
-	return &r.Count_, nil
+	c := int64(len(r.Users))
+	return &c, nil
 }
 
 func (r *UserRepo) List(req pag.PaginationParams) ([]usr.BaseUser, error) {
@@ -130,8 +147,12 @@ func (r *UserRepo) SetAccessTokenHash(id usr.UserId, hash []byte) error {
 	if r.ErrOnSetAccessTokenHash != nil {
 		return r.ErrOnSetAccessTokenHash
 	}
-	r.GotId = id
-	r.GotHash = hash
+	for i, u := range r.Users {
+		if u.Id == id {
+			r.Users[i].HashPAT = hash
+			return nil
+		}
+	}
 	return nil
 }
 
@@ -162,5 +183,15 @@ func (r *UserRepo) SetRoles(id usr.UserId, roles []string) error {
 }
 
 func (r *UserRepo) CountAdmins() (int64, error) {
-	return r.CountAdmins_, nil
+	count := 0
+	for _, u := range r.Users {
+		if slices.Contains(u.Roles, rl.AdminRoleName) {
+			count += 1
+		}
+	}
+	return int64(count), nil
+}
+
+func NewUserRepo() UserRepo {
+	return UserRepo{ForgotPasswordStates: make(map[string]usr.ForgotPasswordState)}
 }

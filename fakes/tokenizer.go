@@ -5,19 +5,17 @@ import (
 )
 
 type Tokenizer struct {
-	Hashed      string
-	ReturnHash  []byte
-	ReturnValue string
-	FailVerify  bool
+	Hashed        string
+	GenerateToken string
+	FailVerify    bool
 }
 
 func (t *Tokenizer) Hash(token string) []byte {
-	t.Hashed = token
-	return t.ReturnHash
+	return []byte(token)
 }
 
 func (t Tokenizer) Generate() (*tk.Token, error) {
-	return &tk.Token{Value: t.ReturnValue, Hash: t.ReturnHash}, nil
+	return &tk.Token{Value: t.GenerateToken, Hash: []byte(t.GenerateToken)}, nil
 }
 
 func (t *Tokenizer) Verify(token string, hash []byte) bool {
