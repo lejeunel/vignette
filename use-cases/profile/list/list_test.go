@@ -29,7 +29,7 @@ func TestHandleInternalErrOnCount(t *testing.T) {
 func TestListProfiles(t *testing.T) {
 	pageSize := 2
 	page := 1
-	repo := &fk.ProfileRepo{Existing: []pr.Profile{pr.NewProfile(pr.NewProfileId(), "a-profile")}}
+	repo := &fk.ProfileRepo{Profiles: []pr.Profile{pr.NewProfile(pr.NewProfileId(), "a-profile")}}
 	p := &FakePresenter{}
 	itr := New(repo)
 	itr.Execute(t.Context(), pag.PaginationParams{PageSize: pageSize, Page: int64(page)}, p)

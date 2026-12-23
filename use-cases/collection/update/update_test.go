@@ -106,7 +106,7 @@ func TestUpdateCollectionProfile(t *testing.T) {
 	itr := New(
 		clcRepo,
 		&fk.GroupRepo{},
-		&fk.ProfileRepo{Existing: []pr.Profile{newProfile}},
+		&fk.ProfileRepo{Profiles: []pr.Profile{newProfile}},
 	)
 	itr.Execute(
 		t.Context(),

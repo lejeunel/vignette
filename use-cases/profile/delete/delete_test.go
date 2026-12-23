@@ -12,7 +12,7 @@ import (
 func TestHandleAuthError(t *testing.T) {
 	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
 	itr := New(
-		&fk.ProfileRepo{Existing: []pr.Profile{profile}},
+		&fk.ProfileRepo{Profiles: []pr.Profile{profile}},
 		WithAuth(fk.Auth{ErrOnAuth: e.ErrAuthorization}),
 	)
 	p := &FakePresenter{}
@@ -25,7 +25,7 @@ func TestHandleInternalErrOnIsUsed(t *testing.T) {
 	p := &FakePresenter{}
 	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
 	itr := New(&fk.ProfileRepo{
-		Existing:    []pr.Profile{profile},
+		Profiles:    []pr.Profile{profile},
 		ErrOnIsUsed: e.ErrInternal,
 	})
 	itr.Execute(t.Context(), profile.Name, p)
@@ -37,7 +37,7 @@ func TestDeleteProfileWithAssociatedResourcesShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
 	itr := New(&fk.ProfileRepo{
-		Existing: []pr.Profile{profile},
+		Profiles: []pr.Profile{profile},
 		IsUsed_:  true,
 	})
 
@@ -50,7 +50,7 @@ func TestHandleInternalErrOnDelete(t *testing.T) {
 	p := &FakePresenter{}
 	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
 	itr := New(&fk.ProfileRepo{
-		Existing:    []pr.Profile{profile},
+		Profiles:    []pr.Profile{profile},
 		ErrOnDelete: e.ErrInternal,
 	})
 	itr.Execute(t.Context(), profile.Name, p)
@@ -61,7 +61,7 @@ func TestHandleInternalErrOnDelete(t *testing.T) {
 func TestDeleteProfile(t *testing.T) {
 	p := &FakePresenter{}
 	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
-	itr := New(&fk.ProfileRepo{Existing: []pr.Profile{profile}})
+	itr := New(&fk.ProfileRepo{Profiles: []pr.Profile{profile}})
 	itr.Execute(t.Context(), profile.Name, p)
 	assert.True(t, p.GotSuccess)
 }

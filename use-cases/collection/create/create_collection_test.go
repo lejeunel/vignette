@@ -79,7 +79,7 @@ func TestCreateCollection(t *testing.T) {
 	description := "a-description"
 	itr := New(repo,
 		&fk.GroupRepo{Existing: []g.Group{group}},
-		&fk.ProfileRepo{Existing: []pr.Profile{profile}},
+		&fk.ProfileRepo{Profiles: []pr.Profile{profile}},
 		WithClock(clockwork.NewFakeClockAt(now)))
 	req := Request{
 		Name:        "a-name",

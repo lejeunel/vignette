@@ -36,7 +36,7 @@ func TestHandleErrorOnCheckExistence(t *testing.T) {
 func TestCreateProfileWithDuplicateNameShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
-	itr := New(&fk.ProfileRepo{Existing: []pr.Profile{profile}}, &fk.LabelRepo{},
+	itr := New(&fk.ProfileRepo{Profiles: []pr.Profile{profile}}, &fk.LabelRepo{},
 		&fk.GroupRepo{})
 	itr.Execute(t.Context(), Request{Name: profile.Name}, p)
 	assert.True(t, p.GotDuplicationErr)
@@ -118,7 +118,7 @@ func TestCreate(t *testing.T) {
 		Labels:      []string{label.Name},
 	}
 	itr.Execute(t.Context(), req, p)
-	assert.Equal(t, profileRepo.Created[0].Name, req.Name)
-	assert.Equal(t, profileRepo.Created[0].Description, req.Description)
+	assert.Equal(t, profileRepo.Profiles[0].Name, req.Name)
+	assert.Equal(t, profileRepo.Profiles[0].Description, req.Description)
 	assert.True(t, p.GotSuccess)
 }

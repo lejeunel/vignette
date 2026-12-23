@@ -18,8 +18,7 @@ type ProfileRepo struct {
 	ErrOnCount     error
 	ErrOnGetGroup  error
 	ErrOnUpdate    error
-	Existing       []pr.Profile
-	Created        []pr.Profile
+	Profiles       []pr.Profile
 	AddedLabels    []lbl.LabelName
 	IsUsed_        bool
 	GotUpdateModel pr.UpdateModel
@@ -30,7 +29,7 @@ func (r *ProfileRepo) Create(p pr.Profile) error {
 		return r.ErrOnCreate
 	}
 
-	r.Created = append(r.Created, p)
+	r.Profiles = append(r.Profiles, p)
 	return nil
 }
 
@@ -40,7 +39,7 @@ func (r *ProfileRepo) Exists(name string) (*bool, error) {
 	}
 
 	exist := true
-	for _, pr := range r.Existing {
+	for _, pr := range r.Profiles {
 		if pr.Name == name {
 			return &exist, nil
 		}
@@ -62,7 +61,7 @@ func (r *ProfileRepo) Find(name string) (*pr.Profile, error) {
 		return nil, r.ErrOnFind
 	}
 
-	for _, p := range r.Existing {
+	for _, p := range r.Profiles {
 		if p.Name == name {
 			return &p, nil
 		}
@@ -96,7 +95,7 @@ func (r *ProfileRepo) Count() (*int64, error) {
 	if r.ErrOnCount != nil {
 		return &count, r.ErrOnCount
 	}
-	res := int64(len(r.Existing))
+	res := int64(len(r.Profiles))
 	return &res, nil
 }
 
@@ -106,7 +105,7 @@ func (r *ProfileRepo) List(req pa.PaginationParams) ([]pr.Profile, error) {
 	}
 
 	result := []pr.Profile{}
-	for i, p := range r.Existing {
+	for i, p := range r.Profiles {
 		result = append(result, p)
 		if i > req.PageSize {
 			break
@@ -121,7 +120,7 @@ func (r *ProfileRepo) ListAll() ([]string, error) {
 	}
 
 	var result []string
-	for _, p := range r.Existing {
+	for _, p := range r.Profiles {
 		result = append(result, p.Name)
 	}
 	return result, nil
@@ -131,7 +130,7 @@ func (r *ProfileRepo) GetGroup(name string) (*string, error) {
 	if r.ErrOnGetGroup != nil {
 		return nil, r.ErrOnGetGroup
 	}
-	for _, p := range r.Existing {
+	for _, p := range r.Profiles {
 		if p.Name == name {
 			return p.Group, nil
 		}

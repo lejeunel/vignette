@@ -61,7 +61,7 @@ func TestFetchLabelsInProfile(t *testing.T) {
 	profile := pr.NewProfile(pr.NewProfileId(), "my-profile", pr.WithLabels(labelNames))
 	itr := New(
 		&fk.LabelRepo{Labels: labels},
-		&fk.ProfileRepo{Existing: []pr.Profile{profile}},
+		&fk.ProfileRepo{Profiles: []pr.Profile{profile}},
 	)
 	itr.Execute(t.Context(), &profile.Name, p)
 	assert.True(t, p.GotSuccess)
