@@ -24,15 +24,6 @@ type UserRepo struct {
 	ErrOnSetRoles                  error
 	Users                          []usr.BaseUser
 	ForgotPasswordStates           map[string]usr.ForgotPasswordState
-	GotNewGroup                    *string
-	GotNewRole                     *string
-	GotExpiresAt                   time.Time
-	GotSetAdmin                    bool
-	GotUnassignedRole              string
-	SetGroups_                     []string
-	SetRoles_                      []string
-	SetGroupsToUser                usr.UserId
-	SetRolesToUser                 usr.UserId
 }
 
 func (r *UserRepo) Find(id string) (*usr.BaseUser, error) {
@@ -160,7 +151,6 @@ func (r *UserRepo) SetAdmin(id usr.UserId, value bool) error {
 	if r.ErrOnSetAdmin != nil {
 		return r.ErrOnSetAdmin
 	}
-	r.GotSetAdmin = value
 	return nil
 }
 
@@ -168,8 +158,11 @@ func (r *UserRepo) SetGroups(id usr.UserId, groups []string) error {
 	if r.ErrOnSetGroups != nil {
 		return r.ErrOnSetGroups
 	}
-	r.SetGroups_ = groups
-	r.SetGroupsToUser = id
+	for i, u := range r.Users {
+		if u.Id == id {
+			r.Users[i].Groups = groups
+		}
+	}
 	return nil
 }
 
@@ -177,8 +170,11 @@ func (r *UserRepo) SetRoles(id usr.UserId, roles []string) error {
 	if r.ErrOnSetRoles != nil {
 		return r.ErrOnSetRoles
 	}
-	r.SetRoles_ = roles
-	r.SetRolesToUser = id
+	for i, u := range r.Users {
+		if u.Id == id {
+			r.Users[i].Roles = roles
+		}
+	}
 	return nil
 }
 

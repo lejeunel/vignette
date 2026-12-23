@@ -64,10 +64,12 @@ func TestAssignUserWhoIsAlreadyAssignedHasNoEffect(t *testing.T) {
 	group := grp.NewGroup(grp.NewGroupId(), "a-group")
 	itr := New(&repo, &fk.GroupRepo{Existing: []grp.Group{group}}, &fk.RoleRepo{})
 	p := &FakePresenter{}
-	itr.Execute(t.Context(), Request{Id: user.Id, Groups: []string{"a-group"}}, p)
+	newGroups := []string{"a-group"}
+	itr.Execute(t.Context(), Request{Id: user.Id, Groups: newGroups}, p)
 	assert.True(t, p.GotSuccess)
 	assert.Equal(t, groups[0].Name, p.Got.Groups[0])
-	assert.Nil(t, repo.GotNewGroup)
+	r, _ := repo.Find(user.Id)
+	assert.Equal(t, newGroups, r.Groups)
 }
 
 func TestUpdateGroups(t *testing.T) {
@@ -87,24 +89,24 @@ func TestUpdateGroups(t *testing.T) {
 	newGroups := []string{groupB.Name, groupC.Name}
 	itr.Execute(t.Context(), Request{Id: user.Id, Groups: newGroups}, p)
 	assert.True(t, p.GotSuccess)
-	assert.Equal(t, newGroups, repo.SetGroups_)
-	assert.Equal(t, user.Id, repo.SetGroupsToUser)
+	r, _ := repo.Find(user.Id)
+	assert.Equal(t, newGroups, r.Groups)
 }
 
 func TestUpdateRoles(t *testing.T) {
 	user := usr.NewUser("user@example.com",
 		usr.WithRoles([]r.Role{r.NewRole(r.NewRoleId(), "a-role")}))
 	newRole := "a-new-role"
-	updatedRoles := []string{newRole}
 	usrRepo := fk.NewUserRepo()
 	usrRepo.Create(user.ToBase())
 	roleRepo := &fk.RoleRepo{ExistingNames: []string{"a-role", "a-new-role"}}
 	itr := New(&usrRepo, &fk.GroupRepo{}, roleRepo)
 	p := &FakePresenter{}
-	itr.Execute(t.Context(), Request{Id: user.Id, Roles: []string{newRole}}, p)
+	newRoles := []string{newRole}
+	itr.Execute(t.Context(), Request{Id: user.Id, Roles: newRoles}, p)
 	assert.True(t, p.GotSuccess)
-	assert.Equal(t, updatedRoles, usrRepo.SetRoles_)
-	assert.Equal(t, user.Id, usrRepo.SetRolesToUser)
+	r, _ := usrRepo.Find(user.Id)
+	assert.Equal(t, newRoles, r.Roles)
 }
 
 func TestRemovingAdminWhenNoOtherAdminShouldFail(t *testing.T) {
