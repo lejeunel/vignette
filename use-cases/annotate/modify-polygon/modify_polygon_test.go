@@ -55,7 +55,7 @@ func TestErrOnUpdateShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	req, _, label := CreateRequestAndUpdatable()
 	itr := New(&fk.AnnotationRepo{ErrOnUpdate: e.ErrInternal},
-		&fk.LabelRepo{Existing: []lbl.Label{label}})
+		&fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	fmt.Println(p.GotErr)
 	assert.True(t, p.GotInternalErr)
@@ -66,7 +66,7 @@ func TestUpdateWithDefaultGroup(t *testing.T) {
 	p := &FakePresenter{}
 	req, upd, label := CreateRequestAndUpdatable()
 	repo := &fk.AnnotationRepo{NoGroup: true}
-	itr := New(repo, &fk.LabelRepo{Existing: []lbl.Label{label}})
+	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)
 	AssertUpdated(t, upd, repo.GotUpdatablePoly)
@@ -76,7 +76,7 @@ func TestUpdateWithUserIdFromContext(t *testing.T) {
 	p := &FakePresenter{}
 	req, _, label := CreateRequestAndUpdatable()
 	repo := &fk.AnnotationRepo{NoGroup: true}
-	itr := New(repo, &fk.LabelRepo{Existing: []lbl.Label{label}})
+	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
 	user := u.NewUser("user@example.com")
 	ctx := u.AppendUserToContext(t.Context(), user)
 	itr.Execute(ctx, req, p)
@@ -89,7 +89,7 @@ func TestTime(t *testing.T) {
 	req, _, label := CreateRequestAndUpdatable()
 	repo := &fk.AnnotationRepo{NoGroup: true}
 	now := time.Now()
-	itr := New(repo, &fk.LabelRepo{Existing: []lbl.Label{label}},
+	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}},
 		WithClock(clockwork.NewFakeClockAt(now)))
 	itr.Execute(t.Context(), req, p)
 	assert.NotNil(t, repo.GotTime)
@@ -100,7 +100,7 @@ func TestUpdate(t *testing.T) {
 	p := &FakePresenter{}
 	req, upd, label := CreateRequestAndUpdatable()
 	repo := &fk.AnnotationRepo{}
-	itr := New(repo, &fk.LabelRepo{Existing: []lbl.Label{label}})
+	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)
 	AssertUpdated(t, upd, repo.GotUpdatablePoly)
@@ -110,7 +110,7 @@ func TestInvalidPolygonShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	repo := &fk.AnnotationRepo{}
 	req, _, label := CreateRequestAndUpdatable()
-	itr := New(repo, &fk.LabelRepo{Existing: []lbl.Label{label}})
+	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
 	req.Points = a.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}, {2, 2}}}
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotValidationErr)

@@ -121,7 +121,7 @@ func TestUpdateProfile(t *testing.T) {
 	profileRepo := &fk.ProfileRepo{Existing: []pr.Profile{current}}
 
 	itr := New(profileRepo, &fk.GroupRepo{Existing: []g.Group{newGroup}},
-		&fk.LabelRepo{Existing: []lbl.Label{label}})
+		&fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 
 	want := pr.UpdateModel{

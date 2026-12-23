@@ -16,9 +16,7 @@ type LabelRepo struct {
 	ErrOnList    error
 	ErrOnUpdate  error
 	ErrOnCount   error
-	FetchedName  string
-	Existing     []lbl.Label
-	Created      lbl.Label
+	Labels       []lbl.Label
 	IsUsed_      bool
 	Count_       int64
 	GotUpdatable lbl.UpdatableModel
@@ -28,12 +26,11 @@ func (r *LabelRepo) FindLabel(name string) (*lbl.Label, error) {
 	if r.ErrOnFind != nil {
 		return nil, r.ErrOnFind
 	}
-	for _, label := range r.Existing {
+	for _, label := range r.Labels {
 		if label.Name == name {
 			return &label, nil
 		}
 	}
-	r.FetchedName = name
 	return nil, e.ErrNotFound
 }
 
@@ -41,7 +38,7 @@ func (r *LabelRepo) Create(l lbl.Label) error {
 	if r.ErrOnCreate != nil {
 		return r.ErrOnCreate
 	}
-	r.Created = l
+	r.Labels = append(r.Labels, l)
 	return nil
 }
 
@@ -49,7 +46,7 @@ func (r *LabelRepo) Exists(name string) (bool, error) {
 	if r.ErrOnExists != nil {
 		return false, r.ErrOnExists
 	}
-	for _, l := range r.Existing {
+	for _, l := range r.Labels {
 		if l.Name == name {
 			return true, nil
 		}
@@ -88,7 +85,7 @@ func (r *LabelRepo) FetchAll() ([]string, error) {
 		return nil, r.ErrOnFetch
 	}
 	var names []string
-	for _, l := range r.Existing {
+	for _, l := range r.Labels {
 		names = append(names, l.Name)
 	}
 	return names, nil

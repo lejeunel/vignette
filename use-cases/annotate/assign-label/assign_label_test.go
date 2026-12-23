@@ -31,7 +31,7 @@ func SetupAssignLabel() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRe
 	imageStore := fk.ImageStore{
 		Existing: []im.Image{image},
 	}
-	labelRepo := fk.LabelRepo{Existing: []lbl.Label{label}}
+	labelRepo := fk.LabelRepo{Labels: []lbl.Label{label}}
 	return req, image, label, imageStore, labelRepo
 }
 

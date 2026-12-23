@@ -30,7 +30,7 @@ func SetupAddBox() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRepo, f
 	imageStore := fk.ImageStore{
 		Existing: []im.Image{image},
 	}
-	labelRepo := fk.LabelRepo{Existing: []lbl.Label{label}}
+	labelRepo := fk.LabelRepo{Labels: []lbl.Label{label}}
 	anRepo := fk.NewAnnotationRepo()
 	return req, image, label, imageStore, labelRepo, anRepo
 }

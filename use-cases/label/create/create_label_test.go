@@ -20,7 +20,7 @@ func TestHandleAuthError(t *testing.T) {
 func TestCreateLabelWithDuplicateNameShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
-	itr := New(&fk.LabelRepo{Existing: []lbl.Label{label}})
+	itr := New(&fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), Request{Name: label.Name}, p)
 	assert.True(t, p.GotDuplicationErr)
 	assert.False(t, p.GotSuccess)
@@ -50,7 +50,8 @@ func TestCreateLabel(t *testing.T) {
 
 	assert.Equal(t, p.Got.Name, req.Name)
 	assert.Equal(t, p.Got.Description, req.Description)
-	assert.Equal(t, repo.Created.Name, req.Name)
-	assert.Equal(t, repo.Created.Description, req.Description)
-	assert.False(t, repo.Created.Id.IsNil())
+	r, err := repo.FindLabel(req.Name)
+	assert.NoError(t, err)
+	assert.Equal(t, description, *r.Description)
+	assert.Equal(t, req.Name, r.Name)
 }

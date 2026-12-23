@@ -39,7 +39,7 @@ func TestFetchLabels(t *testing.T) {
 		lbl.NewLabel(lbl.NewLabelId(), "fist-label"),
 		lbl.NewLabel(lbl.NewLabelId(), "second-label"),
 	}
-	itr := New(&fk.LabelRepo{Existing: labels}, &fk.ProfileRepo{})
+	itr := New(&fk.LabelRepo{Labels: labels}, &fk.ProfileRepo{})
 	itr.Execute(t.Context(), nil, p)
 	assert.True(t, p.GotSuccess)
 	assert.Equal(t, p.Got[0], labels[0].Name)
@@ -57,7 +57,7 @@ func TestFetchLabelsInProfile(t *testing.T) {
 	}
 	profile := pr.NewProfile(pr.NewProfileId(), "my-profile", pr.WithLabels(labelNames))
 	itr := New(
-		&fk.LabelRepo{Existing: labels},
+		&fk.LabelRepo{Labels: labels},
 		&fk.ProfileRepo{Existing: []pr.Profile{profile}},
 	)
 	itr.Execute(t.Context(), &profile.Name, p)

@@ -30,7 +30,7 @@ func SetupAddPolygon() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRep
 	imageStore := fk.ImageStore{
 		Existing: []im.Image{image},
 	}
-	labelRepo := fk.LabelRepo{Existing: []lbl.Label{label}}
+	labelRepo := fk.LabelRepo{Labels: []lbl.Label{label}}
 	annotRepo := fk.NewAnnotationRepo()
 	return req, image, label, imageStore, labelRepo, annotRepo
 }

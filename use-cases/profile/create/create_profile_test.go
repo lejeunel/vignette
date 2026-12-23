@@ -109,7 +109,7 @@ func TestCreate(t *testing.T) {
 	p := &FakePresenter{}
 	profileRepo := &fk.ProfileRepo{}
 	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
-	labelRepo := &fk.LabelRepo{Existing: []lbl.Label{label}}
+	labelRepo := &fk.LabelRepo{Labels: []lbl.Label{label}}
 	itr := New(profileRepo, labelRepo, &fk.GroupRepo{})
 	description := "a-description"
 	req := Request{

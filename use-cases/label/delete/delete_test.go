@@ -52,7 +52,7 @@ func TestDeletingMissingLabelShouldFail(t *testing.T) {
 func TestDeleteLabel(t *testing.T) {
 	p := &FakePresenter{}
 	label := lbl.NewLabel(lbl.NewLabelId(), "my-label")
-	itr := New(&fk.LabelRepo{Existing: []lbl.Label{label}})
+	itr := New(&fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), "my-label", p)
 	assert.True(t, p.GotSuccess)
 }

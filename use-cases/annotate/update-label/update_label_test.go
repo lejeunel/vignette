@@ -16,7 +16,7 @@ import (
 func SetupUpdateLabel() (Request, lbl.Label, fk.LabelRepo) {
 	newLabel := lbl.NewLabel(lbl.NewLabelId(), "another-label")
 	req := Request{Id: a.NewAnnotationId().String(), Label: newLabel.Name}
-	return req, newLabel, fk.LabelRepo{Existing: []lbl.Label{newLabel}}
+	return req, newLabel, fk.LabelRepo{Labels: []lbl.Label{newLabel}}
 }
 
 func TestHandleAuthError(t *testing.T) {

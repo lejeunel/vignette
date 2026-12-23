@@ -15,7 +15,7 @@ func NewTestingRepos() Repos {
 		ImageRepo:      &fk.ImageRepo{},
 		CollectionRepo: &fk.CollectionRepo{},
 		LabelRepo: &fk.LabelRepo{
-			Existing: []lbl.Label{lbl.NewLabel(lbl.NewLabelId(), "a-label")},
+			Labels: []lbl.Label{lbl.NewLabel(lbl.NewLabelId(), "a-label")},
 		},
 		AnnotationRepo: &annotationRepo,
 		MetaRepo:       &fk.MetaDataRepo{},
