@@ -61,7 +61,10 @@ func TestHandleInternalErrOnDelete(t *testing.T) {
 func TestDeleteProfile(t *testing.T) {
 	p := &FakePresenter{}
 	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
-	itr := New(&fk.ProfileRepo{Profiles: []pr.Profile{profile}})
+	repo := fk.ProfileRepo{Profiles: []pr.Profile{profile}}
+	itr := New(&repo)
 	itr.Execute(t.Context(), profile.Name, p)
 	assert.True(t, p.GotSuccess)
+	_, err := repo.Find(profile.Name)
+	assert.Error(t, err)
 }

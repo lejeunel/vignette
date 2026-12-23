@@ -74,6 +74,12 @@ func (r *ProfileRepo) Delete(name string) error {
 	if r.ErrOnDelete != nil {
 		return r.ErrOnDelete
 	}
+	for i, p := range r.Profiles {
+		if p.Name == name {
+			r.Profiles = append(r.Profiles[:i], r.Profiles[i+1:]...)
+			return nil
+		}
+	}
 
 	return nil
 }
