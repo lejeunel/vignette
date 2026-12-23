@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
+	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
 	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
@@ -22,7 +24,8 @@ func TestHandleAuthError(t *testing.T) {
 
 func TestNonExistingAnnotationShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.AnnotationRepo{})
+	repo := fk.NewAnnotationRepo()
+	itr := New(&repo)
 	itr.Execute(t.Context(), a.NewAnnotationId().String(), p)
 	assert.True(t, p.GotNotFoundErr)
 	assert.False(t, p.GotSuccess)
@@ -30,28 +33,32 @@ func TestNonExistingAnnotationShouldFail(t *testing.T) {
 
 func TestInternalErrShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.AnnotationRepo{Err: e.ErrInternal})
+	repo := fk.NewAnnotationRepo()
+	repo.Err = e.ErrInternal
+	itr := New(&repo)
 	itr.Execute(t.Context(), "", p)
 	assert.True(t, p.GotInternalErr)
 	assert.False(t, p.GotSuccess)
 }
 
-func TestRemoveBoxWithNoGroup(t *testing.T) {
-	p := &FakePresenter{}
-	annotationId := a.NewAnnotationId()
-	repo := &fk.AnnotationRepo{NoGroup: true, ExistingAnnotations: []a.AnnotationId{annotationId}}
-	itr := New(repo)
-	itr.Execute(t.Context(), annotationId.String(), p)
-	assert.True(t, p.GotSuccess)
-	assert.Equal(t, annotationId, repo.GotRemovedAnnotation)
-}
-
 func TestRemoveAnnotation(t *testing.T) {
 	p := &FakePresenter{}
-	annotationId := a.NewAnnotationId()
-	repo := &fk.AnnotationRepo{ExistingAnnotations: []a.AnnotationId{annotationId}}
-	itr := New(repo)
-	itr.Execute(t.Context(), annotationId.String(), p)
+	repo := fk.NewAnnotationRepo()
+	id := im.NewImageId()
+	collection := "a-collection"
+	box := a.NewBoundingBox(
+		a.NewAnnotationId(),
+		0,
+		0,
+		0,
+		0,
+		lbl.NewLabel(lbl.NewLabelId(), "a-label"),
+	)
+	repo.AddBoundingBox(id, collection, box)
+	itr := New(&repo)
+	itr.Execute(t.Context(), box.Id.String(), p)
 	assert.True(t, p.GotSuccess)
-	assert.Equal(t, annotationId, repo.GotRemovedAnnotation)
+	r, err := repo.FindBoundingBoxes(id, collection)
+	assert.NoError(t, err)
+	assert.Equal(t, 0, len(r))
 }

@@ -63,10 +63,10 @@ func (i Interactor) Execute(ctx context.Context, id string, out OutputPort) {
 		return
 	}
 	if !*exists {
+
 		out.Error(fmt.Errorf("%v: %w", errCtx, e.ErrNotFound))
 		return
 	}
-
 	if err := i.Repo.RemoveAnnotation(*idParsed); err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return

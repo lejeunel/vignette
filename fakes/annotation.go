@@ -1,7 +1,6 @@
 package fake
 
 import (
-	"slices"
 	"time"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
@@ -28,7 +27,6 @@ type AnnotationRepo struct {
 	GotPolygon                a.Polygon
 	GotUpdatableBox           a.BoundingBoxUpdatables
 	GotUpdatablePoly          a.PolygonUpdatables
-	GotRemovedAnnotation      a.AnnotationId
 	ErrOnRemoveAnnotation     error
 	UpdatedAnnotationId       a.AnnotationId
 	UpdatedLabelId            lbl.LabelId
@@ -38,14 +36,33 @@ type AnnotationRepo struct {
 	Polygons                  map[im.BaseImage][]a.Polygon
 	Specs                     im.Specs
 	NoGroup                   bool
-	ExistingAnnotations       []a.AnnotationId
 }
 
 func (r *AnnotationRepo) Exists(id a.AnnotationId) (*bool, error) {
 	exists := true
-	if !slices.Contains(r.ExistingAnnotations, id) {
-		exists = false
+	for _, v := range r.ImageLabels {
+		for _, v_ := range v {
+			if v_.Id == id {
+				return &exists, nil
+			}
+		}
 	}
+	for _, v := range r.BoundingBoxes {
+		for _, v_ := range v {
+			if v_.Id == id {
+				return &exists, nil
+			}
+		}
+	}
+	for _, v := range r.Polygons {
+		for _, v_ := range v {
+			if v_.Id == id {
+				return &exists, nil
+			}
+		}
+	}
+
+	exists = false
 	return &exists, nil
 }
 
@@ -138,7 +155,31 @@ func (r *AnnotationRepo) RemoveAnnotation(annotationId a.AnnotationId) error {
 	if r.ErrOnRemoveAnnotation != nil {
 		return r.ErrOnRemoveAnnotation
 	}
-	r.GotRemovedAnnotation = annotationId
+	for k, v := range r.ImageLabels {
+		for i, l := range v {
+			if l.Id == annotationId {
+				r.ImageLabels[k] = append(v[:i], v[i+1:]...)
+				return nil
+			}
+		}
+	}
+	for k, v := range r.BoundingBoxes {
+		for i, l := range v {
+			if l.Id == annotationId {
+				r.BoundingBoxes[k] = append(v[:i], v[i+1:]...)
+				return nil
+			}
+		}
+	}
+	for k, v := range r.Polygons {
+		for i, l := range v {
+			if l.Id == annotationId {
+				r.Polygons[k] = append(v[:i], v[i+1:]...)
+				return nil
+			}
+		}
+	}
+
 	return nil
 }
 
@@ -206,7 +247,6 @@ func (r *AnnotationRepo) RemoveAllAnnotations(imageId im.ImageId, collection str
 	if r.ErrOnRemoveAllAnnotations != nil {
 		return r.ErrOnRemoveAllAnnotations
 	}
-	r.RemovedAllAnnotations = true
 	return nil
 }
 
