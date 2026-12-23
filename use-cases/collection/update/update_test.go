@@ -12,7 +12,7 @@ import (
 )
 
 func TestHandleAuthError(t *testing.T) {
-	itr := New(&fk.CollectionRepo{ReturnGroup: "a-group"}, &fk.GroupRepo{},
+	itr := New(&fk.CollectionRepo{}, &fk.GroupRepo{},
 		&fk.ProfileRepo{},
 		WithAuth(fk.Auth{ErrOnAuth: e.ErrAuthorization}))
 	p := &FakePresenter{}
@@ -73,11 +73,12 @@ func TestUpdateCollectionGroup(t *testing.T) {
 	p := &FakePresenter{}
 	currentGroup := g.NewGroup(g.NewGroupId(), "current-group")
 	newGroup := g.NewGroup(g.NewGroupId(), "new-group")
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	clcRepo := &fk.CollectionRepo{
-		Collections: []clc.Collection{collection},
-		ReturnGroup: currentGroup.Name,
-	}
+	collection := clc.NewCollection(
+		clc.NewCollectionId(),
+		"a-collection",
+		clc.WithGroup(currentGroup.Name),
+	)
+	clcRepo := &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	itr := New(
 		clcRepo,
 		&fk.GroupRepo{Existing: []g.Group{currentGroup, newGroup}},
@@ -95,14 +96,12 @@ func TestUpdateCollectionGroup(t *testing.T) {
 
 func TestUpdateCollectionProfile(t *testing.T) {
 	p := &FakePresenter{}
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	newName := "new-collection-name"
 	currentProfile := "current-profile"
+	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection",
+		clc.WithProfile(currentProfile))
+	newName := "new-collection-name"
 	newProfile := pr.NewProfile(pr.NewProfileId(), "new-profile")
-	clcRepo := &fk.CollectionRepo{
-		Collections:   []clc.Collection{collection},
-		ReturnProfile: currentProfile,
-	}
+	clcRepo := &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	itr := New(
 		clcRepo,
 		&fk.GroupRepo{},

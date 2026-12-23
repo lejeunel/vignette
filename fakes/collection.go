@@ -19,8 +19,6 @@ type CollectionRepo struct {
 	Collections     []clc.Collection
 	IsPopulated_    bool
 	GotUpdateModel  clc.UpdateModel
-	ReturnGroup     string
-	ReturnProfile   string
 }
 
 func (r *CollectionRepo) Create(c clc.Collection) error {
@@ -108,12 +106,22 @@ func (r *CollectionRepo) GetGroup(name string) (*string, error) {
 	if r.ErrOnGetGroup != nil {
 		return nil, r.ErrOnGetGroup
 	}
-	return &r.ReturnGroup, nil
+	for _, c := range r.Collections {
+		if c.Name == name {
+			return c.Group, nil
+		}
+	}
+	return nil, e.ErrNotFound
 }
 
 func (r *CollectionRepo) GetProfile(name string) (*string, error) {
 	if r.ErrOnGetProfile != nil {
 		return nil, r.ErrOnGetProfile
 	}
-	return &r.ReturnProfile, nil
+	for _, c := range r.Collections {
+		if c.Name == name {
+			return c.Profile, nil
+		}
+	}
+	return nil, e.ErrNotFound
 }
