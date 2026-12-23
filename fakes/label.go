@@ -18,7 +18,6 @@ type LabelRepo struct {
 	ErrOnCount   error
 	Labels       []lbl.Label
 	IsUsed_      bool
-	Count_       int64
 	GotUpdatable lbl.UpdatableModel
 }
 
@@ -77,7 +76,7 @@ func (r *LabelRepo) Count() (int64, error) {
 	if r.ErrOnCount != nil {
 		return 0, r.ErrOnCount
 	}
-	return r.Count_, nil
+	return int64(len(r.Labels)), nil
 }
 
 func (r *LabelRepo) FetchAll() ([]string, error) {

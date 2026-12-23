@@ -20,7 +20,10 @@ func TestHandleErrOnCount(t *testing.T) {
 
 func TestHandleErrWhenCountExceedsLimit(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.LabelRepo{Count_: 2}, &fk.ProfileRepo{}, WithLimit(1))
+	repo := fk.LabelRepo{}
+	repo.Create(lbl.NewLabel(lbl.NewLabelId(), "first"))
+	repo.Create(lbl.NewLabel(lbl.NewLabelId(), "second"))
+	itr := New(&repo, &fk.ProfileRepo{}, WithLimit(1))
 	itr.Execute(t.Context(), nil, p)
 	assert.ErrorIs(t, p.GotErr, e.ErrLabelLimitExceeded)
 }
