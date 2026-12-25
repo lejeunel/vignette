@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	grp "github.com/lejeunel/vignette/entities/group"
+	rl "github.com/lejeunel/vignette/entities/role"
 	usr "github.com/lejeunel/vignette/entities/user"
 	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
@@ -82,20 +83,26 @@ func TestCreateWithCustomPassword(t *testing.T) {
 }
 
 func TestCreateWithRolesAndGroups(t *testing.T) {
-	roles := []string{"a-role"}
-	groups := []string{"a-group"}
-	groupRepo := &fk.GroupRepo{Existing: []grp.Group{grp.NewGroup(grp.NewGroupId(), "a-group")}}
-	roleRepo := &fk.RoleRepo{ExistingNames: roles}
+	role := rl.NewRole(rl.NewRoleId(), "a-role")
+	group := grp.NewGroup(grp.NewGroupId(), "a-group")
+	groupRepo := &fk.GroupRepo{}
+	groupRepo.Create(group)
+	roleRepo := &fk.RoleRepo{}
+	roleRepo.Create(role)
 	userRepo := fk.NewUserRepo()
 	itr, presenter := Setup()
 	itr.UserRepo = &userRepo
 	itr.GroupRepo = groupRepo
 	itr.RoleRepo = roleRepo
-	itr.Execute(t.Context(), Request{Id: "user", Roles: &roles, Groups: &groups}, &presenter)
+	itr.Execute(
+		t.Context(),
+		Request{Id: "user", Roles: &[]string{role.Name}, Groups: &[]string{group.Name}},
+		&presenter,
+	)
 	r, _ := userRepo.Find("user")
 	assert.True(t, presenter.GotSuccess)
-	assert.Equal(t, roles, r.Roles)
-	assert.Equal(t, groups, r.Groups)
+	assert.Equal(t, role.Name, r.Roles[0])
+	assert.Equal(t, group.Name, r.Groups[0])
 }
 
 func TestMissingGroupShouldFail(t *testing.T) {

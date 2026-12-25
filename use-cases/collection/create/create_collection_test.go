@@ -78,7 +78,7 @@ func TestCreateCollection(t *testing.T) {
 	profile := pr.NewProfile(pr.NewProfileId(), "my-profile")
 	description := "a-description"
 	itr := New(repo,
-		&fk.GroupRepo{Existing: []g.Group{group}},
+		&fk.GroupRepo{Groups: []g.Group{group}},
 		&fk.ProfileRepo{Profiles: []pr.Profile{profile}},
 		WithClock(clockwork.NewFakeClockAt(now)))
 	req := Request{

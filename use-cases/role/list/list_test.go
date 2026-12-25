@@ -18,10 +18,12 @@ func TestHandleInternalErrOnList(t *testing.T) {
 }
 
 func TestList(t *testing.T) {
+	p := &FakePresenter{}
 	r0 := r.NewRole(r.NewRoleId(), "a-role", r.WithMethods([]string{"a-method"}))
 	r1 := r.NewRole(r.NewRoleId(), "another-role")
-	repo := &fk.RoleRepo{ReturnList: []r.Role{r0, r1}}
-	p := &FakePresenter{}
+	repo := &fk.RoleRepo{}
+	repo.Create(r0)
+	repo.Create(r1)
 	itr := New(repo)
 	itr.Execute(t.Context(), p)
 	assert.Equal(t, 2, len(p.Got))

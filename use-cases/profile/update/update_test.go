@@ -94,7 +94,7 @@ func TestUpdateGroup(t *testing.T) {
 	profileRepo := &fk.ProfileRepo{
 		Profiles: []pr.Profile{profile},
 	}
-	itr := New(profileRepo, &fk.GroupRepo{Existing: []g.Group{group, newGroup}}, &fk.LabelRepo{})
+	itr := New(profileRepo, &fk.GroupRepo{Groups: []g.Group{group, newGroup}}, &fk.LabelRepo{})
 	itr.Execute(
 		t.Context(),
 		Request{Name: profile.Name, NewName: profile.Name, NewGroup: &newGroup.Name},
@@ -120,7 +120,7 @@ func TestUpdateProfile(t *testing.T) {
 
 	profileRepo := &fk.ProfileRepo{Profiles: []pr.Profile{current}}
 
-	itr := New(profileRepo, &fk.GroupRepo{Existing: []g.Group{newGroup}},
+	itr := New(profileRepo, &fk.GroupRepo{Groups: []g.Group{newGroup}},
 		&fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 

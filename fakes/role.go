@@ -1,26 +1,18 @@
 package fake
 
 import (
-	"slices"
-
 	rl "github.com/lejeunel/vignette/entities/role"
 	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type RoleRepo struct {
-	ErrOnCreate   error
-	ErrOnDelete   error
-	ErrOnFind     error
-	ErrOnList     error
-	ErrOnExists   error
-	ErrOnUpdate   error
-	ExistingNames []string
-	ExistingRoles []rl.Role
-	Created       []rl.Role
-	IsAssigned_   bool
-	Return        rl.Role
-	ReturnList    []rl.Role
-	GotUpdatable  rl.UpdatableModel
+	ErrOnCreate error
+	ErrOnDelete error
+	ErrOnFind   error
+	ErrOnList   error
+	ErrOnExists error
+	ErrOnUpdate error
+	Roles       []rl.Role
 }
 
 func (r *RoleRepo) Create(role rl.Role) error {
@@ -28,7 +20,7 @@ func (r *RoleRepo) Create(role rl.Role) error {
 		return r.ErrOnCreate
 	}
 
-	r.Created = append(r.Created, role)
+	r.Roles = append(r.Roles, role)
 	return nil
 }
 
@@ -38,8 +30,10 @@ func (r *RoleRepo) Exists(name string) (*bool, error) {
 	}
 
 	exist := true
-	if slices.Contains(r.ExistingNames, name) {
-		return &exist, nil
+	for _, r := range r.Roles {
+		if r.Name == name {
+			return &exist, nil
+		}
 	}
 	exist = false
 	return &exist, nil
@@ -52,20 +46,11 @@ func (r *RoleRepo) Delete(string) error {
 	return nil
 }
 
-func (r *RoleRepo) IsAssigned(c string) (*bool, error) {
-	res := true
-	if r.IsAssigned_ {
-		return &res, nil
-	}
-	res = false
-	return &res, nil
-}
-
 func (r *RoleRepo) Find(name string) (*rl.Role, error) {
 	if r.ErrOnFind != nil {
 		return nil, r.ErrOnFind
 	}
-	for _, r := range r.ExistingRoles {
+	for _, r := range r.Roles {
 		if r.Name == name {
 			return &r, nil
 		}
@@ -78,13 +63,21 @@ func (r *RoleRepo) List() ([]rl.Role, error) {
 		return nil, r.ErrOnList
 	}
 
-	return r.ReturnList, nil
+	return r.Roles, nil
 }
 
 func (r *RoleRepo) Update(m rl.UpdatableModel) error {
 	if r.ErrOnUpdate != nil {
 		return r.ErrOnUpdate
 	}
-	r.GotUpdatable = m
+	for i, rl := range r.Roles {
+		if rl.Name == m.Name {
+			r.Roles[i].Name = m.NewName
+			if m.NewDescription != nil {
+				r.Roles[i].Description = m.NewDescription
+			}
+			r.Roles[i].Methods = m.NewMethods
+		}
+	}
 	return nil
 }

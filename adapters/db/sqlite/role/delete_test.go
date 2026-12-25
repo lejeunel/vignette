@@ -50,7 +50,7 @@ func TestRoleUsedByUser(t *testing.T) {
 	role, _ := CreateRole(roleRepo, "a-role")
 	user := usr.BaseUser{Id: "user@mail.com", Roles: []string{"a-role"}}
 	usrRepo.Create(user)
-	isPopulated, err := roleRepo.IsAssigned(role.Name)
+	isPopulated, err := usrRepo.RoleIsUsed(role.Name)
 	assert.NoError(t, err)
 	assert.True(t, *isPopulated)
 }

@@ -30,7 +30,7 @@ func TestUpdateRoleWithNameAlreadyTakenShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	currentRole := rl.NewRole(rl.NewRoleId(), "current-role")
 	existingRole := rl.NewRole(rl.NewRoleId(), "existing-role")
-	itr := New(&fk.RoleRepo{ExistingRoles: []rl.Role{existingRole, currentRole}})
+	itr := New(&fk.RoleRepo{Roles: []rl.Role{existingRole, currentRole}})
 	itr.Execute(t.Context(), Request{Name: currentRole.Name, NewName: existingRole.Name}, p)
 	assert.True(t, p.GotDuplicationErr)
 	assert.False(t, p.GotSuccess)
@@ -40,8 +40,8 @@ func TestHandleInternalError(t *testing.T) {
 	p := &FakePresenter{}
 	role := rl.NewRole(rl.NewRoleId(), "a-role")
 	itr := New(&fk.RoleRepo{
-		ExistingRoles: []rl.Role{role},
-		ErrOnUpdate:   e.ErrInternal,
+		Roles:       []rl.Role{role},
+		ErrOnUpdate: e.ErrInternal,
 	})
 	itr.Execute(t.Context(),
 		Request{Name: role.Name, NewName: role.Name}, p)
@@ -51,7 +51,7 @@ func TestHandleInternalError(t *testing.T) {
 func TestUpdateWithInvalidMethodShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	role := rl.NewRole(rl.NewRoleId(), "a-role")
-	itr := New(&fk.RoleRepo{ExistingRoles: []rl.Role{role}},
+	itr := New(&fk.RoleRepo{Roles: []rl.Role{role}},
 		WithAuth(&fk.Auth{ExistingMethods: []string{"a-method"}}))
 	itr.Execute(t.Context(),
 		Request{
@@ -65,7 +65,7 @@ func TestUpdateWithInvalidMethodShouldFail(t *testing.T) {
 func TestUpdateRole(t *testing.T) {
 	p := &FakePresenter{}
 	currentRole := rl.NewRole(rl.NewRoleId(), "a-role")
-	repo := &fk.RoleRepo{ExistingRoles: []rl.Role{currentRole}}
+	repo := &fk.RoleRepo{Roles: []rl.Role{currentRole}}
 	itr := New(repo, WithAuth(&fk.Auth{ExistingMethods: []string{"a-method"}}))
 	description := "updated-description"
 	req := Request{

@@ -12,7 +12,9 @@ import (
 
 func TestNotAuthorizedWhenRequiredMethodIsMissing(t *testing.T) {
 	role := rl.NewRole(rl.NewRoleId(), "a-role-with-no-method")
-	auth := New([]string{}, &fk.RoleRepo{Return: role})
+	repo := fk.RoleRepo{}
+	repo.Create(role)
+	auth := New([]string{}, &repo)
 	ctx := u.AppendUserToContext(t.Context(), u.User{})
 	group := "whatever"
 	err := auth.CreateCollection(ctx, &group)
@@ -25,7 +27,9 @@ func TestAuthorizedWhenRequiredRoleIsPresent(t *testing.T) {
 		"a-role-with-needed-method",
 		rl.WithMethods([]string{"CreateCollection"}),
 	)
-	auth := New([]string{}, &fk.RoleRepo{Return: role})
+	repo := fk.RoleRepo{}
+	repo.Create(role)
+	auth := New([]string{}, &repo)
 	group := g.NewGroup(g.NewGroupId(), "my-group")
 	ctx := u.AppendUserToContext(t.Context(),
 		u.NewUser("user@example.com", u.WithRoles([]rl.Role{role}),
@@ -37,7 +41,9 @@ func TestAuthorizedWhenRequiredRoleIsPresent(t *testing.T) {
 func TestNotAuthorizedWhenNotInGroup(t *testing.T) {
 	role := rl.NewRole(rl.NewRoleId(), "a-role", rl.WithMethods([]string{"CreateCollection"}))
 	user := u.NewUser("user@example.com", u.WithRoles([]rl.Role{role}))
-	auth := New([]string{}, &fk.RoleRepo{Return: role})
+	repo := fk.RoleRepo{}
+	repo.Create(role)
+	auth := New([]string{}, &repo)
 	ctx := u.AppendUserToContext(t.Context(), user)
 	group := "not-my-group"
 	err := auth.CreateCollection(ctx, &group)
@@ -47,7 +53,9 @@ func TestNotAuthorizedWhenNotInGroup(t *testing.T) {
 func TestAuthorizedWhenMemberOfGroup(t *testing.T) {
 	role := rl.NewRole(rl.NewRoleId(), "a-role", rl.WithMethods([]string{"CreateCollection"}))
 	group := g.NewGroup(g.NewGroupId(), "a-group")
-	auth := New([]string{}, &fk.RoleRepo{Return: role})
+	repo := fk.RoleRepo{}
+	repo.Create(role)
+	auth := New([]string{}, &repo)
 	user := u.NewUser("user@example.com", u.WithRoles([]rl.Role{role}),
 		u.WithGroups([]g.Group{group}))
 	ctx := u.AppendUserToContext(t.Context(), user)
@@ -58,7 +66,9 @@ func TestAuthorizedWhenMemberOfGroup(t *testing.T) {
 
 func TestAdminDoesNotNeedRoleNorGroup(t *testing.T) {
 	role := rl.NewRole(rl.NewRoleId(), "admin", rl.WithMethods([]string{"*"}))
-	auth := New([]string{}, &fk.RoleRepo{Return: role})
+	repo := fk.RoleRepo{}
+	repo.Create(role)
+	auth := New([]string{}, &repo)
 	user := u.NewUser("admin@example.com", u.WithRoles([]rl.Role{role}))
 	ctx := u.AppendUserToContext(t.Context(), user)
 	group := "a-group-i-am-not-member-of"

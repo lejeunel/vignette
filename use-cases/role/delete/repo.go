@@ -1,7 +1,10 @@
 package delete
 
-type Repo interface {
+type RoleRepo interface {
 	Delete(string) error
 	Exists(string) (*bool, error)
-	IsAssigned(string) (*bool, error)
+}
+
+type UserRepo interface {
+	RoleIsUsed(string) (*bool, error)
 }

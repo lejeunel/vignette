@@ -330,6 +330,26 @@ func (r UserRepo) CountAdmins() (int64, error) {
 	return count, nil
 }
 
+func (r UserRepo) RoleIsUsed(name string) (*bool, error) {
+	var count int64
+
+	var isUsed bool
+	var query string
+	var err error
+	query = "SELECT COUNT(*) FROM users_roles WHERE role_id=(SELECT id FROM roles WHERE name=$1)"
+	err = r.Db.QueryRow(query, name).Scan(&count)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"checking whether role is assigned to user: %v: %w",
+			err,
+			e.ErrInternal,
+		)
+	}
+	isUsed = count > 0
+
+	return &isUsed, nil
+}
+
 func NewUserRepo(db *sqlx.DB) UserRepo {
 	return UserRepo{Db: db}
 }

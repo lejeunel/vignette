@@ -188,6 +188,17 @@ func (r *UserRepo) CountAdmins() (int64, error) {
 	return int64(count), nil
 }
 
+func (r *UserRepo) RoleIsUsed(role string) (*bool, error) {
+	isUsed := true
+	for _, u := range r.Users {
+		if slices.Contains(u.Roles, role) {
+			return &isUsed, nil
+		}
+	}
+	isUsed = false
+	return &isUsed, nil
+}
+
 func NewUserRepo() UserRepo {
 	return UserRepo{ForgotPasswordStates: make(map[string]usr.ForgotPasswordState)}
 }

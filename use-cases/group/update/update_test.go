@@ -29,7 +29,7 @@ func TestUpdateNonExistingGroupShouldFail(t *testing.T) {
 func TestUpdateGroup(t *testing.T) {
 	group := g.NewGroup(g.NewGroupId(), "a-group")
 	p := &FakePresenter{}
-	repo := &fk.GroupRepo{Existing: []g.Group{group}}
+	repo := &fk.GroupRepo{Groups: []g.Group{group}}
 	itr := New(repo)
 	description := "updated-description"
 	req := Request{
@@ -46,7 +46,7 @@ func TestUpdateGroupWithNameAlreadyTakenShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	group := g.NewGroup(g.NewGroupId(), "a-group")
 	anotherGroup := g.NewGroup(g.NewGroupId(), "another-group")
-	itr := New(&fk.GroupRepo{Existing: []g.Group{group, anotherGroup}})
+	itr := New(&fk.GroupRepo{Groups: []g.Group{group, anotherGroup}})
 	itr.Execute(t.Context(), Request{Name: group.Name, NewName: anotherGroup.Name}, p)
 	assert.True(t, p.GotDuplicationErr)
 	assert.False(t, p.GotSuccess)
@@ -55,7 +55,7 @@ func TestUpdateGroupWithNameAlreadyTakenShouldFail(t *testing.T) {
 func TestUpdateGroupWithUnchangedNameShouldSucceed(t *testing.T) {
 	p := &FakePresenter{}
 	group := g.NewGroup(g.NewGroupId(), "a-group")
-	itr := New(&fk.GroupRepo{Existing: []g.Group{group}})
+	itr := New(&fk.GroupRepo{Groups: []g.Group{group}})
 	itr.Execute(t.Context(), Request{Name: group.Name, NewName: group.Name}, p)
 	assert.True(t, p.GotSuccess)
 }
@@ -64,7 +64,7 @@ func TestHandleInternalError(t *testing.T) {
 	p := &FakePresenter{}
 	group := g.NewGroup(g.NewGroupId(), "a-group")
 	itr := New(&fk.GroupRepo{
-		Existing:    []g.Group{group},
+		Groups:      []g.Group{group},
 		ErrOnUpdate: e.ErrInternal,
 	})
 	itr.Execute(t.Context(),

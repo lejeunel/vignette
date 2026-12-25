@@ -81,7 +81,7 @@ func TestUpdateCollectionGroup(t *testing.T) {
 	clcRepo := &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	itr := New(
 		clcRepo,
-		&fk.GroupRepo{Existing: []g.Group{currentGroup, newGroup}},
+		&fk.GroupRepo{Groups: []g.Group{currentGroup, newGroup}},
 		&fk.ProfileRepo{},
 	)
 	itr.Execute(

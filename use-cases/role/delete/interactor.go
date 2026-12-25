@@ -9,7 +9,8 @@ import (
 )
 
 type Interactor struct {
-	Repo
+	RoleRepo
+	UserRepo
 	Auth
 }
 
@@ -19,17 +20,17 @@ func (i *Interactor) Execute(ctx context.Context, name string, out OutputPort) {
 		out.Error(fmt.Errorf("%w: %w", errCtx, e.ErrAuthorization))
 		return
 	}
-
 	if err := i.ensureExists(name); err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
 	}
+
 	if err := i.ensureDeletable(name); err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
 	}
 
-	if err := i.Repo.Delete(name); err != nil {
+	if err := i.RoleRepo.Delete(name); err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
 	}
@@ -38,7 +39,7 @@ func (i *Interactor) Execute(ctx context.Context, name string, out OutputPort) {
 
 func (i *Interactor) ensureDeletable(name string) error {
 	errCtx := fmt.Errorf("ensuring role with name %v is not assigned to any user", name)
-	isAssigned, err := i.Repo.IsAssigned(name)
+	isAssigned, err := i.UserRepo.RoleIsUsed(name)
 	if err != nil {
 		return fmt.Errorf("%w: %w", errCtx, e.ErrInternal)
 	}
@@ -50,7 +51,7 @@ func (i *Interactor) ensureDeletable(name string) error {
 
 func (i *Interactor) ensureExists(name string) error {
 	errCtx := fmt.Errorf("checking whether role with name %v exists", name)
-	exists, err := i.Repo.Exists(name)
+	exists, err := i.RoleRepo.Exists(name)
 	if err != nil {
 		return fmt.Errorf("%w: %w", errCtx, e.ErrInternal)
 	}
@@ -68,10 +69,11 @@ func WithAuth(a Auth) Option {
 	}
 }
 
-func New(r Repo, opts ...Option) Interactor {
+func New(r RoleRepo, u UserRepo, opts ...Option) Interactor {
 	i := &Interactor{
-		Repo: r,
-		Auth: auth.NewVoidAuth(),
+		RoleRepo: r,
+		UserRepo: u,
+		Auth:     auth.NewVoidAuth(),
 	}
 	for _, opt := range opts {
 		opt(i)

@@ -19,8 +19,8 @@ func TestFindUser(t *testing.T) {
 	repo.Create(user.ToBase())
 	store := UserStore{
 		&repo,
-		&fk.GroupRepo{Existing: groups},
-		&fk.RoleRepo{ExistingRoles: roles},
+		&fk.GroupRepo{Groups: groups},
+		&fk.RoleRepo{Roles: roles},
 	}
 
 	r, err := store.Find(user.Id)

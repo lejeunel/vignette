@@ -11,15 +11,14 @@ type GroupRepo struct {
 	ErrOnFind                 error
 	ErrOnList                 error
 	ErrOnUpdate               error
-	Existing                  []grp.Group
-	GotUpdate                 grp.UpdateModel
+	Groups                    []grp.Group
 }
 
 func (r *GroupRepo) Find(name string) (*grp.Group, error) {
 	if r.ErrOnFind != nil {
 		return nil, r.ErrOnFind
 	}
-	for _, g := range r.Existing {
+	for _, g := range r.Groups {
 		if g.Name == name {
 			return &g, nil
 		}
@@ -28,12 +27,17 @@ func (r *GroupRepo) Find(name string) (*grp.Group, error) {
 	return nil, e.ErrNotFound
 }
 
+func (r *GroupRepo) Create(group grp.Group) error {
+	r.Groups = append(r.Groups, group)
+	return nil
+}
+
 func (r *GroupRepo) Exists(name string) (*bool, error) {
 	if r.ErrOnExists != nil {
 		return nil, r.ErrOnExists
 	}
 	exists := false
-	for _, g := range r.Existing {
+	for _, g := range r.Groups {
 		if g.Name == name {
 			exists = true
 			return &exists, nil
@@ -47,13 +51,18 @@ func (r *GroupRepo) List() ([]grp.Group, error) {
 		return nil, r.ErrOnList
 	}
 
-	return r.Existing, nil
+	return r.Groups, nil
 }
 
 func (r *GroupRepo) Update(m grp.UpdateModel) error {
 	if r.ErrOnUpdate != nil {
 		return r.ErrOnUpdate
 	}
-	r.GotUpdate = m
+	for i, g := range r.Groups {
+		if g.Name == m.Name {
+			r.Groups[i].Name = m.NewName
+			r.Groups[i].Description = m.NewDescription
+		}
+	}
 	return nil
 }

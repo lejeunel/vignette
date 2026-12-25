@@ -21,7 +21,8 @@ func Setup() (Interactor, FakePresenter) {
 
 func TestNoopIfAdminRoleExists(t *testing.T) {
 	itr, presenter := Setup()
-	roleRepo := &fk.RoleRepo{ExistingNames: []string{"admin"}}
+	roleRepo := &fk.RoleRepo{}
+	roleRepo.Create(r.NewRole(r.NewRoleId(), "admin"))
 	itr.RoleRepo = roleRepo
 	itr.Execute(t.Context(), Request{}, &presenter)
 	assert.True(t, presenter.GotSuccess)
@@ -33,8 +34,10 @@ func TestShouldCreateDefaultRoles(t *testing.T) {
 	itr, presenter := Setup()
 	itr.RoleRepo = roleRepo
 	itr.Execute(t.Context(), Request{}, &presenter)
-	assert.NotNil(t, roleRepo.Created)
-	assert.Equal(t, len(r.DefaultRoleNames), len(roleRepo.Created))
+	for _, dr := range r.DefaultRoleNames {
+		_, err := roleRepo.Find(dr.Name)
+		assert.NoError(t, err)
+	}
 }
 
 func TestInvalidPassword(t *testing.T) {

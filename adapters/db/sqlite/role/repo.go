@@ -113,26 +113,6 @@ func (r RoleRepo) Update(m ro.UpdatableModel) error {
 	return nil
 }
 
-func (r RoleRepo) IsAssigned(name string) (*bool, error) {
-	var count int64
-
-	var isUsed bool
-	var query string
-	var err error
-	query = "SELECT COUNT(*) FROM users_roles WHERE role_id=(SELECT id FROM roles WHERE name=$1)"
-	err = r.Db.QueryRow(query, name).Scan(&count)
-	if err != nil {
-		return nil, fmt.Errorf(
-			"checking whether role is assigned to user: %v: %w",
-			err,
-			e.ErrInternal,
-		)
-	}
-	isUsed = count > 0
-
-	return &isUsed, nil
-}
-
 func (r RoleRepo) List() ([]ro.Role, error) {
 	q := r.baseQuery()
 	sql, args, err := q.ToSql()

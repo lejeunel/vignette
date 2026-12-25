@@ -3,6 +3,7 @@ package create
 import (
 	"testing"
 
+	rl "github.com/lejeunel/vignette/entities/role"
 	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
@@ -19,7 +20,9 @@ func TestHandleAuthError(t *testing.T) {
 func TestCreateRoleWithDuplicateNameShouldFail(t *testing.T) {
 	name := "my-role"
 	p := &FakePresenter{}
-	itr := New(&fk.RoleRepo{ExistingNames: []string{name}}, &fk.Auth{})
+	repo := fk.RoleRepo{}
+	repo.Create(rl.NewRole(rl.NewRoleId(), name))
+	itr := New(&repo, &fk.Auth{})
 	itr.Execute(t.Context(), Request{Name: name}, p)
 	assert.True(t, p.GotDuplicationErr)
 	assert.False(t, p.GotSuccess)
@@ -48,9 +51,12 @@ func TestCreate(t *testing.T) {
 	itr := New(repo, &fk.Auth{ExistingMethods: []string{"a-method"}})
 	methods := []string{"a-method"}
 	description := "a-description"
-	req := Request{Name: "a-role", Description: &description, Methods: methods}
+	name := "a-role"
+	req := Request{Name: name, Description: &description, Methods: methods}
 	itr.Execute(t.Context(), req, p)
-	assert.Equal(t, repo.Created[0].Name, req.Name)
-	assert.Equal(t, repo.Created[0].Description, req.Description)
-	assert.Equal(t, repo.Created[0].Methods, req.Methods)
+	r, err := repo.Find(name)
+	assert.NoError(t, err)
+	assert.Equal(t, req.Name, r.Name)
+	assert.Equal(t, req.Description, r.Description)
+	assert.Equal(t, req.Methods, r.Methods)
 }

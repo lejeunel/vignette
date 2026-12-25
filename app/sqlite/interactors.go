@@ -91,7 +91,7 @@ func BuildInteractors(
 			auth,
 		),
 		Group: NewGroupInteractors(infra.GroupRepo, auth),
-		Role:  NewRoleInteractors(infra.RoleRepo, auth),
+		Role:  NewRoleInteractors(infra.RoleRepo, infra.UserRepo, auth),
 		Bootstrap: NewBootstrapInteractor(
 			infra.UserRepo,
 			infra.RoleRepo,
