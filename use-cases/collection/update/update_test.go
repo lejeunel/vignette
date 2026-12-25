@@ -89,8 +89,9 @@ func TestUpdateCollectionGroup(t *testing.T) {
 		Request{Name: collection.Name, NewName: collection.Name, NewGroup: &newGroup.Name},
 		p,
 	)
-	assert.NotNil(t, clcRepo.GotUpdateModel.NewGroup)
-	assert.Equal(t, newGroup.Name, *clcRepo.GotUpdateModel.NewGroup)
+	r, _ := clcRepo.Find(collection.Name)
+	assert.NotNil(t, r.Group)
+	assert.Equal(t, newGroup.Name, *r.Group)
 	assert.True(t, p.GotSuccess)
 }
 
@@ -112,7 +113,9 @@ func TestUpdateCollectionProfile(t *testing.T) {
 		Request{Name: collection.Name, NewName: newName, NewProfile: &newProfile.Name},
 		p,
 	)
-	assert.NotNil(t, clcRepo.GotUpdateModel.NewProfile)
-	assert.Equal(t, newProfile.Name, *clcRepo.GotUpdateModel.NewProfile)
 	assert.True(t, p.GotSuccess)
+	r, err := clcRepo.Find(newName)
+	assert.NoError(t, err)
+	assert.NotNil(t, r.Profile)
+	assert.Equal(t, newProfile.Name, *r.Profile)
 }

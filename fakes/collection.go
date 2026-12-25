@@ -17,8 +17,6 @@ type CollectionRepo struct {
 	ErrOnGetGroup   error
 	ErrOnGetProfile error
 	Collections     []clc.Collection
-	IsPopulated_    bool
-	GotUpdateModel  clc.UpdateModel
 }
 
 func (r *CollectionRepo) Create(c clc.Collection) error {
@@ -62,15 +60,6 @@ func (r *CollectionRepo) Delete(string) error {
 	return nil
 }
 
-func (r *CollectionRepo) IsPopulated(c string) (*bool, error) {
-	res := true
-	if r.IsPopulated_ {
-		return &res, nil
-	}
-	res = false
-	return &res, nil
-}
-
 func (r *CollectionRepo) Count() (*int64, error) {
 	if r.ErrOnCount != nil {
 		return nil, r.ErrOnCount
@@ -98,7 +87,21 @@ func (r *CollectionRepo) Update(m clc.UpdateModel) error {
 	if r.ErrOnUpdate != nil {
 		return r.ErrOnUpdate
 	}
-	r.GotUpdateModel = m
+	for i, c := range r.Collections {
+		if c.Name == m.Name {
+			r.Collections[i].Name = m.NewName
+		}
+		if m.NewDescription != nil {
+			r.Collections[i].Description = m.NewDescription
+		}
+		if m.NewGroup != nil {
+			r.Collections[i].Group = m.NewGroup
+		}
+		if m.NewProfile != nil {
+			r.Collections[i].Profile = m.NewProfile
+		}
+
+	}
 	return nil
 }
 

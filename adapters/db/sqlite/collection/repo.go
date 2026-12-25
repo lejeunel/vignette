@@ -145,24 +145,6 @@ func (r CollectionRepo) Delete(name string) error {
 	return nil
 }
 
-func (r CollectionRepo) IsPopulated(name string) (*bool, error) {
-	var count int64
-
-	var query string
-	var err error
-	query = "SELECT COUNT(*) FROM images_collections WHERE collection_id=(SELECT id FROM collections WHERE name=$1)"
-	err = r.Db.QueryRow(query, name).Scan(&count)
-	if err != nil {
-		return nil, fmt.Errorf(
-			"checking whether collection is populated: %v: %w",
-			err,
-			e.ErrInternal,
-		)
-	}
-	isPopulated := count > 0
-	return &isPopulated, nil
-}
-
 func (r CollectionRepo) Count() (*int64, error) {
 	var count int64
 

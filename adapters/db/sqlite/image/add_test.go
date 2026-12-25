@@ -49,26 +49,6 @@ func TestInternalErrOnCreateShouldFail(t *testing.T) {
 	assert.ErrorIs(t, err, e.ErrInternal)
 }
 
-func TestInternalErrOnIsCollectionPopulatedShouldFail(t *testing.T) {
-	db := s.NewInMemory()
-	imRepo, clcRepo, _ := SetupAdd(db)
-	collectionName := "a-collection"
-	AddToCollection(imRepo, clcRepo, collectionName, "the-hash")
-	db.Close()
-	_, err := clcRepo.IsPopulated(collectionName)
-	assert.ErrorIs(t, err, e.ErrInternal)
-}
-
-func TestIsCollectionPopulated(t *testing.T) {
-	db := s.NewInMemory()
-	imRepo, clcRepo, _ := SetupAdd(db)
-	collectionName := "a-collection"
-	AddToCollection(imRepo, clcRepo, collectionName, "the-hash")
-	isPopulated, err := clcRepo.IsPopulated(collectionName)
-	assert.NoError(t, err)
-	assert.True(t, *isPopulated)
-}
-
 func TestCreatedAt(t *testing.T) {
 	db := s.NewInMemory()
 	imRepo, clcRepo, _ := SetupAdd(db)
