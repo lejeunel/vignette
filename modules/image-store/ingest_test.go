@@ -68,8 +68,12 @@ func TestAddImageDuplicateHashShouldFail(t *testing.T) {
 	repos := NewTestingRepos()
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
-	repos.ImageRepo = &fk.ImageRepo{HashAlreadyExists: true}
+	existingHash := []byte("the-hash")
+	repos.ImageRepo = &fk.ImageRepo{
+		ImagesInfo: []im.ImageInfo{{Id: im.NewImageId(), Hash: existingHash}},
+	}
 	ing := newTestingIngestStore(repos)
+	ing.NewHasher = func() hash.Hash { return &fk.Hasher{Sum_: existingHash} }
 	_, err := ing.Ingest(IngestRequest{Reader: &fk.ImageReader{}, Collection: collection.Name})
 	assert.ErrorIs(t, err, e.ErrDuplicate)
 }
@@ -217,7 +221,7 @@ func TestInternalErrOnAddImageShouldFail(t *testing.T) {
 	assert.ErrorIs(t, err, e.ErrInternal)
 }
 
-func TestAddImageWithHash(t *testing.T) {
+func TestAddRawImage(t *testing.T) {
 	repos := NewTestingRepos()
 	imageRepo := &fk.ImageRepo{}
 	repos.ImageRepo = imageRepo
@@ -227,8 +231,10 @@ func TestAddImageWithHash(t *testing.T) {
 	ing := newTestingIngestStore(repos)
 	wantHash := []byte("the-hash")
 	ing.NewHasher = func() hash.Hash { return &fk.Hasher{Sum_: wantHash} }
-	ing.Ingest(IngestRequest{Collection: collection.Name, Reader: &fk.ImageReader{}})
-	assert.True(t, bytes.Equal(imageRepo.GotHash, wantHash))
+	r, _ := ing.Ingest(IngestRequest{Collection: collection.Name, Reader: &fk.ImageReader{}})
+	info, err := imageRepo.GetInfo(r.ImageId)
+	assert.NoError(t, err)
+	assert.True(t, bytes.Equal(wantHash, info.Hash))
 }
 
 func TestAddImageLabel(t *testing.T) {
@@ -284,8 +290,11 @@ func TestShouldAddMIMEType(t *testing.T) {
 	ing := newTestingIngestStore(repos)
 	specs := im.Specs{MIMEType: "image/jpeg"}
 	ing.SpecsDetector = &fk.SpecsDetector{Return: specs}
-	ing.Ingest(IngestRequest{Collection: collection.Name, Reader: &fk.ImageReader{}})
-	assert.Equal(t, specs.MIMEType, imageRepo.GotSpecs.MIMEType)
+	r, err := ing.Ingest(IngestRequest{Collection: collection.Name, Reader: &fk.ImageReader{}})
+	assert.NoError(t, err)
+	info, err := imageRepo.GetInfo(r.ImageId)
+	assert.NoError(t, err)
+	assert.Equal(t, specs.MIMEType, info.MIMEType)
 }
 
 func TestCollectionWithoutGroup(t *testing.T) {
@@ -310,8 +319,11 @@ func TestShouldStoreIngestionTime(t *testing.T) {
 	now := time.Now()
 	ing.Clock = clockwork.NewFakeClockAt(now)
 	ing.SpecsDetector = &fk.SpecsDetector{Return: specs}
-	ing.Ingest(IngestRequest{Collection: collection.Name, Reader: &fk.ImageReader{}})
-	assert.Equal(t, now, imRepo.GotSpecs.IngestedAt)
+	r, err := ing.Ingest(IngestRequest{Collection: collection.Name, Reader: &fk.ImageReader{}})
+	assert.NoError(t, err)
+	info, err := imRepo.GetInfo(r.ImageId)
+	assert.NoError(t, err)
+	assert.Equal(t, now, info.IngestedAt)
 }
 
 func TestHandleInvalidSpecsError(t *testing.T) {

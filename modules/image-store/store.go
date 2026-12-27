@@ -145,9 +145,9 @@ func (s ImageStore) Find(id im.ImageId, collectionName clc.CollectionName) (*im.
 		return nil, fmt.Errorf("fetching polygons: %w", err)
 	}
 
-	specs, err := s.ImageRepo.GetSpecs(id)
+	info, err := s.ImageRepo.GetInfo(id)
 	if err != nil {
-		return nil, fmt.Errorf("fetching image specs: %w", err)
+		return nil, fmt.Errorf("fetching image info: %w", err)
 	}
 
 	meta, err := s.MetaRepo.List(collectionName, id)
@@ -161,7 +161,7 @@ func (s ImageStore) Find(id im.ImageId, collectionName clc.CollectionName) (*im.
 		Labels:        labels,
 		BoundingBoxes: boxes,
 		Polygons:      polygons,
-		Specs:         *specs,
+		Specs:         info.Specs,
 		Meta:          meta,
 	}
 	image.Opener = s.opener(image.Filename())
@@ -220,11 +220,11 @@ func (s ImageStore) PaginateCollection(
 }
 
 func (s ImageStore) DeleteAsset(id im.ImageId) error {
-	specs, err := s.ImageRepo.GetSpecs(id)
+	info, err := s.ImageRepo.GetInfo(id)
 	if err != nil {
-		return fmt.Errorf("fetching image specs")
+		return fmt.Errorf("fetching image info: %w", err)
 	}
-	return s.FileStore.Delete(fmt.Sprintf("%v.%v", id, strings.Split(specs.MIMEType, "/")[1]))
+	return s.FileStore.Delete(fmt.Sprintf("%v.%v", id, strings.Split(info.MIMEType, "/")[1]))
 }
 
 func (s ImageStore) Delete(id im.ImageId, collection clc.CollectionName) error {
@@ -345,11 +345,11 @@ func (s ImageStore) Slice(
 }
 
 func (s ImageStore) Exists(id im.ImageId) (*bool, error) {
-	specs, err := s.ImageRepo.GetSpecs(id)
+	info, err := s.ImageRepo.GetInfo(id)
 	if err != nil {
-		return nil, fmt.Errorf("fetching image specs: %w", err)
+		return nil, fmt.Errorf("fetching image info: %w", err)
 	}
-	result, err := s.FileStore.Exists(im.MakeImageFileName(id, specs.MIMEType))
+	result, err := s.FileStore.Exists(im.MakeImageFileName(id, info.MIMEType))
 	if err != nil {
 		return nil, fmt.Errorf("checking image file: %w", err)
 	}

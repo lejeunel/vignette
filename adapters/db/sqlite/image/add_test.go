@@ -17,7 +17,7 @@ func TestAddSpecs(t *testing.T) {
 
 	specs := im.Specs{MIMEType: "the-mimetype", Width: 15, Height: 10}
 	imRepo.AddImage(id, nil, specs)
-	r, err := imRepo.GetSpecs(id)
+	r, err := imRepo.GetInfo(id)
 	assert.NoError(t, err)
 	assert.Equal(t, r.MIMEType, specs.MIMEType)
 }
@@ -59,7 +59,7 @@ func TestCreatedAt(t *testing.T) {
 	imageId := im.NewImageId()
 	err := imRepo.AddImage(imageId, nil, im.Specs{IngestedAt: now})
 	assert.NoError(t, err)
-	specs, err := imRepo.GetSpecs(imageId)
+	info, err := imRepo.GetInfo(imageId)
 	assert.NoError(t, err)
-	assert.True(t, now.Equal(specs.IngestedAt))
+	assert.True(t, now.Equal(info.IngestedAt))
 }

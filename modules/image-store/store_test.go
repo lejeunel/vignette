@@ -34,7 +34,7 @@ func SetupRepos(image im.Image) Repos {
 	annotationRepo := fk.NewAnnotationRepo()
 	return Repos{
 		&fk.ImageRepo{
-			ReturnSpecs: &image.Specs,
+			ImagesInfo: []im.ImageInfo{{Id: image.Id, Specs: image.Specs}},
 			Images: []im.BaseImage{
 				{Id: image.Id, Collection: image.Collection.Name},
 			},
@@ -78,8 +78,10 @@ func SetupCopy() (ImageStore, clc.Collection, im.Image, clc.Collection, *fk.Imag
 	imageLabel.Time = &now
 	image.AddLabel(imageLabel)
 	imrepo := fk.ImageRepo{
-		Images:      []im.BaseImage{{Id: image.Id, Collection: srcCollection.Name}},
-		ReturnSpecs: &im.Specs{MIMEType: "image/jpeg"},
+		Images: []im.BaseImage{{Id: image.Id, Collection: srcCollection.Name}},
+		ImagesInfo: []im.ImageInfo{
+			{Id: image.Id, Specs: im.Specs{MIMEType: "image/jpeg"}},
+		},
 	}
 	anrepo := fk.NewAnnotationRepo()
 	anrepo.AddImageLabel(image.Id, srcCollection.Name, image.Labels[0])
@@ -248,8 +250,11 @@ func TestPaginateCollection(t *testing.T) {
 func TestExistsOnMissingFileShouldReturnFalse(t *testing.T) {
 	store, _, _, _ := Setup()
 	store.FileStore = &fk.FileStore{Missing: true}
-	store.ImageRepo = &fk.ImageRepo{ReturnSpecs: &im.Specs{MIMEType: "image/jpeg"}}
-	exists, err := store.Exists(im.NewImageId())
+	id := im.NewImageId()
+	store.ImageRepo = &fk.ImageRepo{ImagesInfo: []im.ImageInfo{
+		{Id: id, Specs: im.Specs{MIMEType: "image/jpeg"}},
+	}}
+	exists, err := store.Exists(id)
 	assert.NoError(t, err)
 	assert.False(t, *exists)
 }
@@ -257,16 +262,22 @@ func TestExistsOnMissingFileShouldReturnFalse(t *testing.T) {
 func TestExistsOnFileStoreErrorShouldFail(t *testing.T) {
 	store, _, _, _ := Setup()
 	store.FileStore = &fk.FileStore{ErrOnExists: e.ErrInternal}
-	store.ImageRepo = &fk.ImageRepo{ReturnSpecs: &im.Specs{MIMEType: "image/jpeg"}}
-	_, err := store.Exists(im.NewImageId())
+	id := im.NewImageId()
+	store.ImageRepo = &fk.ImageRepo{ImagesInfo: []im.ImageInfo{
+		{Id: id, Specs: im.Specs{MIMEType: "image/jpeg"}},
+	}}
+	_, err := store.Exists(id)
 	assert.ErrorIs(t, err, e.ErrInternal)
 }
 
 func TestExistsOnExistingFileShouldReturnTrue(t *testing.T) {
 	store, _, _, _ := Setup()
 	store.FileStore = &fk.FileStore{}
-	store.ImageRepo = &fk.ImageRepo{ReturnSpecs: &im.Specs{MIMEType: "image/jpeg"}}
-	exists, err := store.Exists(im.NewImageId())
+	id := im.NewImageId()
+	store.ImageRepo = &fk.ImageRepo{ImagesInfo: []im.ImageInfo{
+		{Id: id, Specs: im.Specs{MIMEType: "image/jpeg"}},
+	}}
+	exists, err := store.Exists(id)
 	assert.NoError(t, err)
 	assert.True(t, *exists)
 }

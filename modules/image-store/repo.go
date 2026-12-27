@@ -27,7 +27,7 @@ type CollectionRepo interface {
 }
 
 type ImageRepo interface {
-	GetSpecs(im.ImageId) (*im.Specs, error)
+	GetInfo(im.ImageId) (*im.ImageInfo, error)
 	ImageExistsInCollection(im.ImageId, clc.CollectionName) (bool, error)
 	RemoveImageFromCollection(im.ImageId, clc.CollectionName) error
 	IsUsed(im.ImageId) (*bool, error)

@@ -13,9 +13,11 @@ import (
 	e "github.com/lejeunel/vignette/shared/errors"
 )
 
-type RawImage struct {
-	Data []byte
-	Hash string
+type Specs struct {
+	MIMEType   string
+	Width      int
+	Height     int
+	IngestedAt time.Time
 }
 
 type AdjacentImages struct {
@@ -27,12 +29,10 @@ type BaseImage struct {
 	Id         ImageId
 	Collection string
 }
-
-type Specs struct {
-	MIMEType   string
-	Width      int
-	Height     int
-	IngestedAt time.Time
+type ImageInfo struct {
+	Id ImageId
+	Specs
+	Hash []byte
 }
 
 type Image struct {

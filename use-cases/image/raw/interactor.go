@@ -17,7 +17,7 @@ type FileGetter interface {
 }
 
 type Repo interface {
-	GetSpecs(im.ImageId) (*im.Specs, error)
+	GetInfo(im.ImageId) (*im.ImageInfo, error)
 }
 
 type Interactor struct {
@@ -36,18 +36,18 @@ func (i Interactor) Execute(id string, out OutputPort) {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
 	}
-	specs, err := i.Repo.GetSpecs(imageId)
+	info, err := i.Repo.GetInfo(imageId)
 	if err != nil {
 		out.Error(fmt.Errorf("%v: fetching image specifications: %w", errCtx, err))
 		return
 	}
 	reader, err := i.FileGetter.Get(
-		fmt.Sprintf("%v.%v", imageId.String(), strings.Split(specs.MIMEType, "/")[1]),
+		fmt.Sprintf("%v.%v", imageId.String(), strings.Split(info.MIMEType, "/")[1]),
 	)
 	if err != nil {
 		out.Error(fmt.Errorf("%v: fetching raw-data: %w", errCtx, err))
 		return
 	}
 
-	out.SuccessReadRawImage(Response{ReadCloser: reader, Specs: *specs})
+	out.SuccessReadRawImage(Response{ReadCloser: reader, Specs: info.Specs})
 }

@@ -44,11 +44,12 @@ type AdjacencyRow struct {
 	NextCollection *clc.CollectionName `db:"next_collection"`
 }
 
-type SpecsRow struct {
+type InfoRow struct {
 	MIMEType   string    `db:"mimetype"`
 	Width      int       `db:"width"`
 	Height     int       `db:"height"`
 	IngestedAt time.Time `db:"ingested_at"`
+	Hash       string    `db:"hash"`
 }
 
 func (r ImageRepo) AddToCollection(imageId im.ImageId, collection clc.CollectionName) error {
@@ -273,12 +274,12 @@ func (r ImageRepo) ImageExists(imageId im.ImageId) (bool, error) {
 	return count > 0, nil
 }
 
-func (r ImageRepo) GetSpecs(imageId im.ImageId) (*im.Specs, error) {
-	errCtx := "finding image specification"
-	var row SpecsRow
+func (r ImageRepo) GetInfo(imageId im.ImageId) (*im.ImageInfo, error) {
+	errCtx := "finding image info"
+	var row InfoRow
 	err := r.Db.Get(
 		&row,
-		"SELECT mimetype,width,height,ingested_at FROM images WHERE id = $1",
+		"SELECT mimetype,width,height,ingested_at,hash FROM images WHERE id = $1",
 		imageId,
 	)
 	if err != nil {
@@ -289,12 +290,17 @@ func (r ImageRepo) GetSpecs(imageId im.ImageId) (*im.Specs, error) {
 			return nil, fmt.Errorf("%v: %v: %w", errCtx, err, e.ErrInternal)
 		}
 	}
-	return &im.Specs{
+	specs := im.Specs{
 		MIMEType:   row.MIMEType,
 		Width:      row.Width,
 		Height:     row.Height,
 		IngestedAt: row.IngestedAt,
-	}, nil
+	}
+	hash, err := hex.DecodeString(row.Hash)
+	if err != nil {
+		return nil, fmt.Errorf("%v: %v: %w", errCtx, err, e.ErrInternal)
+	}
+	return &im.ImageInfo{Id: imageId, Specs: specs, Hash: hash}, nil
 }
 
 func (r ImageRepo) AddImage(imageId im.ImageId, hash []byte, specs im.Specs) error {

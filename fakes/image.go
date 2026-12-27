@@ -1,21 +1,22 @@
 package fake
 
 import (
+	"bytes"
 	"iter"
 	"slices"
 
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
+	e "github.com/lejeunel/vignette/shared/errors"
 	pa "github.com/lejeunel/vignette/shared/pagination"
 	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
 type ImageRepo struct {
-	RemovedImageIdFromCollection *im.ImageId
 	ErrOnRemoveImage             error
 	ErrOnImageExistsInCollection error
 	ErrOnImageExists             error
-	ErrOnGetSpecs                error
+	ErrOnGetInfo                 error
 	ErrOnAddToCollection         error
 	ErrOnSlice                   error
 	ErrOnAddImage                error
@@ -26,20 +27,13 @@ type ImageRepo struct {
 	ErrOnIterateIDs              error
 	ErrOnIsUsed                  error
 	ErrOnGetAdjacent             error
-	AddedImageId                 im.ImageId
-	AddedIntoCollection          *clc.CollectionName
-	IsUsed_                      bool
 	GotFilters                   im.FilterStr
 	GotPagination                pa.PaginationParams
 	GotOrdering                  im.OrderStr
-	GotHash                      []byte
-	GotSpecs                     im.Specs
-	ReturnSpecs                  *im.Specs
-	NumDeletedImages             int
-	HashAlreadyExists            bool
 	Count_                       int64
 	IterateIDs_                  []im.ImageId
 	Images                       []im.BaseImage
+	ImagesInfo                   []im.ImageInfo
 	Adjacent                     im.AdjacentImages
 	ImageMissing                 bool
 }
@@ -51,7 +45,9 @@ func (r *ImageRepo) RemoveImageFromCollection(
 	if r.ErrOnRemoveImage != nil {
 		return r.ErrOnRemoveImage
 	}
-	r.RemovedImageIdFromCollection = &imageId
+	r.Images = slices.DeleteFunc(r.Images, func(img im.BaseImage) bool {
+		return img.Id == imageId && img.Collection == collection
+	})
 	return nil
 }
 
@@ -117,16 +113,17 @@ func (r *ImageRepo) AddImage(imageId im.ImageId, hash []byte, specs im.Specs) er
 	if r.ErrOnAddImage != nil {
 		return r.ErrOnAddImage
 	}
-	r.GotHash = hash
-	r.GotSpecs = specs
+	r.ImagesInfo = append(r.ImagesInfo, im.ImageInfo{Id: imageId, Specs: specs, Hash: hash})
 	return nil
 }
 
-func (r *ImageRepo) Delete(im.ImageId) error {
+func (r *ImageRepo) Delete(id im.ImageId) error {
 	if r.ErrOnDeleteImage != nil {
 		return r.ErrOnDeleteImage
 	}
-	r.NumDeletedImages += 1
+	r.ImagesInfo = slices.DeleteFunc(r.ImagesInfo, func(info im.ImageInfo) bool {
+		return info.Id == id
+	})
 	return nil
 }
 
@@ -134,11 +131,12 @@ func (r *ImageRepo) FindImageIdByHash(hash []byte) (*im.ImageId, error) {
 	if r.ErrOnFindHash != nil {
 		return nil, r.ErrOnFindHash
 	}
-	if r.HashAlreadyExists {
-		existingId := im.NewImageId()
-		return &existingId, nil
+	for _, im := range r.ImagesInfo {
+		if bytes.Equal(im.Hash, hash) {
+			return &im.Id, nil
+		}
 	}
-	return nil, nil
+	return nil, e.ErrNotFound
 }
 
 func (r *ImageRepo) Count(f im.FilterStr) (*int64, error) {
@@ -148,11 +146,16 @@ func (r *ImageRepo) Count(f im.FilterStr) (*int64, error) {
 	return &r.Count_, nil
 }
 
-func (r ImageRepo) GetSpecs(im.ImageId) (*im.Specs, error) {
-	if r.ErrOnGetSpecs != nil {
-		return nil, r.ErrOnGetSpecs
+func (r ImageRepo) GetInfo(id im.ImageId) (*im.ImageInfo, error) {
+	if r.ErrOnGetInfo != nil {
+		return nil, r.ErrOnGetInfo
 	}
-	return r.ReturnSpecs, nil
+	for _, im := range r.ImagesInfo {
+		if im.Id == id {
+			return &im, nil
+		}
+	}
+	return nil, e.ErrNotFound
 }
 
 func (r ImageRepo) Iterate(f im.FilterStr, pageSize int) iter.Seq2[im.BaseImage, error] {
@@ -169,7 +172,10 @@ func (r *ImageRepo) IsUsed(id im.ImageId) (*bool, error) {
 	if r.ErrOnIsUsed != nil {
 		return nil, r.ErrOnIsUsed
 	}
-	return &r.IsUsed_, nil
+	isUsed := slices.ContainsFunc(r.Images, func(img im.BaseImage) bool {
+		return img.Id == id
+	})
+	return &isUsed, nil
 }
 
 func (r *ImageRepo) GetAdjacent(
