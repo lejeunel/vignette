@@ -52,7 +52,7 @@ func TestUpdateWithInvalidMethodShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	role := rl.NewRole(rl.NewRoleId(), "a-role")
 	itr := New(&fk.RoleRepo{Roles: []rl.Role{role}},
-		WithAuth(&fk.Auth{ExistingMethods: []string{"a-method"}}))
+		WithAuth(&fk.Auth{Methods: []string{"a-method"}}))
 	itr.Execute(t.Context(),
 		Request{
 			Name: role.Name, NewName: role.Name,
@@ -66,7 +66,7 @@ func TestUpdateRole(t *testing.T) {
 	p := &FakePresenter{}
 	currentRole := rl.NewRole(rl.NewRoleId(), "a-role")
 	repo := &fk.RoleRepo{Roles: []rl.Role{currentRole}}
-	itr := New(repo, WithAuth(&fk.Auth{ExistingMethods: []string{"a-method"}}))
+	itr := New(repo, WithAuth(&fk.Auth{Methods: []string{"a-method"}}))
 	description := "updated-description"
 	req := Request{
 		Name:           currentRole.Name,

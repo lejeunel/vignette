@@ -40,7 +40,7 @@ func TestCreateWithInvalidNameShouldFail(t *testing.T) {
 func TestCreateWithInvalidMethodShouldFail(t *testing.T) {
 	name := "my-role"
 	p := &FakePresenter{}
-	itr := New(&fk.RoleRepo{}, &fk.Auth{ExistingMethods: []string{"a-method"}})
+	itr := New(&fk.RoleRepo{}, &fk.Auth{Methods: []string{"a-method"}})
 	itr.Execute(t.Context(), Request{Name: name, Methods: []string{"a-non-existing-method"}}, p)
 	assert.True(t, p.GotValidationErr)
 }
@@ -48,7 +48,7 @@ func TestCreateWithInvalidMethodShouldFail(t *testing.T) {
 func TestCreate(t *testing.T) {
 	p := &FakePresenter{}
 	repo := &fk.RoleRepo{}
-	itr := New(repo, &fk.Auth{ExistingMethods: []string{"a-method"}})
+	itr := New(repo, &fk.Auth{Methods: []string{"a-method"}})
 	methods := []string{"a-method"}
 	description := "a-description"
 	name := "a-role"
