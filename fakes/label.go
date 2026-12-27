@@ -7,18 +7,17 @@ import (
 )
 
 type LabelRepo struct {
-	ErrOnFind    error
-	ErrOnCreate  error
-	ErrOnDelete  error
-	ErrOnIsUsed  error
-	ErrOnExists  error
-	ErrOnFetch   error
-	ErrOnList    error
-	ErrOnUpdate  error
-	ErrOnCount   error
-	Labels       []lbl.Label
-	IsUsed_      bool
-	GotUpdatable lbl.UpdatableModel
+	ErrOnFind   error
+	ErrOnCreate error
+	ErrOnDelete error
+	ErrOnIsUsed error
+	ErrOnExists error
+	ErrOnFetch  error
+	ErrOnList   error
+	ErrOnUpdate error
+	ErrOnCount  error
+	Labels      []lbl.Label
+	IsUsed_     bool
 }
 
 func (r *LabelRepo) FindLabel(name string) (*lbl.Label, error) {
@@ -107,6 +106,10 @@ func (r *LabelRepo) Update(m lbl.UpdatableModel) error {
 	if r.ErrOnUpdate != nil {
 		return r.ErrOnUpdate
 	}
-	r.GotUpdatable = m
+	for i, l := range r.Labels {
+		if l.Name == m.Name {
+			r.Labels[i].Description = &m.NewDescription
+		}
+	}
 	return nil
 }
