@@ -6,6 +6,7 @@ import (
 
 	"github.com/jonboulle/clockwork"
 	a "github.com/lejeunel/vignette/entities/annotation"
+	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
 	fk "github.com/lejeunel/vignette/fakes"
@@ -13,26 +14,44 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func CreateRequestAndUpdatable() (Request, a.BoundingBoxUpdatables, lbl.Label) {
+// CreateRequestAndUpdatable seeds an annotation repo with a bounding box on an
+// image, and returns a request that modifies it along with the expected result.
+func CreateRequestAndUpdatable() (
+	Request, a.BoundingBoxUpdatables, lbl.Label, *fk.AnnotationRepo, im.BaseImage,
+) {
+	oldLabel := lbl.NewLabel(lbl.NewLabelId(), "an-old-label")
 	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	image := im.BaseImage{Id: im.NewImageId(), Collection: "a-collection"}
+	bbox := a.NewBoundingBox(a.NewAnnotationId(), 0.5, 0.5, 0.5, 0.5, oldLabel)
+	repo := fk.NewAnnotationRepo()
+	repo.AddBoundingBox(image.Id, image.Collection, bbox)
 	req := Request{
-		AnnotationId: a.NewAnnotationId().String(), Xc: 1, Yc: 1, Width: 1, Height: 1,
+		AnnotationId: bbox.Id.String(), Xc: 1, Yc: 1, Width: 1, Height: 1,
 		Angle: -1, Label: label.Name,
 	}
 	upd := a.BoundingBoxUpdatables{
-		LabelId: label.Id, Xc: req.Xc,
+		Label: label, Xc: req.Xc,
 		Yc: req.Yc, Width: req.Width, Height: req.Height, Angle: req.Angle,
 	}
-	return req, upd, label
+	return req, upd, label, &repo, image
 }
 
-func AssertUpdated(t *testing.T, expected, got a.BoundingBoxUpdatables) {
+func findBox(t *testing.T, repo *fk.AnnotationRepo, image im.BaseImage) a.BoundingBox {
+	t.Helper()
+	boxes, err := repo.FindBoundingBoxes(image.Id, image.Collection)
+	assert.NoError(t, err)
+	assert.Len(t, boxes, 1)
+	return boxes[0]
+}
+
+func AssertUpdated(t *testing.T, expected a.BoundingBoxUpdatables, got a.BoundingBox) {
+	t.Helper()
 	assert.Equal(t, expected.Xc, got.Xc)
 	assert.Equal(t, expected.Yc, got.Yc)
 	assert.Equal(t, expected.Width, got.Width)
 	assert.Equal(t, expected.Height, got.Height)
 	assert.Equal(t, expected.Angle, got.Angle)
-	assert.Equal(t, expected.LabelId, got.LabelId)
+	assert.Equal(t, expected.Label, got.Label)
 }
 
 func TestHandleAuthError(t *testing.T) {
@@ -68,18 +87,20 @@ func TestInternalErrOnFindLabelShouldFail(t *testing.T) {
 
 func TestValidationErrShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	req, _, label := CreateRequestAndUpdatable()
+	req, upd, label, repo, image := CreateRequestAndUpdatable()
 	req.Width = -999
-	itr := New(&fk.AnnotationRepo{}, &fk.LabelRepo{Labels: []lbl.Label{label}})
+	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotValidationErr)
 	assert.False(t, p.GotSuccess)
+	assert.NotEqual(t, upd.Label, findBox(t, repo, image).Label)
 }
 
 func TestNotFoundErrOnUpdateShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	req, _, label := CreateRequestAndUpdatable()
-	itr := New(&fk.AnnotationRepo{ErrOnUpdate: e.ErrNotFound},
+	req, _, label, repo, _ := CreateRequestAndUpdatable()
+	repo.ErrOnUpdate = e.ErrNotFound
+	itr := New(repo,
 		&fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotNotFoundErr)
@@ -88,44 +109,45 @@ func TestNotFoundErrOnUpdateShouldFail(t *testing.T) {
 
 func TestUpdateWithDefaultGroup(t *testing.T) {
 	p := &FakePresenter{}
-	req, upd, label := CreateRequestAndUpdatable()
-	repo := &fk.AnnotationRepo{NoGroup: true}
+	req, upd, label, repo, image := CreateRequestAndUpdatable()
+	repo.NoGroup = true
 	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)
-	AssertUpdated(t, upd, repo.GotUpdatableBox)
+	AssertUpdated(t, upd, findBox(t, repo, image))
 }
 
 func TestUpdateWithUserIdFromContext(t *testing.T) {
 	p := &FakePresenter{}
-	req, _, label := CreateRequestAndUpdatable()
-	repo := &fk.AnnotationRepo{NoGroup: true}
+	req, _, label, repo, image := CreateRequestAndUpdatable()
+	repo.NoGroup = true
 	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
 	user := u.NewUser("user@example.com")
 	ctx := u.AppendUserToContext(t.Context(), user)
 	itr.Execute(ctx, req, p)
-	assert.NotNil(t, repo.GotUserId)
-	assert.Equal(t, user.Id, *repo.GotUserId)
+	box := findBox(t, repo, image)
+	assert.NotNil(t, box.Author)
+	assert.Equal(t, user.Id, *box.Author)
 }
 
 func TestTime(t *testing.T) {
 	p := &FakePresenter{}
-	req, _, label := CreateRequestAndUpdatable()
-	repo := &fk.AnnotationRepo{NoGroup: true}
+	req, _, label, repo, image := CreateRequestAndUpdatable()
+	repo.NoGroup = true
 	now := time.Now()
 	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}},
 		WithClock(clockwork.NewFakeClockAt(now)))
 	itr.Execute(t.Context(), req, p)
-	assert.NotNil(t, repo.GotTime)
-	assert.Equal(t, now, *repo.GotTime)
+	box := findBox(t, repo, image)
+	assert.NotNil(t, box.Time)
+	assert.Equal(t, now, *box.Time)
 }
 
 func TestUpdate(t *testing.T) {
 	p := &FakePresenter{}
-	req, upd, label := CreateRequestAndUpdatable()
-	repo := &fk.AnnotationRepo{}
+	req, upd, label, repo, image := CreateRequestAndUpdatable()
 	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)
-	AssertUpdated(t, upd, repo.GotUpdatableBox)
+	AssertUpdated(t, upd, findBox(t, repo, image))
 }

@@ -9,7 +9,7 @@ import (
 )
 
 type AnnotationRepo interface {
-	UpdateLabelOfAnnotation(a.AnnotationId, lbl.LabelId, *u.UserId, *time.Time) error
+	UpdateLabelOfAnnotation(a.AnnotationId, lbl.Label, *u.UserId, *time.Time) error
 	GroupOfAnnotation(a.AnnotationId) (*string, error)
 }
 

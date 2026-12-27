@@ -324,11 +324,11 @@ func (r AnnotationRepo) FindBoundingBoxes(
 
 func (r AnnotationRepo) UpdateLabelOfAnnotation(
 	id a.AnnotationId,
-	labelId l.LabelId,
+	label l.Label,
 	userId *u.UserId,
 	t *time.Time,
 ) error {
-	errCtx := "updating bounding box"
+	errCtx := "updating label of annotation"
 	if err := r.UpdateAuthor(id, userId); err != nil {
 		return fmt.Errorf("%v: updating author: %w", errCtx, err)
 	}
@@ -337,7 +337,7 @@ func (r AnnotationRepo) UpdateLabelOfAnnotation(
 	}
 
 	query := "UPDATE annotations SET label_id=$1 WHERE id=$2"
-	_, err := r.Db.Exec(query, labelId, id)
+	_, err := r.Db.Exec(query, label.Id, id)
 	if err != nil {
 		return fmt.Errorf("updating bounding box label: %v: %w", err, e.ErrInternal)
 	}
@@ -389,7 +389,7 @@ func (r AnnotationRepo) UpdateBoundingBox(
 	t *time.Time,
 ) error {
 	errCtx := "updating bounding box"
-	if err := r.UpdateLabelOfAnnotation(id, u.LabelId, userId, t); err != nil {
+	if err := r.UpdateLabelOfAnnotation(id, u.Label, userId, t); err != nil {
 		return fmt.Errorf("%v: updating label: %w", errCtx, err)
 	}
 
@@ -429,7 +429,7 @@ func (r AnnotationRepo) UpdatePolygon(
 	t *time.Time,
 ) error {
 	errCtx := "updating polygon"
-	if err := r.UpdateLabelOfAnnotation(id, u.LabelId, userId, t); err != nil {
+	if err := r.UpdateLabelOfAnnotation(id, u.Label, userId, t); err != nil {
 		return fmt.Errorf("%v: updating label: %w", errCtx, err)
 	}
 

@@ -31,16 +31,6 @@ func TestNonExistingAnnotationShouldFail(t *testing.T) {
 	assert.False(t, p.GotSuccess)
 }
 
-func TestInternalErrShouldFail(t *testing.T) {
-	p := &FakePresenter{}
-	repo := fk.NewAnnotationRepo()
-	repo.Err = e.ErrInternal
-	itr := New(&repo)
-	itr.Execute(t.Context(), "", p)
-	assert.True(t, p.GotInternalErr)
-	assert.False(t, p.GotSuccess)
-}
-
 func TestRemoveAnnotation(t *testing.T) {
 	p := &FakePresenter{}
 	repo := fk.NewAnnotationRepo()

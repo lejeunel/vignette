@@ -11,7 +11,6 @@ import (
 )
 
 type AnnotationRepo struct {
-	Err                       error
 	ErrOnAddPoly              error
 	ErrOnAddLabel             error
 	ErrOnAddBoundingBox       error
@@ -20,21 +19,10 @@ type AnnotationRepo struct {
 	ErrOnFindBoundingBoxes    error
 	ErrOnFindImageLabels      error
 	ErrOnRemoveAllAnnotations error
-	ErrOnGetSpecs             error
-	GotUserId                 *u.UserId
-	GotTime                   *time.Time
-	GotBox                    a.BoundingBox
-	GotPolygon                a.Polygon
-	GotUpdatableBox           a.BoundingBoxUpdatables
-	GotUpdatablePoly          a.PolygonUpdatables
 	ErrOnRemoveAnnotation     error
-	UpdatedAnnotationId       a.AnnotationId
-	UpdatedLabelId            lbl.LabelId
-	RemovedAllAnnotations     bool
 	ImageLabels               map[im.BaseImage][]a.ImageLabel
 	BoundingBoxes             map[im.BaseImage][]a.BoundingBox
 	Polygons                  map[im.BaseImage][]a.Polygon
-	Specs                     im.Specs
 	NoGroup                   bool
 }
 
@@ -122,9 +110,10 @@ func (r *AnnotationRepo) UpdateBoundingBox(
 	if r.ErrOnUpdate != nil {
 		return r.ErrOnUpdate
 	}
-	r.GotUpdatableBox = u
-	r.GotUserId = userId
-	r.GotTime = t
+	if b := r.findBoundingBox(id); b != nil {
+		b.Label, b.Author, b.Time = u.Label, userId, t
+		b.Xc, b.Yc, b.Width, b.Height, b.Angle = u.Xc, u.Yc, u.Width, u.Height, u.Angle
+	}
 	return nil
 }
 
@@ -145,9 +134,9 @@ func (r *AnnotationRepo) UpdatePolygon(
 	if r.ErrOnUpdate != nil {
 		return r.ErrOnUpdate
 	}
-	r.GotUpdatablePoly = u
-	r.GotUserId = userId
-	r.GotTime = t
+	if p := r.findPolygon(id); p != nil {
+		p.Label, p.Author, p.Time, p.Points = u.Label, userId, t, u.Points
+	}
 	return nil
 }
 
@@ -185,17 +174,55 @@ func (r *AnnotationRepo) RemoveAnnotation(annotationId a.AnnotationId) error {
 
 func (r *AnnotationRepo) UpdateLabelOfAnnotation(
 	annotationId a.AnnotationId,
-	labelId lbl.LabelId,
+	label lbl.Label,
 	userId *u.UserId,
 	t *time.Time,
 ) error {
 	if r.ErrOnUpdate != nil {
 		return r.ErrOnUpdate
 	}
-	r.UpdatedAnnotationId = annotationId
-	r.UpdatedLabelId = labelId
-	r.GotUserId = userId
-	r.GotTime = t
+	if l := r.findImageLabel(annotationId); l != nil {
+		l.Label, l.Author, l.Time = label, userId, t
+	}
+	if b := r.findBoundingBox(annotationId); b != nil {
+		b.Label, b.Author, b.Time = label, userId, t
+	}
+	if p := r.findPolygon(annotationId); p != nil {
+		p.Label, p.Author, p.Time = label, userId, t
+	}
+	return nil
+}
+
+func (r *AnnotationRepo) findImageLabel(id a.AnnotationId) *a.ImageLabel {
+	for _, labels := range r.ImageLabels {
+		for i := range labels {
+			if labels[i].Id == id {
+				return &labels[i]
+			}
+		}
+	}
+	return nil
+}
+
+func (r *AnnotationRepo) findBoundingBox(id a.AnnotationId) *a.BoundingBox {
+	for _, boxes := range r.BoundingBoxes {
+		for i := range boxes {
+			if boxes[i].Id == id {
+				return &boxes[i]
+			}
+		}
+	}
+	return nil
+}
+
+func (r *AnnotationRepo) findPolygon(id a.AnnotationId) *a.Polygon {
+	for _, polys := range r.Polygons {
+		for i := range polys {
+			if polys[i].Id == id {
+				return &polys[i]
+			}
+		}
+	}
 	return nil
 }
 

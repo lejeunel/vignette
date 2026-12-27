@@ -112,7 +112,7 @@ func (i Interactor) validate(xc float32, yc float32, width float32,
 		return nil, err
 	}
 	return &a.BoundingBoxUpdatables{
-		LabelId: label.Id, Xc: xc, Yc: yc, Width: width, Height: height,
+		Label: label, Xc: xc, Yc: yc, Width: width, Height: height,
 		Angle: angle,
 	}, nil
 }

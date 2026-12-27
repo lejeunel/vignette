@@ -133,8 +133,8 @@ type PolygonRequest struct {
 }
 
 type PolygonUpdatables struct {
-	LabelId lbl.LabelId
-	Points  Points
+	Label  lbl.Label
+	Points Points
 }
 
 type BoundingBoxResponse struct {
@@ -154,12 +154,12 @@ type BoundingBoxRequest struct {
 }
 
 type BoundingBoxUpdatables struct {
-	LabelId lbl.LabelId
-	Xc      float32
-	Yc      float32
-	Width   float32
-	Height  float32
-	Angle   float32
+	Label  lbl.Label
+	Xc     float32
+	Yc     float32
+	Width  float32
+	Height float32
+	Angle  float32
 }
 
 type Option func(*BoundingBox)

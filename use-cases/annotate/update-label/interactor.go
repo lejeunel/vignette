@@ -81,7 +81,7 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 	}
 	now := i.Clock.Now()
 
-	err = i.AnnotationRepo.UpdateLabelOfAnnotation(*id, label.Id, userId, &now)
+	err = i.AnnotationRepo.UpdateLabelOfAnnotation(*id, *label, userId, &now)
 	if err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return

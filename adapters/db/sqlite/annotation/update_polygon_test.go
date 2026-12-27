@@ -22,8 +22,8 @@ func TestErrOnUpdateShouldFail(t *testing.T) {
 	err := repos.Annotation.UpdatePolygon(
 		polygon.Id,
 		a.PolygonUpdatables{
-			LabelId: label.Id,
-			Points:  a.Points{Coordinates: [][2]float32{{0, 0}, {3, 3}}},
+			Label:  label,
+			Points: a.Points{Coordinates: [][2]float32{{0, 0}, {3, 3}}},
 		},
 		nil,
 		nil,
@@ -43,8 +43,8 @@ func TestUpdatePolygon(t *testing.T) {
 	repos.User.Create(user)
 
 	newPolygon := a.PolygonUpdatables{
-		LabelId: newLabel.Id,
-		Points:  a.Points{Coordinates: [][2]float32{{0, 0}, {5, 5}}},
+		Label:  newLabel,
+		Points: a.Points{Coordinates: [][2]float32{{0, 0}, {5, 5}}},
 	}
 	now := time.Now()
 	err := repos.Annotation.UpdatePolygon(polygon.Id, newPolygon, &user.Id, &now)

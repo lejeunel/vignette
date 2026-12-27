@@ -80,7 +80,7 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 	if err := i.update(
 		ctx,
 		*annotationId,
-		a.PolygonUpdatables{LabelId: label.Id, Points: r.Points},
+		a.PolygonUpdatables{Label: *label, Points: r.Points},
 	); err != nil {
 		out.Error(fmt.Errorf("%v: updating: %w", errCtx, err))
 		return
