@@ -3,20 +3,17 @@ package fake
 import (
 	"context"
 
-	rl "github.com/lejeunel/vignette/entities/role"
 	u "github.com/lejeunel/vignette/entities/user"
 )
 
 type Auth struct {
 	ErrOnAuth       error
 	ErrOnSetMethods error
-	GotRole         *rl.RoleName
-	GotMethods      *[]string
-	ExistingMethods []string
+	Methods         []string
 }
 
 func (f *Auth) ListMethods() []string {
-	return f.ExistingMethods
+	return f.Methods
 }
 
 func (f Auth) CreateCollection(ctx context.Context, g *string) error {
