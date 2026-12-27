@@ -37,7 +37,8 @@ func SetupAssignLabel() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRe
 
 func TestHandleAuthError(t *testing.T) {
 	req, _, _, store, labelRepo := SetupAssignLabel()
-	itr := New(&fk.AnnotationRepo{},
+	annotationRepo := fk.NewAnnotationRepo()
+	itr := New(&annotationRepo,
 		&labelRepo,
 		&store,
 		WithAuth(fk.Auth{ErrOnAuth: e.ErrAuthorization}))
@@ -49,7 +50,8 @@ func TestHandleAuthError(t *testing.T) {
 
 func TestHandleNotFoundErrOnImageRetrieval(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.AnnotationRepo{},
+	annotationRepo := fk.NewAnnotationRepo()
+	itr := New(&annotationRepo,
 		&fk.LabelRepo{},
 		&fk.ImageStore{ErrOnFind: e.ErrNotFound})
 	itr.Execute(t.Context(), Request{im.NewImageId().String(), "a-collection", "a-label"}, p)
@@ -59,7 +61,8 @@ func TestHandleNotFoundErrOnImageRetrieval(t *testing.T) {
 
 func TestHandleInternalErrOnImageRetrieval(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.AnnotationRepo{},
+	annotationRepo := fk.NewAnnotationRepo()
+	itr := New(&annotationRepo,
 		&fk.LabelRepo{},
 		&fk.ImageStore{ErrOnFind: e.ErrInternal})
 	itr.Execute(t.Context(), Request{im.NewImageId().String(), "a-collection", "a-label"}, p)
@@ -70,7 +73,8 @@ func TestHandleInternalErrOnImageRetrieval(t *testing.T) {
 func TestAssignNonExistingLabelShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	req, _, _, store, _ := SetupAssignLabel()
-	itr := New(&fk.AnnotationRepo{},
+	annotationRepo := fk.NewAnnotationRepo()
+	itr := New(&annotationRepo,
 		&fk.LabelRepo{ErrOnFind: e.ErrNotFound},
 		&store)
 	itr.Execute(t.Context(), req, p)

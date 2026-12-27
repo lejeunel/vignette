@@ -108,21 +108,27 @@ func TestNonExistingCollectionShouldFail(t *testing.T) {
 
 func TestErrOnFindLabelShouldFail(t *testing.T) {
 	s, _, _, _ := Setup()
-	s.AnnotationRepo = &fk.AnnotationRepo{ErrOnFindImageLabels: e.ErrInternal}
+	annotationRepo := fk.NewAnnotationRepo()
+	annotationRepo.ErrOnFindImageLabels = e.ErrInternal
+	s.AnnotationRepo = &annotationRepo
 	_, err := s.Find(im.NewImageId(), "a-collection")
 	assert.NotNil(t, err)
 }
 
 func TestErrOnFindBoundingBoxesShouldFail(t *testing.T) {
 	s, _, _, _ := Setup()
-	s.AnnotationRepo = &fk.AnnotationRepo{ErrOnFindBoundingBoxes: e.ErrInternal}
+	annotationRepo := fk.NewAnnotationRepo()
+	annotationRepo.ErrOnFindBoundingBoxes = e.ErrInternal
+	s.AnnotationRepo = &annotationRepo
 	_, err := s.Find(im.NewImageId(), "a-collection")
 	assert.NotNil(t, err)
 }
 
 func TestErrOnFindPolygonsShouldFail(t *testing.T) {
 	s, _, _, _ := Setup()
-	s.AnnotationRepo = &fk.AnnotationRepo{ErrOnFindPolygons: e.ErrInternal}
+	annotationRepo := fk.NewAnnotationRepo()
+	annotationRepo.ErrOnFindPolygons = e.ErrInternal
+	s.AnnotationRepo = &annotationRepo
 	_, err := s.Find(im.NewImageId(), "a-collection")
 	assert.NotNil(t, err)
 }

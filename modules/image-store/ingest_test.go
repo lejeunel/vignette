@@ -58,7 +58,9 @@ func TestHandleIngestionInternalErr(t *testing.T) {
 
 func TestHandleAddLabelInternalErr(t *testing.T) {
 	repos := NewTestingRepos()
-	repos.AnnotationRepo = &fk.AnnotationRepo{ErrOnAddLabel: e.ErrInternal}
+	annotationRepo := fk.NewAnnotationRepo()
+	annotationRepo.ErrOnAddLabel = e.ErrInternal
+	repos.AnnotationRepo = &annotationRepo
 	ing := newTestingIngestStore(repos)
 	_, err := ing.Ingest(IngestRequest{Labels: []string{"a-label"}, Reader: &fk.ImageReader{}})
 	assert.Error(t, err)
@@ -116,7 +118,9 @@ func TestHandleBoundingBoxValidationError(t *testing.T) {
 
 func TestHandleAddBoundingBoxInternalErr(t *testing.T) {
 	repos := NewTestingRepos()
-	repos.AnnotationRepo = &fk.AnnotationRepo{ErrOnAddBoundingBox: e.ErrInternal}
+	annotationRepo := fk.NewAnnotationRepo()
+	annotationRepo.ErrOnAddBoundingBox = e.ErrInternal
+	repos.AnnotationRepo = &annotationRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)
@@ -133,7 +137,9 @@ func TestHandleAddBoundingBoxInternalErr(t *testing.T) {
 func TestInternalErrOnAddLabelMustDeleteImage(t *testing.T) {
 	fileStore := &fk.FileStore{}
 	repos := NewTestingRepos()
-	repos.AnnotationRepo = &fk.AnnotationRepo{ErrOnAddLabel: e.ErrInternal}
+	annotationRepo := fk.NewAnnotationRepo()
+	annotationRepo.ErrOnAddLabel = e.ErrInternal
+	repos.AnnotationRepo = &annotationRepo
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	repos.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	ing := newTestingIngestStore(repos)

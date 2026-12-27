@@ -95,8 +95,10 @@ func TestValidationErrShouldFail(t *testing.T) {
 func TestInternalErrOnAddBoxShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	req, _, _, store, labelRepo, _ := SetupAddBox()
+	annotationRepo := fk.NewAnnotationRepo()
+	annotationRepo.ErrOnAddBoundingBox = e.ErrInternal
 	itr := New(&store,
-		&fk.AnnotationRepo{ErrOnAddBoundingBox: e.ErrInternal},
+		&annotationRepo,
 		&labelRepo)
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotInternalErr)

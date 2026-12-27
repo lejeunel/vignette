@@ -52,7 +52,8 @@ func AssertUpdated(t *testing.T, expected a.PolygonUpdatables, got a.Polygon) {
 }
 
 func TestHandleAuthError(t *testing.T) {
-	itr := New(&fk.AnnotationRepo{},
+	annotationRepo := fk.NewAnnotationRepo()
+	itr := New(&annotationRepo,
 		&fk.LabelRepo{},
 		WithAuth(fk.Auth{ErrOnAuth: e.ErrAuthorization}))
 	p := &FakePresenter{}
@@ -65,7 +66,8 @@ func TestHandleAuthError(t *testing.T) {
 
 func TestErrOnFindLabelShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.AnnotationRepo{}, &fk.LabelRepo{ErrOnFind: e.ErrInternal})
+	annotationRepo := fk.NewAnnotationRepo()
+	itr := New(&annotationRepo, &fk.LabelRepo{ErrOnFind: e.ErrInternal})
 	itr.Execute(t.Context(), Request{}, p)
 	assert.True(t, p.GotInternalErr)
 	assert.False(t, p.GotSuccess)
@@ -86,7 +88,6 @@ func TestErrOnUpdateShouldFail(t *testing.T) {
 func TestUpdateWithDefaultGroup(t *testing.T) {
 	p := &FakePresenter{}
 	req, upd, label, repo, image := CreateRequestAndUpdatable()
-	repo.NoGroup = true
 	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)
@@ -96,7 +97,6 @@ func TestUpdateWithDefaultGroup(t *testing.T) {
 func TestUpdateWithUserIdFromContext(t *testing.T) {
 	p := &FakePresenter{}
 	req, _, label, repo, image := CreateRequestAndUpdatable()
-	repo.NoGroup = true
 	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
 	user := u.NewUser("user@example.com")
 	ctx := u.AppendUserToContext(t.Context(), user)
@@ -109,7 +109,6 @@ func TestUpdateWithUserIdFromContext(t *testing.T) {
 func TestTime(t *testing.T) {
 	p := &FakePresenter{}
 	req, _, label, repo, image := CreateRequestAndUpdatable()
-	repo.NoGroup = true
 	now := time.Now()
 	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}},
 		WithClock(clockwork.NewFakeClockAt(now)))

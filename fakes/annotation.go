@@ -1,6 +1,7 @@
 package fake
 
 import (
+	"slices"
 	"time"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
@@ -23,7 +24,7 @@ type AnnotationRepo struct {
 	ImageLabels               map[im.BaseImage][]a.ImageLabel
 	BoundingBoxes             map[im.BaseImage][]a.BoundingBox
 	Polygons                  map[im.BaseImage][]a.Polygon
-	NoGroup                   bool
+	Collections               *CollectionRepo
 }
 
 func (r *AnnotationRepo) Exists(id a.AnnotationId) (*bool, error) {
@@ -118,11 +119,38 @@ func (r *AnnotationRepo) UpdateBoundingBox(
 }
 
 func (r *AnnotationRepo) GroupOfAnnotation(id a.AnnotationId) (*string, error) {
-	if r.NoGroup {
+	if r.Collections == nil {
 		return nil, nil
 	}
-	group := "my-group"
-	return &group, nil
+	image, ok := r.imageOfAnnotation(id)
+	if !ok {
+		return nil, nil
+	}
+	for _, c := range r.Collections.Collections {
+		if c.Name == image.Collection {
+			return c.Group, nil
+		}
+	}
+	return nil, nil
+}
+
+func (r *AnnotationRepo) imageOfAnnotation(id a.AnnotationId) (im.BaseImage, bool) {
+	for k, v := range r.ImageLabels {
+		if slices.ContainsFunc(v, func(l a.ImageLabel) bool { return l.Id == id }) {
+			return k, true
+		}
+	}
+	for k, v := range r.BoundingBoxes {
+		if slices.ContainsFunc(v, func(b a.BoundingBox) bool { return b.Id == id }) {
+			return k, true
+		}
+	}
+	for k, v := range r.Polygons {
+		if slices.ContainsFunc(v, func(p a.Polygon) bool { return p.Id == id }) {
+			return k, true
+		}
+	}
+	return im.BaseImage{}, false
 }
 
 func (r *AnnotationRepo) UpdatePolygon(
@@ -283,4 +311,10 @@ func NewAnnotationRepo() AnnotationRepo {
 		BoundingBoxes: make(map[im.BaseImage][]a.BoundingBox),
 		Polygons:      make(map[im.BaseImage][]a.Polygon),
 	}
+}
+
+func NewAnnotationWithGroupsRepo(collections *CollectionRepo) AnnotationRepo {
+	r := NewAnnotationRepo()
+	r.Collections = collections
+	return r
 }

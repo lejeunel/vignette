@@ -92,7 +92,6 @@ func TestTime(t *testing.T) {
 func TestUpdateLabelNoGroup(t *testing.T) {
 	p := &FakePresenter{}
 	req, newLabel, labelRepo, repo, image := SetupUpdateLabel()
-	repo.NoGroup = true
 	itr := New(repo, &labelRepo)
 	itr.Execute(t.Context(), req, p)
 	assert.True(t, p.GotSuccess)

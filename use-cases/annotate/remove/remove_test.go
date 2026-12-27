@@ -12,7 +12,8 @@ import (
 )
 
 func TestHandleAuthError(t *testing.T) {
-	itr := New(&fk.AnnotationRepo{},
+	annotationRepo := fk.NewAnnotationRepo()
+	itr := New(&annotationRepo,
 		WithAuth(fk.Auth{ErrOnAuth: e.ErrAuthorization}))
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
