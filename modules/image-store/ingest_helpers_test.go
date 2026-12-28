@@ -11,14 +11,16 @@ import (
 
 func NewTestingRepos() Repos {
 	annotationRepo := fk.NewAnnotationRepo()
+	metaRepo := fk.NewMetaDataRepo()
+	imRepo := fk.NewImageRepo()
 	return Repos{
-		ImageRepo:      &fk.ImageRepo{},
+		ImageRepo:      &imRepo,
 		CollectionRepo: &fk.CollectionRepo{},
 		LabelRepo: &fk.LabelRepo{
 			Labels: []lbl.Label{lbl.NewLabel(lbl.NewLabelId(), "a-label")},
 		},
 		AnnotationRepo: &annotationRepo,
-		MetaRepo:       &fk.MetaDataRepo{},
+		MetaRepo:       &metaRepo,
 	}
 }
 

@@ -15,7 +15,8 @@ func Setup() (Interactor, clc.Collection, im.Image, g.Group) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
 	group := g.NewGroup(g.NewGroupId(), "my-group")
-	itr := New(&fk.CollectionRepo{}, &fk.MetaDataRepo{})
+	metaRepo := fk.NewMetaDataRepo()
+	itr := New(&fk.CollectionRepo{}, &metaRepo)
 	return itr, collection, image, group
 }
 
@@ -33,7 +34,9 @@ func TestHandleAuthError(t *testing.T) {
 
 func TestErrorOnKeyExistsShouldFail(t *testing.T) {
 	itr, collection, image, _ := Setup()
-	itr.MetaDataRepo = &fk.MetaDataRepo{ErrOnKeyExists: e.ErrInternal}
+	metaRepo := fk.NewMetaDataRepo()
+	metaRepo.ErrOnKeyExists = e.ErrInternal
+	itr.MetaDataRepo = &metaRepo
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{ImageId: image.Id.String(), Collection: collection.Name, Key: "the-key"},
@@ -55,10 +58,10 @@ func TestFailOnNonExistingKey(t *testing.T) {
 func TestErrorOnDelete(t *testing.T) {
 	itr, collection, image, _ := Setup()
 	key := "the-key"
-	itr.MetaDataRepo = &fk.MetaDataRepo{
-		ExistingKeys: []string{key},
-		ErrOnDelete:  e.ErrInternal,
-	}
+	repo := fk.NewMetaDataRepo()
+	repo.ErrOnDelete = e.ErrInternal
+	repo.Set(collection.Name, image.Id, key, "the-value")
+	itr.MetaDataRepo = &repo
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{ImageId: image.Id.String(), Collection: collection.Name, Key: key},
@@ -70,12 +73,15 @@ func TestErrorOnDelete(t *testing.T) {
 func TestDelete(t *testing.T) {
 	itr, collection, image, _ := Setup()
 	key := "the-key"
-	m := &fk.MetaDataRepo{ExistingKeys: []string{key}}
-	itr.MetaDataRepo = m
+	m := fk.NewMetaDataRepo()
+	m.Set(collection.Name, image.Id, key, "the-value")
+	itr.MetaDataRepo = &m
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{ImageId: image.Id.String(), Collection: collection.Name, Key: key},
 		p)
 	assert.True(t, p.GotSuccess)
-	assert.Equal(t, key, m.DeletedKey)
+	exists, err := m.KeyExists(collection.Name, image.Id, key)
+	assert.NoError(t, err)
+	assert.False(t, exists)
 }

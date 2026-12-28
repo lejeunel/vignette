@@ -3,6 +3,7 @@ package fake
 import (
 	im "github.com/lejeunel/vignette/entities/image"
 	qu "github.com/lejeunel/vignette/modules/query"
+	"go.tomakado.io/dumbql/schema"
 )
 
 type FilterValidator struct {
@@ -42,4 +43,14 @@ func (o *OrderStrParser) Parse(q string) (im.OrderingArgs, error) {
 		return im.OrderingArgs{}, o.Err
 	}
 	return o.Args, nil
+}
+
+// MakeImageQueryParsers is a simplified counterpart of the sqlite adapter's
+// MakeQueryParsers: filtering on "collection" only, ordering on "ingested_at" only.
+func MakeImageQueryParsers() (qu.FilterParser, qu.OrderParser) {
+	fb := qu.NewFilterParserBuilder()
+	fb.AddField("collection", schema.Is[string](), qu.WithDescription("Name of collection"))
+	ob := qu.NewOrderParserBuilder()
+	ob.AddField("ingested_at", qu.WithDescription("Date/time of ingestion (ISO format)"))
+	return fb.Build(), ob.Build()
 }

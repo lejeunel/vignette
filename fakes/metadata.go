@@ -1,6 +1,8 @@
 package fake
 
 import (
+	"fmt"
+	"maps"
 	"slices"
 
 	clc "github.com/lejeunel/vignette/entities/collection"
@@ -21,42 +23,41 @@ func (v *ValueValidator) Validate(value any) error {
 }
 
 type MetaDataRepo struct {
-	ExistingKeys      []string
-	AddedKey          string
-	DeletedKey        string
-	AddedValue        any
-	UpdatedKey        string
-	UpdatedValue      any
-	ErrOnAdd          error
-	ErrOnKeyExists    error
-	ErrOnDelete       error
-	ErrOnList         error
-	ErrOnGet          error
-	ErrOnUpdate       error
-	ErrOnDeleteAll    error
-	ReturnList        []m.MetaData
-	ReturnValue       any
-	DeletedAllImageId *im.ImageId
+	ErrOnAdd       error
+	ErrOnKeyExists error
+	ErrOnDelete    error
+	ErrOnList      error
+	ErrOnGet       error
+	ErrOnUpdate    error
+	ErrOnDeleteAll error
+	Meta           map[im.BaseImage]map[string]any
+}
+
+func metaKey(n clc.CollectionName, id im.ImageId) im.BaseImage {
+	return im.BaseImage{Id: id, Collection: n}
+}
+
+func (r *MetaDataRepo) Set(n clc.CollectionName, id im.ImageId, key string, value any) {
+	k := metaKey(n, id)
+	if r.Meta[k] == nil {
+		r.Meta[k] = make(map[string]any)
+	}
+	r.Meta[k][key] = value
 }
 
 func (r *MetaDataRepo) KeyExists(n clc.CollectionName, id im.ImageId, key string) (bool, error) {
 	if r.ErrOnKeyExists != nil {
 		return false, r.ErrOnKeyExists
 	}
-	exist := true
-	if slices.Contains(r.ExistingKeys, key) {
-		return exist, nil
-	}
-	exist = false
-	return exist, nil
+	_, ok := r.Meta[metaKey(n, id)][key]
+	return ok, nil
 }
 
 func (r *MetaDataRepo) Add(n clc.CollectionName, id im.ImageId, key string, value any) error {
 	if r.ErrOnAdd != nil {
 		return r.ErrOnAdd
 	}
-	r.AddedKey = key
-	r.AddedValue = value
+	r.Set(n, id, key, value)
 	return nil
 }
 
@@ -64,8 +65,11 @@ func (r *MetaDataRepo) Delete(n clc.CollectionName, id im.ImageId, key string) e
 	if r.ErrOnDelete != nil {
 		return r.ErrOnDelete
 	}
-	r.DeletedKey = key
-
+	entry, ok := r.Meta[metaKey(n, id)]
+	if !ok {
+		return fmt.Errorf("no rows affected: %w", e.ErrValidation)
+	}
+	delete(entry, key)
 	return nil
 }
 
@@ -73,35 +77,50 @@ func (r *MetaDataRepo) DeleteAll(n clc.CollectionName, id im.ImageId) error {
 	if r.ErrOnDeleteAll != nil {
 		return r.ErrOnDeleteAll
 	}
-	r.DeletedAllImageId = &id
-
+	delete(r.Meta, metaKey(n, id))
 	return nil
 }
 
-func (r *MetaDataRepo) List(clc.CollectionName, im.ImageId) ([]m.MetaData, error) {
+func (r *MetaDataRepo) List(n clc.CollectionName, id im.ImageId) ([]m.MetaData, error) {
 	if r.ErrOnList != nil {
 		return nil, r.ErrOnList
 	}
-	return r.ReturnList, nil
+	entry := r.Meta[metaKey(n, id)]
+	result := []m.MetaData{}
+	for _, key := range slices.Sorted(maps.Keys(entry)) {
+		result = append(result, m.MetaData{Key: key, Value: entry[key]})
+	}
+	return result, nil
 }
 
-func (r *MetaDataRepo) GetValue(clc.CollectionName, im.ImageId, string) (*any, error) {
+func (r *MetaDataRepo) GetValue(n clc.CollectionName, id im.ImageId, key string) (*any, error) {
 	if r.ErrOnGet != nil {
 		return nil, r.ErrOnGet
 	}
-	return &r.ReturnValue, nil
+	value, ok := r.Meta[metaKey(n, id)][key]
+	if !ok {
+		return nil, e.ErrNotFound
+	}
+	return &value, nil
 }
 
 func (r *MetaDataRepo) UpdateValue(
-	c clc.CollectionName,
-	i im.ImageId,
+	n clc.CollectionName,
+	id im.ImageId,
 	key string,
 	value any,
 ) error {
 	if r.ErrOnUpdate != nil {
 		return r.ErrOnUpdate
 	}
-	r.UpdatedKey = key
-	r.UpdatedValue = value
+	entry, ok := r.Meta[metaKey(n, id)]
+	if !ok {
+		return fmt.Errorf("no rows affected: %w", e.ErrValidation)
+	}
+	entry[key] = value
 	return nil
+}
+
+func NewMetaDataRepo() MetaDataRepo {
+	return MetaDataRepo{Meta: make(map[im.BaseImage]map[string]any)}
 }

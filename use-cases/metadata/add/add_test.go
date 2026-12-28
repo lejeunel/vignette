@@ -5,7 +5,6 @@ import (
 
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
-	m "github.com/lejeunel/vignette/entities/meta"
 	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
@@ -14,10 +13,11 @@ import (
 func Setup() (Interactor, im.Image) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
+	metaRepo := fk.NewMetaDataRepo()
 	itr := New(&fk.ImageStore{
 		Existing: []im.Image{image},
 	},
-		&fk.MetaDataRepo{},
+		&metaRepo,
 		&fk.StringValidator{},
 		&fk.ValueValidator{})
 
@@ -59,7 +59,9 @@ func TestValueValidation(t *testing.T) {
 
 func TestErrorAddMetaData(t *testing.T) {
 	itr, image := Setup()
-	itr.MetaDataRepo = &fk.MetaDataRepo{ErrOnAdd: e.ErrInternal}
+	metaRepo := fk.NewMetaDataRepo()
+	metaRepo.ErrOnAdd = e.ErrInternal
+	itr.MetaDataRepo = &metaRepo
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{ImageId: image.Id.String(), Collection: image.Collection.Name},
@@ -72,8 +74,8 @@ func TestAddMetaData(t *testing.T) {
 	itr, image := Setup()
 	key, value := "the-key", "the-value"
 	s := &fk.ImageStore{Existing: []im.Image{image}}
-	m := &fk.MetaDataRepo{ReturnList: []m.MetaData{{Key: key, Value: value}}}
-	itr.MetaDataRepo = m
+	m := fk.NewMetaDataRepo()
+	itr.MetaDataRepo = &m
 	itr.ImageStore = s
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
@@ -83,7 +85,8 @@ func TestAddMetaData(t *testing.T) {
 		},
 		p)
 	assert.True(t, p.GotSuccess)
-	assert.Equal(t, m.AddedKey, key)
-	assert.Equal(t, m.AddedValue, value)
+	got, err := m.GetValue(image.Collection.Name, image.Id, key)
+	assert.NoError(t, err)
+	assert.Equal(t, value, *got)
 	assert.Equal(t, 1, len(p.Got.Meta))
 }

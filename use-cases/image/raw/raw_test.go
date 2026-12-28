@@ -14,10 +14,10 @@ import (
 func TestHandleErrorOnGetRaw(t *testing.T) {
 	p := &FakePresenter{}
 	id := im.NewImageId()
+	imRepo := fk.NewImageRepo()
+	imRepo.AddImage(id, []byte{}, im.Specs{MIMEType: "image/jpeg"})
 	itr := New(&fk.FileStore{ErrOnGet: e.ErrNotFound},
-		&fk.ImageRepo{ImagesInfo: []im.ImageInfo{
-			{Id: id, Specs: im.Specs{MIMEType: "image/jpeg"}},
-		}})
+		&imRepo)
 	itr.Execute(id.String(), p)
 	assert.ErrorIs(t, p.GotErr, e.ErrNotFound)
 	assert.False(t, p.GotSuccess)
@@ -44,8 +44,9 @@ func TestReadRawImage(t *testing.T) {
 	data := []byte("the-data")
 	specs := im.Specs{MIMEType: "image/jpeg"}
 	id := im.NewImageId()
-	itr := New(&fk.FileStore{Data: data},
-		&fk.ImageRepo{ImagesInfo: []im.ImageInfo{{Id: id, Specs: specs}}})
+	imRepo := fk.NewImageRepo()
+	imRepo.AddImage(id, []byte{}, specs)
+	itr := New(&fk.FileStore{Data: data}, &imRepo)
 	itr.Execute(id.String(), p)
 	assert.True(t, p.GotSuccess)
 	r, err := io.ReadAll(p.Got)

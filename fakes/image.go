@@ -2,8 +2,13 @@ package fake
 
 import (
 	"bytes"
+	"fmt"
 	"iter"
 	"slices"
+	"time"
+
+	"go.tomakado.io/dumbql/match"
+	dq "go.tomakado.io/dumbql/query"
 
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
@@ -12,7 +17,18 @@ import (
 	pag "github.com/lejeunel/vignette/shared/pagination"
 )
 
+type ImageFilterParser interface {
+	Validate(q string) error
+	Parse(q string) (dq.Expr, error)
+}
+
+type ImageOrderParser interface {
+	Parse(q string) (im.OrderingArgs, error)
+}
+
 type ImageRepo struct {
+	FilterParser                 ImageFilterParser
+	OrderParser                  ImageOrderParser
 	ErrOnRemoveImage             error
 	ErrOnImageExistsInCollection error
 	ErrOnImageExists             error
@@ -27,15 +43,8 @@ type ImageRepo struct {
 	ErrOnIterateIDs              error
 	ErrOnIsUsed                  error
 	ErrOnGetAdjacent             error
-	GotFilters                   im.FilterStr
-	GotPagination                pa.PaginationParams
-	GotOrdering                  im.OrderStr
-	Count_                       int64
-	IterateIDs_                  []im.ImageId
 	Images                       []im.BaseImage
-	ImagesInfo                   []im.ImageInfo
-	Adjacent                     im.AdjacentImages
-	ImageMissing                 bool
+	ImagesInfo                   map[im.ImageId]im.ImageInfo
 }
 
 func (r *ImageRepo) RemoveImageFromCollection(
@@ -55,10 +64,12 @@ func (r *ImageRepo) ImageExists(imageId im.ImageId) (bool, error) {
 	if r.ErrOnImageExists != nil {
 		return false, r.ErrOnImageExists
 	}
-	if r.ImageMissing {
-		return false, nil
+	for _, im := range r.Images {
+		if im.Id == imageId {
+			return true, nil
+		}
 	}
-	return true, nil
+	return false, nil
 }
 
 func (r *ImageRepo) ImageExistsInCollection(
@@ -88,24 +99,25 @@ func (r *ImageRepo) Slice(
 	f im.FilterStr,
 	o im.OrderStr, p pa.PaginationParams,
 ) ([]im.BaseImage, *int64, error) {
-	r.GotFilters = f
-	r.GotPagination = p
-	r.GotOrdering = o
-
 	if r.ErrOnSlice != nil {
 		return nil, nil, r.ErrOnSlice
 	}
-
-	result := []im.BaseImage{}
-	collectionName := "a-collection"
-	for range p.PageSize {
-		result = append(result,
-			im.BaseImage{
-				Collection: collectionName,
-				Id:         im.NewImageId(),
-			})
+	if err := pa.Validate(p.Page, p.PageSize); err != nil {
+		return nil, nil, fmt.Errorf("slicing images: %w", err)
 	}
-	count := int64(p.PageSize)
+	rows, err := r.query(f, o)
+	if err != nil {
+		return nil, nil, fmt.Errorf("slicing images: %w", err)
+	}
+
+	// the count is the total number of matches, not the size of the page
+	count := int64(len(rows))
+	start := min(int(p.Page-1)*p.PageSize, len(rows))
+	end := min(start+p.PageSize, len(rows))
+	result := make([]im.BaseImage, 0, end-start)
+	for _, row := range rows[start:end] {
+		result = append(result, row.BaseImage)
+	}
 	return result, &count, nil
 }
 
@@ -113,7 +125,7 @@ func (r *ImageRepo) AddImage(imageId im.ImageId, hash []byte, specs im.Specs) er
 	if r.ErrOnAddImage != nil {
 		return r.ErrOnAddImage
 	}
-	r.ImagesInfo = append(r.ImagesInfo, im.ImageInfo{Id: imageId, Specs: specs, Hash: hash})
+	r.ImagesInfo[imageId] = im.ImageInfo{Id: imageId, Specs: specs, Hash: hash}
 	return nil
 }
 
@@ -121,9 +133,7 @@ func (r *ImageRepo) Delete(id im.ImageId) error {
 	if r.ErrOnDeleteImage != nil {
 		return r.ErrOnDeleteImage
 	}
-	r.ImagesInfo = slices.DeleteFunc(r.ImagesInfo, func(info im.ImageInfo) bool {
-		return info.Id == id
-	})
+	delete(r.ImagesInfo, id)
 	return nil
 }
 
@@ -143,7 +153,12 @@ func (r *ImageRepo) Count(f im.FilterStr) (*int64, error) {
 	if r.ErrOnCount != nil {
 		return nil, r.ErrOnCount
 	}
-	return &r.Count_, nil
+	rows, err := r.query(f, "")
+	if err != nil {
+		return nil, fmt.Errorf("counting using filters %v: %w", f, err)
+	}
+	count := int64(len(rows))
+	return &count, nil
 }
 
 func (r ImageRepo) GetInfo(id im.ImageId) (*im.ImageInfo, error) {
@@ -188,27 +203,132 @@ func (r *ImageRepo) GetAdjacent(
 	if r.ErrOnGetAdjacent != nil {
 		return nil, r.ErrOnGetAdjacent
 	}
-	return &r.Adjacent, nil
+	rows, err := r.query(f, o)
+	if err != nil {
+		return nil, fmt.Errorf("getting adjacent images: %w", err)
+	}
+
+	idx := slices.IndexFunc(rows, func(row imageRow) bool {
+		return row.Id == id && row.Collection == c
+	})
+	if idx < 0 {
+		return nil, nil // mirrors sqlite
+	}
+	adj := im.AdjacentImages{}
+	if idx > 0 {
+		adj.Prev = &rows[idx-1].BaseImage
+	}
+	if idx < len(rows)-1 {
+		adj.Next = &rows[idx+1].BaseImage
+	}
+	return &adj, nil
 }
 
+type imageRow struct {
+	im.BaseImage
+	IngestedAt time.Time
+}
+
+// filterTarget holds the fields a filter can be evaluated against. Keep it free
+// of `dumbql:"-"` fields: the reflect router stops at the first skipped field
+// and reports the queried field as missing, which the matcher treats as a match.
+type filterTarget struct {
+	Collection string `dumbql:"collection"`
+}
+
+// query filters and orders the image/collection pairs in memory. Rows with equal
+// sort keys, or no ordering at all, keep insertion order.
+func (r *ImageRepo) query(f im.FilterStr, o im.OrderStr) ([]imageRow, error) {
+	rows := make([]imageRow, 0, len(r.Images))
+	for _, img := range r.Images {
+		rows = append(rows, imageRow{
+			BaseImage:  img,
+			IngestedAt: r.ImagesInfo[img.Id].IngestedAt,
+		})
+	}
+
+	if f != "" {
+		// Validate against the schema first: the matcher treats unknown fields
+		// as matching everything.
+		if err := r.FilterParser.Validate(f); err != nil {
+			return nil, fmt.Errorf("validating filter %v: %v: %w", f, err, e.ErrValidation)
+		}
+		expr, err := r.FilterParser.Parse(f)
+		if err != nil {
+			return nil, fmt.Errorf("parsing filter %v: %v: %w", f, err, e.ErrValidation)
+		}
+		m := &match.StructMatcher{}
+		rows = slices.DeleteFunc(rows, func(row imageRow) bool {
+			return !expr.Match(&filterTarget{Collection: row.Collection}, m)
+		})
+	}
+
+	args, err := r.OrderParser.Parse(o)
+	if err != nil {
+		return nil, fmt.Errorf("parsing ordering %v: %w", o, err)
+	}
+	slices.SortStableFunc(rows, func(a, b imageRow) int {
+		for _, arg := range args {
+			// the default parser only accepts ingested_at
+			c := a.IngestedAt.Compare(b.IngestedAt)
+			if arg.Order == im.DescOrder {
+				c = -c
+			}
+			if c != 0 {
+				return c
+			}
+		}
+		return 0
+	})
+	return rows, nil
+}
+
+// PaginateCollection is Slice restricted to one collection, ordered by
+// ingestion time.
 func (r *ImageRepo) PaginateCollection(
 	name clc.CollectionName,
-	pag pag.PaginationParams,
+	p pag.PaginationParams,
 ) ([]im.BaseImage, *int64, error) {
-	count := int64(len(r.Images))
-	return r.Images, &count, nil
+	return r.Slice(fmt.Sprintf("collection:%q", name), "ingested_at", p)
 }
 
+// IterateIDs yields the id of every image in a collection, once each even when
+// the image is in several collections, in the order images were first added.
+// pageSize is only validated: there is no paging in memory.
 func (r ImageRepo) IterateIDs(pageSize int) iter.Seq2[im.ImageId, error] {
 	return func(yield func(im.ImageId, error) bool) {
 		if r.ErrOnIterateIDs != nil {
 			yield(im.ImageId{}, r.ErrOnIterateIDs)
 			return
 		}
-		for id := range slices.Values(r.IterateIDs_) {
-			if !yield(id, nil) {
+		if pageSize < 1 {
+			yield(
+				im.ImageId{},
+				fmt.Errorf("iterating image ids: page size %v: %w", pageSize, e.ErrValidation),
+			)
+			return
+		}
+		seen := make(map[im.ImageId]bool)
+		for _, img := range r.Images {
+			if seen[img.Id] {
+				continue
+			}
+			seen[img.Id] = true
+			if !yield(img.Id, nil) {
 				return
 			}
 		}
+	}
+}
+
+func NewImageRepo() ImageRepo {
+	return NewImageRepoWithParsers(MakeImageQueryParsers())
+}
+
+func NewImageRepoWithParsers(fp ImageFilterParser, op ImageOrderParser) ImageRepo {
+	return ImageRepo{
+		FilterParser: fp,
+		OrderParser:  op,
+		ImagesInfo:   make(map[im.ImageId]im.ImageInfo),
 	}
 }

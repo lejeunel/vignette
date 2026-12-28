@@ -13,9 +13,10 @@ import (
 func Setup() (Interactor, clc.Collection, im.Image) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
+	metaRepo := fk.NewMetaDataRepo()
 	return New(&fk.CollectionRepo{Collections: []clc.Collection{collection}},
 		&fk.ImageRepo{Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}}},
-		&fk.MetaDataRepo{}), collection, image
+		&metaRepo), collection, image
 }
 
 func TestCheckExistenceOfCollectionError(t *testing.T) {
@@ -63,7 +64,9 @@ func TestImageNotInCollectionShouldFail(t *testing.T) {
 
 func TestCheckExistenceOfKeyError(t *testing.T) {
 	itr, collection, image := Setup()
-	itr.MetaDataRepo = &fk.MetaDataRepo{ErrOnKeyExists: e.ErrInternal}
+	metaRepo := fk.NewMetaDataRepo()
+	metaRepo.ErrOnKeyExists = e.ErrInternal
+	itr.MetaDataRepo = &metaRepo
 	itr.ImageRepo = &fk.ImageRepo{
 		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
 	}
@@ -94,7 +97,9 @@ func TestNonExistingKeyShouldFail(t *testing.T) {
 
 func TestErrorOnGetCurrentValue(t *testing.T) {
 	itr, collection, _ := Setup()
-	itr.MetaDataRepo = &fk.MetaDataRepo{ErrOnGet: e.ErrInternal}
+	metaRepo := fk.NewMetaDataRepo()
+	metaRepo.ErrOnGet = e.ErrInternal
+	itr.MetaDataRepo = &metaRepo
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{ImageId: im.NewImageId().String(), Collection: collection.Name},
@@ -107,7 +112,9 @@ func TestRead(t *testing.T) {
 	itr, collection, image := Setup()
 	value := 123
 	key := "the-key"
-	itr.MetaDataRepo = &fk.MetaDataRepo{ReturnValue: value, ExistingKeys: []string{key}}
+	repo := fk.NewMetaDataRepo()
+	repo.Set(collection.Name, image.Id, key, value)
+	itr.MetaDataRepo = &repo
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{

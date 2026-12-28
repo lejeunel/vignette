@@ -11,24 +11,34 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestHandleAuthError(t *testing.T) {
+func Setup() (im.Image, clc.Collection, clc.Collection, fk.ImageRepo, fk.CollectionRepo) {
 	group := g.NewGroup(g.NewGroupId(), "dst-group")
 	srcCollection := clc.NewCollection(clc.NewCollectionId(), "src-collection",
 		clc.WithGroup(group.Name))
 	dstCollection := clc.NewCollection(clc.NewCollectionId(), "dst-collection",
 		clc.WithGroup(group.Name))
+	image := im.NewImage(im.NewImageId(), srcCollection)
+	imRepo := fk.NewImageRepo()
+	imRepo.AddImage(image.Id, []byte{}, im.Specs{})
+	imRepo.AddToCollection(image.Id, srcCollection.Name)
+	clRepo := fk.CollectionRepo{}
+	clRepo.Create(srcCollection)
+	clRepo.Create(dstCollection)
 
-	itr := New(
-		&fk.ImageRepo{},
-		&fk.CollectionRepo{Collections: []clc.Collection{srcCollection, dstCollection}},
+	return image, srcCollection, dstCollection, imRepo, clRepo
+}
+
+func TestHandleAuthError(t *testing.T) {
+	image, src, dst, imRepo, clRepo := Setup()
+	itr := New(&imRepo, &clRepo,
 		WithAuth(fk.Auth{ErrOnAuth: e.ErrAuthorization}),
 	)
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{
-			ImageId:               im.NewImageId().String(),
-			SourceCollection:      srcCollection.Name,
-			DestinationCollection: dstCollection.Name,
+			ImageId:               image.Id.String(),
+			SourceCollection:      src.Name,
+			DestinationCollection: dst.Name,
 		},
 		p)
 	assert.True(t, p.GotAuthErr)
@@ -37,7 +47,8 @@ func TestHandleAuthError(t *testing.T) {
 
 func TestNonExistingSourceImageShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.ImageRepo{ErrOnImageExists: e.ErrNotFound}, &fk.CollectionRepo{})
+	_, _, _, imRepo, clRepo := Setup()
+	itr := New(&imRepo, &clRepo)
 	itr.Execute(t.Context(), Request{ImageId: im.NewImageId().String()}, p)
 	assert.True(t, p.GotNotFoundErr)
 	assert.False(t, p.GotSuccess)
@@ -45,31 +56,28 @@ func TestNonExistingSourceImageShouldFail(t *testing.T) {
 
 func TestNonExistingDestinationCollectionShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr := New(&fk.ImageRepo{}, &fk.CollectionRepo{ErrOnFind: e.ErrNotFound})
-	itr.Execute(t.Context(), Request{ImageId: im.NewImageId().String()}, p)
+	image, src, _, imRepo, clRepo := Setup()
+	itr := New(&imRepo, &clRepo)
+	itr.Execute(t.Context(), Request{
+		ImageId: image.Id.String(), SourceCollection: src.Name,
+		DestinationCollection: "non-existing-collection",
+	}, p)
 	assert.True(t, p.GotNotFoundErr)
 	assert.False(t, p.GotSuccess)
 }
 
-func TestImageAlreadyExistsInCollectionShouldFail(t *testing.T) {
+func TestImageAlreadyExistsInDestinationCollectionShouldFail(t *testing.T) {
+	image, src, dst, imRepo, clRepo := Setup()
+	imRepo.AddToCollection(image.Id, dst.Name)
 	p := &FakePresenter{}
 
-	group := g.NewGroup(g.NewGroupId(), "dst-group")
-	source := clc.NewCollection(clc.NewCollectionId(), "source-collection",
-		clc.WithGroup(group.Name))
-	destination := clc.NewCollection(clc.NewCollectionId(), "destination-collection",
-		clc.WithGroup(group.Name))
-	srcId := im.NewImageId()
-	itr := New(
-		&fk.ImageRepo{Images: []im.BaseImage{{Id: srcId, Collection: destination.Name}}},
-		&fk.CollectionRepo{Collections: []clc.Collection{source, destination}},
-	)
+	itr := New(&imRepo, &clRepo)
 	itr.Execute(
 		t.Context(),
 		Request{
-			SourceCollection:      source.Name,
-			DestinationCollection: destination.Name,
-			ImageId:               srcId.String(),
+			SourceCollection:      src.Name,
+			DestinationCollection: dst.Name,
+			ImageId:               image.Id.String(),
 		},
 		p,
 	)
@@ -79,31 +87,25 @@ func TestImageAlreadyExistsInCollectionShouldFail(t *testing.T) {
 
 func TestInternalErrOnImageAlreadyExistsInCollectionShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	destination := clc.NewCollection(clc.NewCollectionId(), "destination-collection")
-	source := clc.NewCollection(clc.NewCollectionId(), "source-collection")
-	itr := New(
-		&fk.ImageRepo{ErrOnImageExistsInCollection: e.ErrInternal},
-		&fk.CollectionRepo{Collections: []clc.Collection{destination, source}},
-	)
+	image, src, dst, imRepo, clRepo := Setup()
+	imRepo.ErrOnImageExists = e.ErrInternal
+	itr := New(&imRepo, &clRepo)
 	itr.Execute(t.Context(), Request{
-		SourceCollection: source.Name, ImageId: im.NewImageId().String(),
-		DestinationCollection: destination.Name,
+		SourceCollection: src.Name, ImageId: image.Id.String(),
+		DestinationCollection: dst.Name,
 	}, p)
 	assert.True(t, p.GotInternalErr)
 	assert.False(t, p.GotSuccess)
 }
 
-func TestInternalErrOnImportShouldFail(t *testing.T) {
+func TestInternalErrOnAddToCollectionShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	destination := clc.NewCollection(clc.NewCollectionId(), "destination-collection")
-	source := clc.NewCollection(clc.NewCollectionId(), "source-collection")
-	itr := New(
-		&fk.ImageRepo{ErrOnAddToCollection: e.ErrInternal},
-		&fk.CollectionRepo{Collections: []clc.Collection{source, destination}},
-	)
+	image, src, dst, imRepo, clRepo := Setup()
+	imRepo.ErrOnAddToCollection = e.ErrInternal
+	itr := New(&imRepo, &clRepo)
 	itr.Execute(t.Context(), Request{
-		SourceCollection: source.Name,
-		ImageId:          im.NewImageId().String(), DestinationCollection: destination.Name,
+		SourceCollection: src.Name,
+		ImageId:          image.Id.String(), DestinationCollection: dst.Name,
 	}, p)
 	assert.True(t, p.GotInternalErr)
 	assert.False(t, p.GotSuccess)
@@ -111,18 +113,16 @@ func TestInternalErrOnImportShouldFail(t *testing.T) {
 
 func TestImportImageInCollection(t *testing.T) {
 	p := &FakePresenter{}
-	imageId := im.NewImageId()
-	collection := clc.NewCollection(clc.NewCollectionId(), "dst-collection")
-	repo := &fk.ImageRepo{}
-	itr := New(repo, &fk.CollectionRepo{Collections: []clc.Collection{collection}})
+	image, src, dst, imRepo, clRepo := Setup()
+	itr := New(&imRepo, &clRepo)
 	itr.Execute(t.Context(),
 		Request{
-			ImageId:               imageId.String(),
-			SourceCollection:      "src-collection",
-			DestinationCollection: collection.Name,
+			ImageId:               image.Id.String(),
+			SourceCollection:      src.Name,
+			DestinationCollection: dst.Name,
 		}, p)
 	assert.True(t, p.GotSuccess)
-	exists, err := repo.ImageExistsInCollection(imageId, collection.Name)
+	exists, err := imRepo.ImageExistsInCollection(image.Id, dst.Name)
 	assert.NoError(t, err)
 	assert.True(t, exists)
 }

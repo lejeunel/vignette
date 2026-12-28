@@ -14,7 +14,9 @@ import (
 func TestErrorOnListShouldFail(t *testing.T) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
-	itr := New(&fk.MetaDataRepo{ErrOnList: e.ErrInternal})
+	metaRepo := fk.NewMetaDataRepo()
+	metaRepo.ErrOnList = e.ErrInternal
+	itr := New(&metaRepo)
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{ImageId: image.Id.String(), Collection: collection.Name},
@@ -28,10 +30,15 @@ func TestList(t *testing.T) {
 		{Key: "first-key", Value: "hello"},
 		{Key: "second-key", Value: 123},
 	}
-	itr := New(&fk.MetaDataRepo{ReturnList: items})
+	id := im.NewImageId()
+	repo := fk.NewMetaDataRepo()
+	for _, item := range items {
+		repo.Set("my-collection", id, item.Key, item.Value)
+	}
+	itr := New(&repo)
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
-		Request{ImageId: im.NewImageId().String(), Collection: "my-collection"},
+		Request{ImageId: id.String(), Collection: "my-collection"},
 		p)
 	assert.True(t, p.GotSuccess)
 	assert.Equal(t, items, p.Got.MetaData)

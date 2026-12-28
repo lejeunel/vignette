@@ -13,8 +13,9 @@ import (
 func Setup() (Interactor, clc.Collection, im.Image) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	image := im.NewImage(im.NewImageId(), collection)
+	metaRepo := fk.NewMetaDataRepo()
 	return New(&fk.CollectionRepo{}, &fk.ImageRepo{},
-		&fk.MetaDataRepo{}), collection, image
+		&metaRepo), collection, image
 }
 
 func TestHandleAuthError(t *testing.T) {
@@ -73,7 +74,9 @@ func TestImageNotInCollectionShouldFail(t *testing.T) {
 
 func TestCheckExistenceOfKeyError(t *testing.T) {
 	itr, collection, image := Setup()
-	itr.MetaDataRepo = &fk.MetaDataRepo{ErrOnKeyExists: e.ErrInternal}
+	metaRepo := fk.NewMetaDataRepo()
+	metaRepo.ErrOnKeyExists = e.ErrInternal
+	itr.MetaDataRepo = &metaRepo
 	itr.ImageRepo = &fk.ImageRepo{
 		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
 	}
@@ -104,7 +107,9 @@ func TestNonExistingKeyShouldFail(t *testing.T) {
 
 func TestErrorOnGetCurrentValue(t *testing.T) {
 	itr, collection, _ := Setup()
-	itr.MetaDataRepo = &fk.MetaDataRepo{ErrOnGet: e.ErrInternal}
+	metaRepo := fk.NewMetaDataRepo()
+	metaRepo.ErrOnGet = e.ErrInternal
+	itr.MetaDataRepo = &metaRepo
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{ImageId: im.NewImageId().String(), Collection: collection.Name},
@@ -114,13 +119,15 @@ func TestErrorOnGetCurrentValue(t *testing.T) {
 }
 
 func TestErrorOnMismatchingValueTypes(t *testing.T) {
-	itr, collection, _ := Setup()
+	itr, collection, image := Setup()
 	key := "the-key"
-	itr.MetaDataRepo = &fk.MetaDataRepo{ExistingKeys: []string{key}, ReturnValue: "hello"}
+	repo := fk.NewMetaDataRepo()
+	repo.Set(collection.Name, image.Id, key, "hello")
+	itr.MetaDataRepo = &repo
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{
-			ImageId: im.NewImageId().String(), Collection: collection.Name,
+			ImageId: image.Id.String(), Collection: collection.Name,
 			Key: key, Value: 123,
 		},
 		p)
@@ -132,11 +139,10 @@ func TestErrorOnUpdate(t *testing.T) {
 	itr, collection, image := Setup()
 	key, value := "the-key", "the-value"
 	newValue := "the-new-value"
-	m := &fk.MetaDataRepo{
-		ExistingKeys: []string{key},
-		ReturnValue:  value, ErrOnUpdate: e.ErrInternal,
-	}
-	itr.MetaDataRepo = m
+	m := fk.NewMetaDataRepo()
+	m.ErrOnUpdate = e.ErrInternal
+	m.Set(collection.Name, image.Id, key, value)
+	itr.MetaDataRepo = &m
 	itr.ImageRepo = &fk.ImageRepo{
 		Images: []im.BaseImage{{Id: image.Id, Collection: collection.Name}},
 	}
@@ -160,11 +166,9 @@ func TestUpdate(t *testing.T) {
 	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	key, value := "the-key", "the-value"
 	newValue := "the-new-value"
-	m := &fk.MetaDataRepo{
-		ExistingKeys: []string{key},
-		ReturnValue:  value,
-	}
-	itr.MetaDataRepo = m
+	m := fk.NewMetaDataRepo()
+	m.Set(collection.Name, image.Id, key, value)
+	itr.MetaDataRepo = &m
 	p := &FakePresenter{}
 	itr.Execute(t.Context(),
 		Request{
@@ -173,6 +177,7 @@ func TestUpdate(t *testing.T) {
 		},
 		p)
 	assert.True(t, p.GotSuccess)
-	assert.Equal(t, m.UpdatedKey, key)
-	assert.Equal(t, m.UpdatedValue, newValue)
+	got, err := m.GetValue(collection.Name, image.Id, key)
+	assert.NoError(t, err)
+	assert.Equal(t, newValue, *got)
 }
