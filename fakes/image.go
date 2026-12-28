@@ -110,7 +110,6 @@ func (r *ImageRepo) Slice(
 		return nil, nil, fmt.Errorf("slicing images: %w", err)
 	}
 
-	// the count is the total number of matches, not the size of the page
 	count := int64(len(rows))
 	start := min(int(p.Page-1)*p.PageSize, len(rows))
 	end := min(start+p.PageSize, len(rows))
@@ -229,15 +228,11 @@ type imageRow struct {
 	IngestedAt time.Time
 }
 
-// filterTarget holds the fields a filter can be evaluated against. Keep it free
-// of `dumbql:"-"` fields: the reflect router stops at the first skipped field
-// and reports the queried field as missing, which the matcher treats as a match.
+// filterTarget holds the fields a filter can be evaluated against.
 type filterTarget struct {
 	Collection string `dumbql:"collection"`
 }
 
-// query filters and orders the image/collection pairs in memory. Rows with equal
-// sort keys, or no ordering at all, keep insertion order.
 func (r *ImageRepo) query(f im.FilterStr, o im.OrderStr) ([]imageRow, error) {
 	rows := make([]imageRow, 0, len(r.Images))
 	for _, img := range r.Images {
@@ -248,8 +243,6 @@ func (r *ImageRepo) query(f im.FilterStr, o im.OrderStr) ([]imageRow, error) {
 	}
 
 	if f != "" {
-		// Validate against the schema first: the matcher treats unknown fields
-		// as matching everything.
 		if err := r.FilterParser.Validate(f); err != nil {
 			return nil, fmt.Errorf("validating filter %v: %v: %w", f, err, e.ErrValidation)
 		}
@@ -283,8 +276,6 @@ func (r *ImageRepo) query(f im.FilterStr, o im.OrderStr) ([]imageRow, error) {
 	return rows, nil
 }
 
-// PaginateCollection is Slice restricted to one collection, ordered by
-// ingestion time.
 func (r *ImageRepo) PaginateCollection(
 	name clc.CollectionName,
 	p pag.PaginationParams,
@@ -292,9 +283,6 @@ func (r *ImageRepo) PaginateCollection(
 	return r.Slice(fmt.Sprintf("collection:%q", name), "ingested_at", p)
 }
 
-// IterateIDs yields the id of every image in a collection, once each even when
-// the image is in several collections, in the order images were first added.
-// pageSize is only validated: there is no paging in memory.
 func (r ImageRepo) IterateIDs(pageSize int) iter.Seq2[im.ImageId, error] {
 	return func(yield func(im.ImageId, error) bool) {
 		if r.ErrOnIterateIDs != nil {
