@@ -45,9 +45,9 @@ func (o *OrderStrParser) Parse(q string) (im.OrderingArgs, error) {
 	return o.Args, nil
 }
 
-// MakeImageQueryParsers is a simplified counterpart of the sqlite adapter's
+// MakeFakeQueryParsers is a simplified counterpart of the sqlite adapter's
 // MakeQueryParsers: filtering on "collection" only, ordering on "ingested_at" only.
-func MakeImageQueryParsers() (qu.FilterParser, qu.OrderParser) {
+func MakeFakeQueryParsers() (qu.FilterParser, qu.OrderParser) {
 	fb := qu.NewFilterParserBuilder()
 	fb.AddField("collection", schema.Is[string](), qu.WithDescription("Name of collection"))
 	ob := qu.NewOrderParserBuilder()

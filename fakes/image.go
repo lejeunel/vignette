@@ -228,7 +228,6 @@ type imageRow struct {
 	IngestedAt time.Time
 }
 
-// filterTarget holds the fields a filter can be evaluated against.
 type filterTarget struct {
 	Collection string `dumbql:"collection"`
 }
@@ -241,7 +240,6 @@ func (r *ImageRepo) query(f im.FilterStr, o im.OrderStr) ([]imageRow, error) {
 			IngestedAt: r.ImagesInfo[img.Id].IngestedAt,
 		})
 	}
-
 	if f != "" {
 		if err := r.FilterParser.Validate(f); err != nil {
 			return nil, fmt.Errorf("validating filter %v: %v: %w", f, err, e.ErrValidation)
@@ -262,7 +260,6 @@ func (r *ImageRepo) query(f im.FilterStr, o im.OrderStr) ([]imageRow, error) {
 	}
 	slices.SortStableFunc(rows, func(a, b imageRow) int {
 		for _, arg := range args {
-			// the default parser only accepts ingested_at
 			c := a.IngestedAt.Compare(b.IngestedAt)
 			if arg.Order == im.DescOrder {
 				c = -c
@@ -310,7 +307,7 @@ func (r ImageRepo) IterateIDs(pageSize int) iter.Seq2[im.ImageId, error] {
 }
 
 func NewImageRepo() ImageRepo {
-	return NewImageRepoWithParsers(MakeImageQueryParsers())
+	return NewImageRepoWithParsers(MakeFakeQueryParsers())
 }
 
 func NewImageRepoWithParsers(fp ImageFilterParser, op ImageOrderParser) ImageRepo {

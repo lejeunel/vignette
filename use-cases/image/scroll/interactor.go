@@ -55,14 +55,30 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 	}
 	if r.FilterStr != "" {
 		if err := i.FilterValidator.Validate(r.FilterStr); err != nil {
-			out.Error(fmt.Errorf("%v: validating query %v: %w", errCtx, r.FilterStr, err))
+			out.Error(
+				fmt.Errorf(
+					"%v: validating query %v: %w: %w",
+					errCtx,
+					r.FilterStr,
+					err,
+					e.ErrValidation,
+				),
+			)
 			return
 		}
 	}
 
 	if r.OrderStr != "" {
 		if err := i.OrderingValidator.Validate(r.OrderStr); err != nil {
-			out.Error(fmt.Errorf("%v: validating ordering %v: %w", errCtx, r.OrderStr, err))
+			out.Error(
+				fmt.Errorf(
+					"%v: validating ordering %v: %w: %w",
+					errCtx,
+					r.OrderStr,
+					err,
+					e.ErrValidation,
+				),
+			)
 			return
 		}
 	}

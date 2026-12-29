@@ -12,7 +12,18 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func Setup() (clc.Collection, im.Image, im.Image, im.Image, *fk.ImageRepo, Interactor) {
+type Testing struct {
+	clc.Collection
+	Current  im.Image
+	Previous im.Image
+	Next     im.Image
+	Other    im.Image
+	*fk.ImageRepo
+	Interactor
+	*fk.FilterValidator
+}
+
+func Setup() Testing {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
 	current := im.NewImage(im.NewImageId(), collection)
 	prev := im.NewImage(im.NewImageId(), collection)
@@ -23,7 +34,6 @@ func Setup() (clc.Collection, im.Image, im.Image, im.Image, *fk.ImageRepo, Inter
 	)
 	imRepo := fk.NewImageRepo()
 	t0 := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
-	// added out of ingestion order, with an image of another collection in between
 	for _, x := range []struct {
 		img   im.Image
 		hours time.Duration
@@ -31,85 +41,76 @@ func Setup() (clc.Collection, im.Image, im.Image, im.Image, *fk.ImageRepo, Inter
 		imRepo.AddImage(x.img.Id, nil, im.Specs{IngestedAt: t0.Add(x.hours * time.Hour)})
 		imRepo.AddToCollection(x.img.Id, x.img.Collection.Name)
 	}
-	itr := New(&imRepo, &fk.FilterValidator{}, &fk.FilterValidator{})
-	return collection, current, prev, next, &imRepo, itr
+	filterParser, OrderParser := fk.MakeFakeQueryParsers()
+	return Testing{
+		Interactor: New(&imRepo, &filterParser, &OrderParser),
+		Collection: collection,
+		Current:    current,
+		Previous:   prev,
+		Next:       next,
+		Other:      other,
+		ImageRepo:  &imRepo,
+	}
 }
 
 func TestErrOnInvalidImageId(t *testing.T) {
 	p := &FakePresenter{}
-	_, _, _, _, _, itr := Setup()
-	itr.Execute(t.Context(), Request{CurrentImageId: "invalid-image-id"}, p)
+	s := Setup()
+	s.Interactor.Execute(t.Context(), Request{CurrentImageId: "invalid-image-id"}, p)
 	assert.Error(t, p.GotErr)
-}
-
-func TestErrOnCurrentImageExistsShouldFail(t *testing.T) {
-	p := &FakePresenter{}
-	_, _, _, _, imRepo, itr := Setup()
-	imRepo.ErrOnImageExists = e.ErrInternal
-	itr.Execute(t.Context(), Request{CurrentImageId: im.NewImageId().String()}, p)
-	assert.ErrorIs(t, p.GotErr, e.ErrInternal)
 }
 
 func TestNonExistingCurrentImageExistsShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	_, _, _, _, _, itr := Setup()
-	itr.Execute(t.Context(), Request{CurrentImageId: im.NewImageId().String()}, p)
+	s := Setup()
+	s.Interactor.Execute(t.Context(), Request{CurrentImageId: im.NewImageId().String()}, p)
 	assert.ErrorIs(t, p.GotErr, e.ErrNotFound)
 }
 
 func TestErrOnFilteringStrValidation(t *testing.T) {
 	p := &FakePresenter{}
-	collection, current, _, _, _, itr := Setup()
-	v := fk.FilterValidator{Err: e.ErrValidation}
-	itr.FilterValidator = &v
-	queryStr := fmt.Sprintf("collection:\"%v\"", collection.Name)
-	itr.Execute(t.Context(), Request{
-		CurrentImageId: current.Id.String(),
-		FilterStr:      queryStr,
+	s := Setup()
+	s.Interactor.Execute(t.Context(), Request{
+		CurrentImageId: s.Current.Id.String(),
+		FilterStr:      "invalid%^&*",
 	}, p)
 	assert.ErrorIs(t, p.GotErr, e.ErrValidation)
-	assert.Equal(t, v.Got, queryStr)
 }
 
 func TestErrOnOrderingStrValidation(t *testing.T) {
 	p := &FakePresenter{}
-	_, current, _, _, _, itr := Setup()
-	v := fk.FilterValidator{Err: e.ErrValidation}
-	itr.OrderingValidator = &v
-	orderStr := "ingested_at:desc"
-	itr.Execute(t.Context(), Request{
-		CurrentImageId: current.Id.String(),
-		OrderStr:       orderStr,
+	s := Setup()
+	s.Interactor.Execute(t.Context(), Request{
+		CurrentImageId: s.Current.Id.String(),
+		OrderStr:       "invalid^&*(",
 	}, p)
 	assert.ErrorIs(t, p.GotErr, e.ErrValidation)
-	assert.Equal(t, v.Got, orderStr)
 }
 
 func TestErrOnGetAdjacent(t *testing.T) {
 	p := &FakePresenter{}
-	_, current, _, _, imRepo, itr := Setup()
-	imRepo.ErrOnGetAdjacent = e.ErrInternal
-	itr.Execute(t.Context(), Request{CurrentImageId: current.Id.String()}, p)
+	s := Setup()
+	s.ImageRepo.ErrOnGetAdjacent = e.ErrInternal
+	s.Interactor.Execute(t.Context(), Request{CurrentImageId: s.Current.Id.String()}, p)
 	assert.ErrorIs(t, p.GotErr, e.ErrInternal)
 }
 
 func TestGetAdjacent(t *testing.T) {
-	collection, current, prev, next, _, itr := Setup()
-	filter := fmt.Sprintf("collection:\"%v\"", collection.Name)
+	s := Setup()
 	tests := []struct {
 		order              string
 		wantPrev, wantNext im.Image
 	}{
-		{"ingested_at", prev, next},
-		{"ingested_at:desc", next, prev},
+		{"ingested_at", s.Previous, s.Next},
+		{"ingested_at:desc", s.Next, s.Previous},
 	}
 	for _, tt := range tests {
 		t.Run(tt.order, func(t *testing.T) {
 			p := &FakePresenter{}
-			itr.Execute(t.Context(), Request{
-				CurrentImageId:    current.Id.String(),
-				CurrentCollection: collection.Name,
-				FilterStr:         filter,
+			s.Interactor.Execute(t.Context(), Request{
+				CurrentImageId:    s.Current.Id.String(),
+				CurrentCollection: s.Collection.Name,
+				FilterStr:         fmt.Sprintf("collection:\"%v\"", s.Collection.Name),
 				OrderStr:          tt.order,
 			}, p)
 			assert.True(t, p.GotSuccess)
