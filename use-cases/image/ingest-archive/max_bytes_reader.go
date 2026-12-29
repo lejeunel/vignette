@@ -23,7 +23,6 @@ func (r *MaxBytesReader) Read(p []byte) (int, error) {
 	if int64(len(p)) > r.MaxNBytes-r.read+1 {
 		p = p[:r.MaxNBytes-r.read+1]
 	}
-
 	n, err := r.Reader.Read(p)
 	r.read += int64(n)
 

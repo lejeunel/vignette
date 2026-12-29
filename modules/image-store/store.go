@@ -44,8 +44,6 @@ func New(
 
 type Option func(*ImageStore)
 
-// WithSpecsDetector sets the detector that reads the format and size of
-// ingested images. Ingest fails without one.
 func WithSpecsDetector(d ImageSpecsDetector) Option {
 	return func(s *ImageStore) {
 		s.SpecsDetector = d

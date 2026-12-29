@@ -34,7 +34,7 @@ func BuildInteractors(
 	)
 	eventlogger := el.New(infra.EventRepo, el.WithMaxNumTasksPerUser(cfg.MaxNumTasksPerUser))
 
-	archiveIngester := aig.New(imstore, imstore)
+	archiveIngester := aig.New(imstore)
 	jobQueue := jq.NewAsyncJobQueue(cfg.MaxConcurrentJobs)
 
 	return itr.Interactors{

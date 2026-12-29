@@ -201,8 +201,6 @@ func (s ImageStore) appendPolygons(image *im.Image, polygons []a.PolygonRequest)
 	return nil
 }
 
-// appendMeta validates metadata before anything is stored, so an invalid
-// key or value is rejected without touching the file store.
 func (s ImageStore) appendMeta(image *im.Image, meta []m.MetaData) error {
 	baseErr := fmt.Errorf("appending metadata")
 	for _, md := range meta {

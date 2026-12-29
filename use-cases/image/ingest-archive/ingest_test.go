@@ -5,71 +5,63 @@ import (
 	"context"
 	"testing"
 
-	clc "github.com/lejeunel/vignette/entities/collection"
 	ev "github.com/lejeunel/vignette/entities/event"
-	grp "github.com/lejeunel/vignette/entities/group"
 	u "github.com/lejeunel/vignette/entities/user"
 	fk "github.com/lejeunel/vignette/fakes"
+	ai "github.com/lejeunel/vignette/modules/archive-ingester"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 
-func Setup(t *testing.T) (Interactor, clc.Collection, grp.Group, context.Context, []byte) {
-	group := grp.NewGroup(grp.NewGroupId(), "a-group")
-	collection := clc.NewCollection(clc.NewCollectionId(),
-		"a-collection",
-		clc.WithGroup(group.Name))
-	data := []byte("asdf")
-	itr := New(&FakeIngester{},
-		&fk.CollectionRepo{Collections: []clc.Collection{collection}},
-		&fk.FileStore{}, &fk.EventLogger{}, fk.NewLogger(), &fk.JobQueue{},
+func Setup(t *testing.T) (Interactor, ai.ArchiveTesting, context.Context) {
+	ai := ai.Setup()
+	itr := New(&ai.ArchiveIngester,
+		ai.CollectionRepo,
+		ai.FileStore, &fk.EventLogger{}, fk.NewLogger(), &fk.JobQueue{},
 		100)
 	ctx := u.AppendUserToContext(t.Context(), u.NewUser("user@mail.com"))
 
-	return itr, collection, group, ctx, data
+	return itr, ai, ctx
 }
 
 func TestHandleAuthError(t *testing.T) {
-	itr, collection, _, ctx, _ := Setup(t)
-	itr.CollectionRepo = &fk.CollectionRepo{
-		Collections: []clc.Collection{collection},
-	}
+	itr, s, ctx := Setup(t)
 	itr.Auth = &fk.Auth{ErrOnAuth: e.ErrAuthorization}
 	p := &FakePresenter{}
-	itr.Execute(ctx, Request{Collection: collection.Name}, p)
+	itr.Execute(ctx, Request{Collection: s.Collection.Name}, p)
 	assert.True(t, p.GotAuthErr)
 	assert.False(t, p.GotSuccess)
 }
 
 func TestNonExistingCollectionShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr, _, _, ctx, _ := Setup(t)
-	itr.CollectionRepo = &fk.CollectionRepo{ErrOnFind: e.ErrNotFound}
-	itr.Execute(ctx, Request{}, p)
+	itr, _, ctx := Setup(t)
+	itr.Execute(ctx, Request{Collection: "non-existing-collection"}, p)
 	assert.True(t, p.GotNotFoundErr)
 	assert.False(t, p.GotSuccess)
 }
 
 func TestArchiveIsStored(t *testing.T) {
 	p := &FakePresenter{}
-	itr, collection, _, ctx, data := Setup(t)
+	itr, s, ctx := Setup(t)
 	tfs := fk.FileStore{}
 	itr.TemporaryFileStore = &tfs
+	data := []byte("test")
 	itr.Execute(ctx,
-		Request{Reader: bytes.NewReader(data), Collection: collection.Name}, p)
+		Request{Reader: bytes.NewReader(data), Collection: s.Collection.Name}, p)
 	assert.Equal(t, true, bytes.Equal(tfs.GotData, data))
 	assert.True(t, p.GotSuccess)
 }
 
 func TestTaskIsInitializedAndPending(t *testing.T) {
 	p := &FakePresenter{}
-	itr, collection, _, ctx, data := Setup(t)
+	itr, s, ctx := Setup(t)
 	el := fk.EventLogger{}
 	itr.IEventLogger = &el
 	itr.Execute(ctx,
 		Request{
-			Reader:     bytes.NewReader(data),
-			Collection: collection.Name,
+			Reader:     s.Reader,
+			Collection: s.Collection.Name,
 		}, p)
 	assert.True(t, el.InitializedTask)
 	assert.Equal(t, ev.PendingTask, el.Events[0].State)
@@ -78,58 +70,53 @@ func TestTaskIsInitializedAndPending(t *testing.T) {
 
 func TestIngestBatch(t *testing.T) {
 	p := &FakePresenter{}
-	itr, collection, _, ctx, data := Setup(t)
-	ig := &FakeIngester{}
-	itr.TemporaryFileStore = &fk.FileStore{Data: data}
-	itr.ArchiveIngester = ig
+	itr, s, ctx := Setup(t)
 	itr.Execute(ctx,
 		Request{
-			Reader:     bytes.NewReader(data),
-			Collection: collection.Name,
+			Reader:     s.Reader,
+			Collection: s.Collection.Name,
 		}, p)
-	gotData := make([]byte, len(data))
-	ig.Got.ReaderAt.ReadAt(gotData, 0)
-	assert.True(t, bytes.Equal(gotData, data))
+	numImages, _ := s.ImageRepo.Count("")
+	assert.Equal(t, int64(2), *numImages)
 }
 
 func TestArchiveIsDeleted(t *testing.T) {
 	p := &FakePresenter{}
-	itr, collection, _, ctx, data := Setup(t)
+	itr, s, ctx := Setup(t)
 	tfs := &fk.FileStore{}
 	itr.TemporaryFileStore = tfs
 	itr.Execute(ctx,
 		Request{
-			Reader:     bytes.NewReader(data),
-			Collection: collection.Name,
+			Reader:     s.Reader,
+			Collection: s.Collection.Name,
 		}, p)
 	assert.Equal(t, 1, tfs.NumDeletedItems)
 }
 
 func TestFailedIngestionIsLogged(t *testing.T) {
 	p := &FakePresenter{}
-	itr, collection, _, ctx, data := Setup(t)
+	itr, s, ctx := Setup(t)
 	el := fk.EventLogger{}
 	itr.IEventLogger = &el
-	itr.ArchiveIngester = &FakeIngester{Err: e.ErrInternal}
+	s.SpecsDetector.Err = e.ErrInternal
 	itr.Execute(ctx,
 		Request{
-			Reader:     bytes.NewReader(data),
-			Collection: collection.Name,
+			Reader:     s.Reader,
+			Collection: s.Collection.Name,
 		}, p)
 	assert.Equal(t, ev.FailedTask, el.Events[len(el.Events)-1].State)
 }
 
 func TestTooManyBytesShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	itr, collection, _, ctx, data := Setup(t)
+	itr, s, ctx := Setup(t)
 	el := fk.EventLogger{}
 	itr.IEventLogger = &el
-	itr.ArchiveIngester = &FakeIngester{}
 	itr.MaxMB = int64(0)
 	itr.Execute(ctx,
 		Request{
-			Reader:     bytes.NewReader(data),
-			Collection: collection.Name,
+			Reader:     s.Reader,
+			Collection: s.Collection.Name,
 		}, p)
 	assert.False(t, p.GotSuccess)
 	assert.True(t, p.GotValidationErr)
@@ -137,14 +124,13 @@ func TestTooManyBytesShouldFail(t *testing.T) {
 
 func TestIngest(t *testing.T) {
 	p := &FakePresenter{}
-	itr, collection, _, ctx, data := Setup(t)
+	itr, s, ctx := Setup(t)
 	el := fk.EventLogger{}
 	itr.IEventLogger = &el
-	itr.ArchiveIngester = &FakeIngester{}
 	itr.Execute(ctx,
 		Request{
-			Reader:     bytes.NewReader(data),
-			Collection: collection.Name,
+			Reader:     s.Reader,
+			Collection: s.Collection.Name,
 		}, p)
 	assert.Equal(t, ev.DoneTask, el.Events[len(el.Events)-1].State)
 }

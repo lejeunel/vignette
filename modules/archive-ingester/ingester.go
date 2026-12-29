@@ -9,24 +9,20 @@ import (
 	ii "github.com/lejeunel/vignette/modules/image-store"
 )
 
-type ImageIngester interface {
+type ImageStore interface {
+	DeleteBatch([]im.ImageId, clc.CollectionName) error
 	Ingest(r ii.IngestRequest) (*ii.IngestResponse, error)
 }
 
-type ImageStore interface {
-	DeleteBatch([]im.ImageId, clc.CollectionName) error
-}
-
 type ArchiveIngester struct {
-	ImageIngester
 	ImageStore
 }
 
-func New(is ImageStore, ii ImageIngester) ArchiveIngester {
-	return ArchiveIngester{ii, is}
+func New(is ImageStore) ArchiveIngester {
+	return ArchiveIngester{is}
 }
 
-func (i ArchiveIngester) IngestArchive(r Request) (Response, error) {
+func (i ArchiveIngester) Ingest(r Request) (Response, error) {
 	errCtx := fmt.Errorf("ingesting zip archive")
 
 	resp := Response{Collection: r.Collection}
@@ -39,9 +35,6 @@ func (i ArchiveIngester) IngestArchive(r Request) (Response, error) {
 	var lastErr error
 	for _, file := range zr.File {
 		if file.FileInfo().IsDir() {
-			// Directory entries carry no content of their own; the files
-			// they contain appear elsewhere in zr.File with their full
-			// path already in file.Name. Nothing to ingest here.
 			continue
 		}
 
@@ -51,9 +44,13 @@ func (i ArchiveIngester) IngestArchive(r Request) (Response, error) {
 			break
 		}
 
-		r, err := i.ImageIngester.Ingest(
+		r, err := i.ImageStore.Ingest(
 			ii.IngestRequest{UserId: r.UserId, Collection: r.Collection, Reader: reader},
 		)
+		if err == nil {
+			resp.ImageIds = append(resp.ImageIds, r.ImageId)
+		}
+
 		if err != nil {
 			reader.Close()
 			lastErr = fmt.Errorf("%w: ingesting file %v: %w", errCtx, file.Name, err)
@@ -64,7 +61,6 @@ func (i ArchiveIngester) IngestArchive(r Request) (Response, error) {
 			lastErr = fmt.Errorf("%w: closing image reader for file %v: %w", errCtx, file, err)
 			break
 		}
-		resp.ImageIds = append(resp.ImageIds, r.ImageId)
 	}
 
 	if lastErr != nil {

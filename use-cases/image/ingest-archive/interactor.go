@@ -29,7 +29,7 @@ type ImageIngester interface {
 }
 
 type ArchiveIngester interface {
-	IngestArchive(aig.Request) (aig.Response, error)
+	Ingest(aig.Request) (aig.Response, error)
 }
 
 type TemporaryFileStore interface {
@@ -160,7 +160,7 @@ func (i Interactor) runTask(
 			State: ev.StartedTask,
 			Extra: map[string]string{"collection": collection},
 		})
-	resp, err := i.ArchiveIngester.IngestArchive(aig.Request{
+	resp, err := i.ArchiveIngester.Ingest(aig.Request{
 		UserId: user, Collection: collection,
 		ReaderAt: reader, Size: size,
 	})

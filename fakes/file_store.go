@@ -7,19 +7,16 @@ import (
 
 // FileStore keeps stored files in memory, keyed by name.
 type FileStore struct {
-	ErrOnStore  error
-	ErrOnGet    error
-	ErrOnDelete error
-	ErrOnExists error
-	// Missing makes Exists report names that were never stored as missing.
+	ErrOnStore      error
+	ErrOnGet        error
+	ErrOnDelete     error
+	ErrOnExists     error
 	Missing         bool
 	NumDeletedItems int
 	NumGets         int
-	// Data is returned for names that were never stored.
-	Data []byte
-	// GotData holds the content of the last Store call.
-	GotData []byte
-	files   map[string][]byte
+	Data            []byte
+	GotData         []byte
+	files           map[string][]byte
 }
 
 func (r *FileStore) content(name string) []byte {
