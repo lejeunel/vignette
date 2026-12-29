@@ -12,11 +12,9 @@ import (
 	lbl "github.com/lejeunel/vignette/entities/label"
 	m "github.com/lejeunel/vignette/entities/meta"
 	fk "github.com/lejeunel/vignette/fakes"
-	q "github.com/lejeunel/vignette/modules/query"
 	e "github.com/lejeunel/vignette/shared/errors"
 	pag "github.com/lejeunel/vignette/shared/pagination"
 	"github.com/stretchr/testify/assert"
-	"go.tomakado.io/dumbql/schema"
 )
 
 type TestingTransactor struct {
@@ -56,11 +54,6 @@ func Setup() Testing {
 	image.Meta = meta
 	data := []byte("test-data")
 
-	b := q.NewFilterParserBuilder()
-	b.AddField("collection", schema.Is[string]())
-	fv := b.Build()
-	ov := q.NewOrderParserBuilder().AddField("ingested_at").Build()
-
 	imRepo := fk.NewImageRepo()
 	imRepo.AddImage(image.Id, data, image.Specs)
 	imRepo.AddToCollection(image.Id, src.Name)
@@ -82,8 +75,7 @@ func Setup() Testing {
 	repos := Repos{&imRepo, &clRepo, &anRepo, &metaRepo, &fk.LabelRepo{}}
 	fileStore := fk.FileStore{Data: data}
 	tx := TestingTransactor{repos}
-	store := New(repos, &tx,
-		&fileStore, &fv, &ov)
+	store := New(repos, &tx, &fileStore)
 	return Testing{store, image, src, dst, data, &imRepo, &clRepo, &anRepo, &fileStore}
 }
 

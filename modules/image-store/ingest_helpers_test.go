@@ -31,6 +31,6 @@ func newTestingIngestStore(repos Repos, opts ...Option) ImageStore {
 		WithSpecsDetector(&fk.SpecsDetector{Return: im.Specs{MIMEType: "image/jpeg"}}),
 		WithClock(clockwork.NewFakeClock()),
 	}
-	return New(repos, &TestingTransactor{repos}, &fk.FileStore{}, nil, nil,
+	return New(repos, &TestingTransactor{repos}, &fk.FileStore{},
 		append(defaults, opts...)...)
 }

@@ -25,20 +25,16 @@ func New(
 	r Repos,
 	t Transactor,
 	f fs.FileStore,
-	fv FilterValidator,
-	ov OrderingValidator,
 	opts ...Option,
 ) ImageStore {
 	s := ImageStore{
-		Repos:             r,
-		Transactor:        t,
-		FileStore:         f,
-		FilterValidator:   fv,
-		OrderingValidator: ov,
-		NewHasher:         sha256.New,
-		KeyValidator:      kv.NewNameValidator(),
-		ValueValidator:    vv.BaseTypeValidator{},
-		Clock:             clockwork.NewRealClock(),
+		Repos:          r,
+		Transactor:     t,
+		FileStore:      f,
+		NewHasher:      sha256.New,
+		KeyValidator:   kv.NewNameValidator(),
+		ValueValidator: vv.BaseTypeValidator{},
+		Clock:          clockwork.NewRealClock(),
 	}
 	for _, opt := range opts {
 		opt(&s)
@@ -105,8 +101,6 @@ type ImageStore struct {
 	Repos
 	Transactor
 	fs.FileStore
-	FilterValidator
-	OrderingValidator
 	NewHasher      func() hash.Hash
 	SpecsDetector  ImageSpecsDetector
 	KeyValidator   kv.Validator
