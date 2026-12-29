@@ -103,7 +103,7 @@ func TestPaginateCollection(t *testing.T) {
 
 func TestExistsOnMissingFileShouldReturnFalse(t *testing.T) {
 	s := Setup()
-	s.ImageStore.FileStore = &fk.FileStore{Missing: true}
+	s.ImageStore.FileStore = &fk.FileStore{}
 	exists, err := s.ImageStore.Exists(s.ImageInSource.Id)
 	assert.NoError(t, err)
 	assert.False(t, *exists)

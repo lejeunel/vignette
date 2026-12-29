@@ -3,7 +3,6 @@ package raw
 import (
 	"fmt"
 	"io"
-	"strings"
 
 	im "github.com/lejeunel/vignette/entities/image"
 )
@@ -41,9 +40,7 @@ func (i Interactor) Execute(id string, out OutputPort) {
 		out.Error(fmt.Errorf("%v: fetching image specifications: %w", errCtx, err))
 		return
 	}
-	reader, err := i.FileGetter.Get(
-		fmt.Sprintf("%v.%v", imageId.String(), strings.Split(info.MIMEType, "/")[1]),
-	)
+	reader, err := i.FileGetter.Get(im.MakeImageFileName(imageId, info.MIMEType))
 	if err != nil {
 		out.Error(fmt.Errorf("%v: fetching raw-data: %w", errCtx, err))
 		return

@@ -5,25 +5,22 @@ import (
 	"io"
 )
 
-// FileStore keeps stored files in memory, keyed by name.
 type FileStore struct {
 	ErrOnStore      error
 	ErrOnGet        error
 	ErrOnDelete     error
 	ErrOnExists     error
-	Missing         bool
 	NumDeletedItems int
 	NumGets         int
-	Data            []byte
 	GotData         []byte
-	files           map[string][]byte
+	Files           map[string][]byte
 }
 
 func (r *FileStore) content(name string) []byte {
-	if data, ok := r.files[name]; ok {
+	if data, ok := r.Files[name]; ok {
 		return data
 	}
-	return r.Data
+	return nil
 }
 
 func (r *FileStore) Store(name string, reader io.Reader) error {
@@ -34,10 +31,10 @@ func (r *FileStore) Store(name string, reader io.Reader) error {
 	if err != nil {
 		return err
 	}
-	if r.files == nil {
-		r.files = map[string][]byte{}
+	if r.Files == nil {
+		r.Files = map[string][]byte{}
 	}
-	r.files[name] = data
+	r.Files[name] = data
 	r.GotData = data
 	return nil
 }
@@ -51,7 +48,7 @@ func (r *FileStore) Delete(name string) error {
 	if r.ErrOnDelete != nil {
 		return r.ErrOnDelete
 	}
-	delete(r.files, name)
+	delete(r.Files, name)
 	r.NumDeletedItems += 1
 	return nil
 }
@@ -68,8 +65,8 @@ func (r *FileStore) Exists(name string) (bool, error) {
 	if r.ErrOnExists != nil {
 		return false, r.ErrOnExists
 	}
-	if _, ok := r.files[name]; ok {
+	if _, ok := r.Files[name]; ok {
 		return true, nil
 	}
-	return !r.Missing, nil
+	return false, nil
 }

@@ -46,7 +46,9 @@ func TestReadRawImage(t *testing.T) {
 	id := im.NewImageId()
 	imRepo := fk.NewImageRepo()
 	imRepo.AddImage(id, []byte{}, specs)
-	itr := New(&fk.FileStore{Data: data}, &imRepo)
+	fileStore := fk.FileStore{}
+	fileStore.Store(im.MakeImageFileName(id, specs.MIMEType), bytes.NewBuffer(data))
+	itr := New(&fileStore, &imRepo)
 	itr.Execute(id.String(), p)
 	assert.True(t, p.GotSuccess)
 	r, err := io.ReadAll(p.Got)
