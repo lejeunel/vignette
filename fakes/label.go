@@ -10,14 +10,12 @@ type LabelRepo struct {
 	ErrOnFind   error
 	ErrOnCreate error
 	ErrOnDelete error
-	ErrOnIsUsed error
 	ErrOnExists error
 	ErrOnFetch  error
 	ErrOnList   error
 	ErrOnUpdate error
 	ErrOnCount  error
 	Labels      []lbl.Label
-	IsUsed_     bool
 }
 
 func (r *LabelRepo) FindLabel(name string) (*lbl.Label, error) {
@@ -57,18 +55,6 @@ func (r *LabelRepo) Delete(string) error {
 		return r.ErrOnDelete
 	}
 	return nil
-}
-
-func (r *LabelRepo) IsUsed(n string) (*bool, error) {
-	res := true
-	if r.ErrOnIsUsed != nil {
-		return nil, r.ErrOnIsUsed
-	}
-	if r.IsUsed_ {
-		return &res, nil
-	}
-	res = false
-	return &res, nil
 }
 
 func (r *LabelRepo) Count() (int64, error) {

@@ -16,7 +16,7 @@ func TestInternalErrOnLabelIsUsedShouldFail(t *testing.T) {
 	imLabel := a.NewImageLabel(label)
 	repos.Annotation.AddImageLabel(image.Id, collection.Name, imLabel)
 	db.Close()
-	_, err := repos.Label.IsUsed(label.Name)
+	_, err := repos.Annotation.LabelIsUsed(label.Name)
 	assert.ErrorIs(t, err, e.ErrInternal)
 }
 
@@ -26,7 +26,7 @@ func TestLabelIsUsedbyAnnotation(t *testing.T) {
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
 	imLabel := a.NewImageLabel(label)
 	repos.Annotation.AddImageLabel(image.Id, collection.Name, imLabel)
-	isUsed, err := repos.Label.IsUsed(label.Name)
+	isUsed, err := repos.Annotation.LabelIsUsed(label.Name)
 	assert.NoError(t, err)
 	assert.True(t, *isUsed)
 }

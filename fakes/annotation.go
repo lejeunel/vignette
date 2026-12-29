@@ -21,6 +21,7 @@ type AnnotationRepo struct {
 	ErrOnFindImageLabels      error
 	ErrOnRemoveAllAnnotations error
 	ErrOnRemoveAnnotation     error
+	ErrOnIsUsed               error
 	ImageLabels               map[im.BaseImage][]a.ImageLabel
 	BoundingBoxes             map[im.BaseImage][]a.BoundingBox
 	Polygons                  map[im.BaseImage][]a.Polygon
@@ -219,6 +220,36 @@ func (r *AnnotationRepo) UpdateLabelOfAnnotation(
 		p.Label, p.Author, p.Time = label, userId, t
 	}
 	return nil
+}
+
+func (r *AnnotationRepo) LabelIsUsed(name string) (*bool, error) {
+	if r.ErrOnIsUsed != nil {
+		return nil, r.ErrOnIsUsed
+	}
+	exists := true
+	for _, v := range r.ImageLabels {
+		for _, l := range v {
+			if l.Label.Name == name {
+				return &exists, nil
+			}
+		}
+	}
+	for _, v := range r.BoundingBoxes {
+		for _, l := range v {
+			if l.Label.Name == name {
+				return &exists, nil
+			}
+		}
+	}
+	for _, v := range r.Polygons {
+		for _, l := range v {
+			if l.Label.Name == name {
+				return &exists, nil
+			}
+		}
+	}
+	exists = false
+	return &exists, nil
 }
 
 func (r *AnnotationRepo) findImageLabel(id a.AnnotationId) *a.ImageLabel {

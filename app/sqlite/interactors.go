@@ -38,7 +38,8 @@ func BuildInteractors(
 	jobQueue := jq.NewAsyncJobQueue(cfg.MaxConcurrentJobs)
 
 	return itr.Interactors{
-		Label: NewLabelInteractors(infra.LabelRepo, cfg.DefaultPageSize, cfg.MaxPageSize, auth),
+		Label: NewLabelInteractors(infra.LabelRepo, infra.AnnotationRepo,
+			cfg.DefaultPageSize, cfg.MaxPageSize, auth),
 		Collection: NewCollectionInteractors(
 			infra.DB,
 			infra.CollectionRepo,

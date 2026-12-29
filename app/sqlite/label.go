@@ -1,7 +1,8 @@
 package sqlite
 
 import (
-	infra "github.com/lejeunel/vignette/adapters/db/sqlite/label"
+	ar "github.com/lejeunel/vignette/adapters/db/sqlite/annotation"
+	lr "github.com/lejeunel/vignette/adapters/db/sqlite/label"
 	auth "github.com/lejeunel/vignette/modules/authorizer"
 	lbl "github.com/lejeunel/vignette/use-cases/label"
 	"github.com/lejeunel/vignette/use-cases/label/create"
@@ -12,16 +13,17 @@ import (
 )
 
 func NewLabelInteractors(
-	repo infra.LabelRepo,
+	labelRepo lr.LabelRepo,
+	annotRepo ar.AnnotationRepo,
 	defaultPageSize int,
 	maxPageSize int,
 	auth auth.Interface,
 ) lbl.Interactors {
 	return lbl.Interactors{
-		Find:   *find.New(repo),
-		Create: *create.New(repo, create.WithAuth(auth)),
-		Delete: *delete.New(repo, delete.WithAuth(auth)),
-		List:   *list.New(repo, defaultPageSize, maxPageSize),
-		Update: *update.New(repo),
+		Find:   *find.New(labelRepo),
+		Create: *create.New(labelRepo, create.WithAuth(auth)),
+		Delete: *delete.New(labelRepo, annotRepo, delete.WithAuth(auth)),
+		List:   *list.New(labelRepo, defaultPageSize, maxPageSize),
+		Update: *update.New(labelRepo),
 	}
 }

@@ -1,7 +1,10 @@
 package delete
 
-type Repo interface {
+type LabelRepo interface {
 	Exists(string) (bool, error)
 	Delete(string) error
-	IsUsed(string) (*bool, error)
+}
+
+type AnnotationRepo interface {
+	LabelIsUsed(string) (*bool, error)
 }

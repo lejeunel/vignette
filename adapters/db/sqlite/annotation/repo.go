@@ -81,6 +81,18 @@ func (r AnnotationRepo) findLabelById(labelId l.LabelId) (*l.Label, error) {
 	return &l.Label{Id: rec.Id, Name: rec.Name, Description: rec.Description}, nil
 }
 
+func (r AnnotationRepo) LabelIsUsed(name string) (*bool, error) {
+	var count int64
+	query := "SELECT COUNT(*) FROM annotations WHERE label_id=(SELECT id FROM labels WHERE name=$1)"
+	err := r.Db.QueryRow(query, name).Scan(&count)
+	if err != nil {
+		return nil, fmt.Errorf("%v: %w", err, e.ErrInternal)
+	}
+
+	isUsed := count > 0
+	return &isUsed, nil
+}
+
 func (r AnnotationRepo) findAnnotations(
 	imageId i.ImageId,
 	collection c.CollectionName,

@@ -123,18 +123,6 @@ func (r LabelRepo) Exists(name string) (bool, error) {
 	return exists, nil
 }
 
-func (r LabelRepo) IsUsed(name string) (*bool, error) {
-	var count int64
-	query := "SELECT COUNT(*) FROM annotations WHERE label_id=(SELECT id FROM labels WHERE name=$1)"
-	err := r.Db.QueryRow(query, name).Scan(&count)
-	if err != nil {
-		return nil, fmt.Errorf("%v: %w", err, e.ErrInternal)
-	}
-
-	isUsed := count > 0
-	return &isUsed, nil
-}
-
 func NewLabelRepo(db adb.Querier) LabelRepo {
 	return LabelRepo{Db: db}
 }

@@ -83,8 +83,6 @@ func (c Config) ParseS3Config(ctx context.Context) (*S3Config, error) {
 	}, nil
 }
 
-// Parse builds the main Config struct
-// from environment variables
 func Parse() (*Config, error) {
 	var cfg Config
 	err := envconfig.Process("VNT", &cfg)
