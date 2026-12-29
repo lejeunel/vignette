@@ -38,24 +38,22 @@ func TestReturnPaginationInfo(t *testing.T) {
 func TestInvalidFilterQueryShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	itr := SetupList()
-	fv := fk.FilterValidator{Err: e.ErrValidation}
-	itr.FilterValidator = &fv
-	query := "i-dont-know-what-to-type-here"
+	f, _ := fk.MakeFakeQueryParsers()
+	itr.FilterValidator = &f
+	query := "invalid-query^&*()"
 	r := Request{FilterStr: query}
 	itr.Execute(r, p)
-	assert.Equal(t, query, fv.Got)
 	assert.ErrorIs(t, p.GotErr, e.ErrValidation)
 }
 
 func TestInvalidOrderingStrShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	itr := SetupList()
-	ov := fk.FilterValidator{Err: e.ErrValidation}
-	itr.OrderingValidator = &ov
-	query := "i-dont-know-what-to-type-here"
+	_, o := fk.MakeFakeQueryParsers()
+	itr.OrderingValidator = &o
+	query := "invalid-ordering-query%^&*()"
 	r := Request{OrderStr: query}
 	itr.Execute(r, p)
-	assert.Equal(t, query, ov.Got)
 	assert.ErrorIs(t, p.GotErr, e.ErrValidation)
 }
 

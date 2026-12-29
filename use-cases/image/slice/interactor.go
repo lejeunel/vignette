@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	im "github.com/lejeunel/vignette/entities/image"
+	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/lejeunel/vignette/shared/pagination"
 )
 
@@ -48,14 +49,14 @@ func (i Interactor) Execute(r Request, out OutputPort) {
 
 	if r.FilterStr != "" {
 		if err := i.FilterValidator.Validate(r.FilterStr); err != nil {
-			out.Error(fmt.Errorf("%v: %w", errCtx, err))
+			out.Error(fmt.Errorf("%v: %w: %w", errCtx, err, e.ErrValidation))
 			return
 		}
 	}
 
 	if r.OrderStr != "" {
 		if err := i.OrderingValidator.Validate(r.OrderStr); err != nil {
-			out.Error(fmt.Errorf("%v: %w", errCtx, err))
+			out.Error(fmt.Errorf("%v: %w: %w", errCtx, err, e.ErrValidation))
 			return
 		}
 	}

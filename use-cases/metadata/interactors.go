@@ -1,4 +1,4 @@
-package user
+package metadata
 
 import (
 	"github.com/lejeunel/vignette/use-cases/metadata/add"

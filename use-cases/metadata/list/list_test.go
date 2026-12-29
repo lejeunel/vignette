@@ -3,42 +3,46 @@ package list
 import (
 	"testing"
 
-	clc "github.com/lejeunel/vignette/entities/collection"
-	im "github.com/lejeunel/vignette/entities/image"
 	m "github.com/lejeunel/vignette/entities/meta"
-	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
+	mt "github.com/lejeunel/vignette/use-cases/metadata/testing"
 	"github.com/stretchr/testify/assert"
 )
 
+type Testing struct {
+	Base mt.Testing
+	Interactor
+}
+
+func Setup() Testing {
+	base := mt.Setup()
+	itr := New(base.MetaDataRepo)
+	return Testing{base, itr}
+}
+
 func TestErrorOnListShouldFail(t *testing.T) {
-	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
-	image := im.NewImage(im.NewImageId(), collection)
-	metaRepo := fk.NewMetaDataRepo()
-	metaRepo.ErrOnList = e.ErrInternal
-	itr := New(&metaRepo)
+	s := Setup()
+	s.Base.MetaDataRepo.ErrOnList = e.ErrInternal
 	p := &FakePresenter{}
-	itr.Execute(t.Context(),
-		Request{ImageId: image.Id.String(), Collection: collection.Name},
+	s.Interactor.Execute(t.Context(),
+		Request{ImageId: s.Base.Image.Id.String(), Collection: s.Base.Collection.Name},
 		p)
 	assert.False(t, p.GotSuccess)
 	assert.True(t, p.GotInternalErr)
 }
 
 func TestList(t *testing.T) {
+	s := Setup()
 	items := []m.MetaData{
 		{Key: "first-key", Value: "hello"},
 		{Key: "second-key", Value: 123},
 	}
-	id := im.NewImageId()
-	repo := fk.NewMetaDataRepo()
 	for _, item := range items {
-		repo.Set("my-collection", id, item.Key, item.Value)
+		s.Base.MetaDataRepo.Set(s.Base.Collection.Name, s.Base.Image.Id, item.Key, item.Value)
 	}
-	itr := New(&repo)
 	p := &FakePresenter{}
-	itr.Execute(t.Context(),
-		Request{ImageId: id.String(), Collection: "my-collection"},
+	s.Interactor.Execute(t.Context(),
+		Request{ImageId: s.Base.Image.Id.String(), Collection: s.Base.Collection.Name},
 		p)
 	assert.True(t, p.GotSuccess)
 	assert.Equal(t, items, p.Got.MetaData)

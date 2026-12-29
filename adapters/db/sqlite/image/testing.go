@@ -11,7 +11,8 @@ import (
 
 func BaseSetup() (ImageRepo, *sqlx.DB) {
 	db := s.NewInMemory()
-	return NewImageRepo(db, &fk.FilterStrParser{}, &fk.OrderStrParser{}), db
+	f, o := fk.MakeFakeQueryParsers()
+	return NewImageRepo(db, &f, &o), db
 }
 
 func SetupAdd(db *sqlx.DB) (ImageRepo, c.CollectionRepo, *sqlx.DB) {

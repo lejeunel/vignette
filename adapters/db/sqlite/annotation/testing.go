@@ -26,8 +26,9 @@ type AnnotationTestingRepos struct {
 }
 
 func NewAnnotationTestRepos(db *sqlx.DB) AnnotationTestingRepos {
+	f, o := fk.MakeFakeQueryParsers()
 	return AnnotationTestingRepos{
-		Image:      si.NewImageRepo(db, &fk.FilterStrParser{}, &fk.OrderStrParser{}),
+		Image:      si.NewImageRepo(db, &f, &o),
 		Collection: sc.NewCollectionRepo(db),
 		Label:      sl.NewLabelRepo(db),
 		Annotation: NewAnnotationRepo(db),

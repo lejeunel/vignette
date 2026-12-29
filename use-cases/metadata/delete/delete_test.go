@@ -3,85 +3,89 @@ package delete
 import (
 	"testing"
 
-	clc "github.com/lejeunel/vignette/entities/collection"
-	g "github.com/lejeunel/vignette/entities/group"
-	im "github.com/lejeunel/vignette/entities/image"
 	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
+	mt "github.com/lejeunel/vignette/use-cases/metadata/testing"
 	"github.com/stretchr/testify/assert"
 )
 
-func Setup() (Interactor, clc.Collection, im.Image, g.Group) {
-	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
-	image := im.NewImage(im.NewImageId(), collection)
-	group := g.NewGroup(g.NewGroupId(), "my-group")
-	metaRepo := fk.NewMetaDataRepo()
-	itr := New(&fk.CollectionRepo{}, &metaRepo)
-	return itr, collection, image, group
+type Testing struct {
+	Base mt.Testing
+	Interactor
+}
+
+func Setup() Testing {
+	base := mt.Setup()
+	itr := New(base.CollectionRepo, base.MetaDataRepo)
+	return Testing{base, itr}
 }
 
 func TestHandleAuthError(t *testing.T) {
-	itr, collection, image, _ := Setup()
-	itr.Auth = &fk.Auth{ErrOnAuth: e.ErrAuthorization}
-	itr.CollectionRepo = &fk.CollectionRepo{}
+	s := Setup()
+	s.Interactor.Auth = &fk.Auth{ErrOnAuth: e.ErrAuthorization}
 	p := &FakePresenter{}
-	itr.Execute(t.Context(),
-		Request{ImageId: image.Id.String(), Collection: collection.Name},
+	s.Interactor.Execute(t.Context(),
+		Request{ImageId: s.Base.Image.Id.String(), Collection: s.Base.Collection.Name},
 		p)
 	assert.True(t, p.GotAuthErr)
 	assert.False(t, p.GotSuccess)
 }
 
 func TestErrorOnKeyExistsShouldFail(t *testing.T) {
-	itr, collection, image, _ := Setup()
-	metaRepo := fk.NewMetaDataRepo()
-	metaRepo.ErrOnKeyExists = e.ErrInternal
-	itr.MetaDataRepo = &metaRepo
+	s := Setup()
+	s.Base.MetaDataRepo.ErrOnKeyExists = e.ErrInternal
 	p := &FakePresenter{}
-	itr.Execute(t.Context(),
-		Request{ImageId: image.Id.String(), Collection: collection.Name, Key: "the-key"},
+	s.Interactor.Execute(t.Context(),
+		Request{
+			ImageId:    s.Base.Image.Id.String(),
+			Collection: s.Base.Collection.Name, Key: "the-key",
+		},
 		p)
 	assert.ErrorIs(t, p.GotErr, e.ErrInternal)
 	assert.False(t, p.GotSuccess)
 }
 
 func TestFailOnNonExistingKey(t *testing.T) {
-	itr, collection, image, _ := Setup()
+	s := Setup()
 	p := &FakePresenter{}
-	itr.Execute(t.Context(),
-		Request{ImageId: image.Id.String(), Collection: collection.Name, Key: "the-key"},
+	s.Interactor.Execute(t.Context(),
+		Request{
+			ImageId:    s.Base.Image.Id.String(),
+			Collection: s.Base.Collection.Name, Key: "the-key",
+		},
 		p)
 	assert.ErrorIs(t, p.GotErr, e.ErrNotFound)
 	assert.False(t, p.GotSuccess)
 }
 
 func TestErrorOnDelete(t *testing.T) {
-	itr, collection, image, _ := Setup()
+	s := Setup()
 	key := "the-key"
-	repo := fk.NewMetaDataRepo()
-	repo.ErrOnDelete = e.ErrInternal
-	repo.Set(collection.Name, image.Id, key, "the-value")
-	itr.MetaDataRepo = &repo
+	value := "the-value"
+	s.Base.MetaDataRepo.ErrOnDelete = e.ErrInternal
+	s.Base.MetaDataRepo.Set(s.Base.Collection.Name, s.Base.Image.Id, key, value)
 	p := &FakePresenter{}
-	itr.Execute(t.Context(),
-		Request{ImageId: image.Id.String(), Collection: collection.Name, Key: key},
+	s.Interactor.Execute(t.Context(),
+		Request{ImageId: s.Base.Image.Id.String(), Collection: s.Base.Collection.Name, Key: key},
 		p)
 	assert.ErrorIs(t, p.GotErr, e.ErrInternal)
 	assert.False(t, p.GotSuccess)
 }
 
 func TestDelete(t *testing.T) {
-	itr, collection, image, _ := Setup()
+	s := Setup()
 	key := "the-key"
-	m := fk.NewMetaDataRepo()
-	m.Set(collection.Name, image.Id, key, "the-value")
-	itr.MetaDataRepo = &m
+	value := "the-value"
+	s.Base.MetaDataRepo.Set(s.Base.Collection.Name, s.Base.Image.Id, key, value)
 	p := &FakePresenter{}
-	itr.Execute(t.Context(),
-		Request{ImageId: image.Id.String(), Collection: collection.Name, Key: key},
+	s.Interactor.Execute(t.Context(),
+		Request{
+			ImageId:    s.Base.Image.Id.String(),
+			Collection: s.Base.Collection.Name, Key: key,
+		},
 		p)
 	assert.True(t, p.GotSuccess)
-	exists, err := m.KeyExists(collection.Name, image.Id, key)
+	exists, err := s.Base.MetaDataRepo.KeyExists(s.Base.Collection.Name, s.Base.Image.Id, key)
 	assert.NoError(t, err)
 	assert.False(t, exists)
 }

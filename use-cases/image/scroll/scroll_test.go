@@ -8,6 +8,7 @@ import (
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	fk "github.com/lejeunel/vignette/fakes"
+	qu "github.com/lejeunel/vignette/modules/query"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
@@ -20,7 +21,7 @@ type Testing struct {
 	Other    im.Image
 	*fk.ImageRepo
 	Interactor
-	*fk.FilterValidator
+	*qu.FilterParser
 }
 
 func Setup() Testing {
