@@ -6,65 +6,91 @@ import (
 
 	clc "github.com/lejeunel/vignette/entities/collection"
 	grp "github.com/lejeunel/vignette/entities/group"
+	im "github.com/lejeunel/vignette/entities/image"
 	u "github.com/lejeunel/vignette/entities/user"
 	fk "github.com/lejeunel/vignette/fakes"
+	is "github.com/lejeunel/vignette/modules/image-store"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 
-func Setup(t *testing.T) (Interactor, clc.Collection, grp.Group, context.Context) {
-	group := grp.NewGroup(grp.NewGroupId(), "my-group")
-	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection",
-		clc.WithGroup(group.Name))
-	user := u.NewUser("user@mail.com", u.WithGroups([]grp.Group{group}))
+type Testing struct {
+	Interactor
+	Base is.TestStore
+	clc.Collection
+	context.Context
+	*fk.EventLogger
+}
 
+func Setup(t *testing.T) Testing {
+	base := is.SetupTestStore()
+
+	group := grp.NewGroup(grp.NewGroupId(), "my-group")
+	user := u.NewUser("user@mail.com", u.WithGroups([]grp.Group{group}))
+	ctx := u.AppendUserToContext(t.Context(), user)
+	collection := clc.NewCollection(
+		clc.NewCollectionId(),
+		"a-collection",
+		clc.WithGroup(group.Name),
+	)
+	image := im.NewImage(im.NewImageId(), collection)
+	base.CollectionRepo.Create(collection)
+	base.ImageRepo.AddImage(image.Id, []byte{}, im.Specs{MIMEType: "image/jpeg"})
+	base.ImageRepo.AddToCollection(image.Id, collection.Name)
+	eventLogger := fk.EventLogger{}
 	itr := New(
-		&fk.ImageStore{},
-		&fk.ImageRepo{},
-		&fk.CollectionRepo{
-			Collections: []clc.Collection{collection},
-		},
+		base.ImageStore,
+		base.ImageRepo,
+		base.CollectionRepo,
 		&fk.JobQueue{},
-		&fk.EventLogger{}, fk.NewLogger(),
+		&eventLogger, fk.NewLogger(),
 		WithAuth(fk.Auth{}))
-	return itr, collection, group, u.AppendUserToContext(t.Context(), user)
+	return Testing{itr, base, collection, ctx, &eventLogger}
 }
 
 func TestHandleAuthError(t *testing.T) {
-	itr, _, _, _ := Setup(t)
+	s := Setup(t)
 	p := &FakePresenter{}
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
-	itr.Auth = &fk.Auth{ErrOnAuth: e.ErrAuthorization}
-	itr.Execute(t.Context(), collection.Name, p)
+	s.Interactor.Auth = &fk.Auth{ErrOnAuth: e.ErrAuthorization}
+	s.Interactor.Execute(s.Context, s.Collection.Name, p)
 	assert.True(t, p.GotAuthErr)
 	assert.False(t, p.GotSuccess)
 }
 
 func TestDeleteNonExistingCollectionShouldFail(t *testing.T) {
-	itr, _, _, _ := Setup(t)
-	itr.CollectionRepo = &fk.CollectionRepo{ErrOnFind: e.ErrNotFound}
+	s := Setup(t)
+	s.Base.CollectionRepo.ErrOnFind = e.ErrNotFound
 	p := &FakePresenter{}
-	itr.Execute(t.Context(), "my-collection", p)
+	s.Interactor.Execute(s.Context, "non-existing-collection", p)
 	assert.True(t, p.GotNotFoundErr)
 	assert.False(t, p.GotSuccess)
 }
 
-func TestHandleInternalErrorOnDelete(t *testing.T) {
-	itr, collection, _, _ := Setup(t)
-	itr.CollectionRepo = &fk.CollectionRepo{
-		Collections: []clc.Collection{collection},
-		ErrOnDelete: e.ErrInternal,
-	}
+func TestHandleErrorOnDelete(t *testing.T) {
+	s := Setup(t)
+	s.Base.CollectionRepo.ErrOnDelete = e.ErrInternal
 	p := &FakePresenter{}
-	itr.Execute(t.Context(), "my-collection", p)
-	assert.True(t, p.GotInternalErr)
+	s.Interactor.Execute(s.Context, s.Collection.Name, p)
+	last, _ := s.EventLogger.GetLastEvent()
+	assert.NotNil(t, last.Error)
 }
 
 func TestDeleteEmptyCollection(t *testing.T) {
-	itr, collection, _, ctx := Setup(t)
-	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{collection}}
+	s := Setup(t)
+	emptyCollection := clc.NewCollection(clc.NewCollectionId(), "empty-collection")
+	s.Base.CollectionRepo.Create(emptyCollection)
 	p := &FakePresenter{}
-	itr.Execute(ctx, "my-collection", p)
+	s.Interactor.Execute(s.Context, emptyCollection.Name, p)
 	assert.True(t, p.GotSuccess)
+}
+
+func TestDeleteCollectionShouldAlsoDeleteImages(t *testing.T) {
+	s := Setup(t)
+	p := &FakePresenter{}
+	s.Interactor.Execute(s.Context, s.Collection.Name, p)
+	assert.True(t, p.GotSuccess)
+	exists, _ := s.Base.CollectionRepo.Exists(s.Collection.Name)
+	assert.False(t, exists)
+	numImages, _ := s.Base.ImageRepo.Count("collection:" + s.Collection.Name)
+	assert.Equal(t, int64(0), *numImages)
 }

@@ -48,8 +48,8 @@ func (e *Event) SetState(now time.Time, state State) Event {
 	return *e
 }
 
-func (e *Event) SetError(now time.Time, err string) Event {
-	e.Error = err
+func (e *Event) SetError(now time.Time, err error) Event {
+	e.Error = err.Error()
 	e.Time = now
 	return *e
 }

@@ -113,7 +113,6 @@ func (i *Interactor) runTask(task t.Task, collection clc.Collection) {
 		if err != nil {
 			i.LogError(task.Id, err)
 			return
-
 		}
 		if err := i.ImageStore.Delete(baseImage.Id, baseImage.Collection); err != nil {
 			i.LogError(task.Id, err)
@@ -122,10 +121,9 @@ func (i *Interactor) runTask(task t.Task, collection clc.Collection) {
 	}
 
 	if err := i.CollectionRepo.Delete(collection.Name); err != nil {
-		i.Logger.Error(fmt.Errorf("%w: deleting collection: %w", errCtx, err).Error())
+		i.LogError(task.Id, fmt.Errorf("%w: deleting collection: %w", errCtx, err))
 		return
 	}
-
 	i.EventLogger.AddEvent(task.Id, ev.Event{Time: i.Clock.Now(), State: ev.DoneTask})
 }
 

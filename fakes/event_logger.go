@@ -1,6 +1,7 @@
 package fake
 
 import (
+	"fmt"
 	"time"
 
 	e "github.com/lejeunel/vignette/entities/event"
@@ -49,6 +50,13 @@ func (l *EventLogger) ListUserTasks(user u.UserId, p pa.PaginationParams) ([]t.T
 		return nil, l.ErrOnList
 	}
 	return l.ReturnTasks, nil
+}
+
+func (l *EventLogger) GetLastEvent() (*e.Event, error) {
+	if len(l.Events) == 0 {
+		return nil, fmt.Errorf("attempted to retrieve last event, but have none")
+	}
+	return &l.Events[len(l.Events)-1], nil
 }
 
 type EventLoggerRepo struct {

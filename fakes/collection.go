@@ -1,6 +1,8 @@
 package fake
 
 import (
+	"slices"
+
 	clc "github.com/lejeunel/vignette/entities/collection"
 	e "github.com/lejeunel/vignette/shared/errors"
 	pa "github.com/lejeunel/vignette/shared/pagination"
@@ -53,10 +55,14 @@ func (r *CollectionRepo) Find(name string) (*clc.Collection, error) {
 	return nil, e.ErrNotFound
 }
 
-func (r *CollectionRepo) Delete(string) error {
+func (r *CollectionRepo) Delete(name string) error {
 	if r.ErrOnDelete != nil {
 		return r.ErrOnDelete
 	}
+	r.Collections = slices.DeleteFunc(r.Collections, func(c clc.Collection) bool {
+		return c.Name == name
+	})
+
 	return nil
 }
 
