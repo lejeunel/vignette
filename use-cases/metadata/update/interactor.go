@@ -31,6 +31,7 @@ func New(c CollectionRepo, ir ImageRepo, m MetaDataRepo,
 ) Interactor {
 	i := &Interactor{
 		CollectionRepo: c,
+		ImageRepo:      ir,
 		MetaDataRepo:   m,
 		Auth:           sauth.NewVoidAuth(),
 	}
