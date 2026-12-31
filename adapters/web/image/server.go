@@ -5,7 +5,6 @@ import (
 	"github.com/lejeunel/vignette/use-cases/image/delete"
 	"github.com/lejeunel/vignette/use-cases/image/find"
 	ia "github.com/lejeunel/vignette/use-cases/image/ingest-archive"
-	"github.com/lejeunel/vignette/use-cases/image/list"
 	"github.com/lejeunel/vignette/use-cases/image/slice"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
@@ -15,7 +14,6 @@ type Server struct {
 	b.PageBuilder
 	maxArchiveMB     int
 	SliceItr         slice.Interactor
-	ListItr          list.Interactor
 	DeleteItr        delete.Interactor
 	FindItr          find.Interactor
 	IngestArchiveItr ia.Interactor
@@ -31,9 +29,9 @@ func CodeHighlightingLibs() []Node {
 
 func New(
 	pb b.PageBuilder, maxArchiveMB int,
-	s slice.Interactor, l list.Interactor, d delete.Interactor, f find.Interactor,
+	s slice.Interactor, d delete.Interactor, f find.Interactor,
 	i ia.Interactor,
 ) Server {
 	pb.AddScripts(CodeHighlightingLibs()...)
-	return Server{pb, maxArchiveMB, s, l, d, f, i}
+	return Server{pb, maxArchiveMB, s, d, f, i}
 }

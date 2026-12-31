@@ -13,11 +13,16 @@ type Pagination struct {
 	TotalPages   int64
 }
 
+// New builds the pagination info of a returned page. TotalPages is derived
+// from the requested pageSize, while PageSize is the number of items actually
+// available on that page (e.g. requesting 10 items when only 2 exist yields 2).
 func New(page int64, pageSize int, totalRecords int64) Pagination {
+	offset := (page - 1) * int64(pageSize)
+	available := max(min(int64(pageSize), totalRecords-offset), 0)
 	return Pagination{
 		TotalRecords: totalRecords,
 		Page:         page,
-		PageSize:     pageSize,
+		PageSize:     int(available),
 		TotalPages:   (totalRecords + int64(pageSize) - 1) / int64(pageSize),
 	}
 }

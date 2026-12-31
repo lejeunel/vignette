@@ -17,7 +17,7 @@ import (
 	pa "github.com/lejeunel/vignette/shared/pagination"
 	uuid "github.com/lejeunel/vignette/shared/uuid"
 	find_im "github.com/lejeunel/vignette/use-cases/image/find"
-	"github.com/lejeunel/vignette/use-cases/image/list"
+	"github.com/lejeunel/vignette/use-cases/image/slice"
 	. "maragu.dev/gomponents"
 )
 
@@ -45,7 +45,7 @@ func (p ListImagesPresenter) SuccessReadImage(image im.Image) {
 	makeImageRow(image, BaseAnnotateImageURLFunc).Render(p.Writer)
 }
 
-func (p ListImagesPresenter) SuccessPaginateImages(r list.Response) {
+func (p ListImagesPresenter) SuccessSliceImages(r slice.Response) {
 	baseURL := rt.AddQueryParams(rt.ImagesUrl,
 		rt.CollectionArgName, p.collection)
 	p.SetPagination(r.Pagination, baseURL.String())
@@ -85,8 +85,8 @@ func (s *Server) List(w http.ResponseWriter, r *http.Request) {
 		)
 		s.PageBuilder.Render(w)
 	}
-	s.ListItr.Execute(list.Request{
-		CollectionName:   collection,
+	s.SliceItr.Execute(slice.Request{
+		FilterStr:        fmt.Sprintf("collection:%v", collection),
 		PaginationParams: pa.PaginationParams{Page: pg.GetPageFromRequest(r)},
 	},
 		NewListImagesPresenter(w, s.PageBuilder, collection))

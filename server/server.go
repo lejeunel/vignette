@@ -99,7 +99,6 @@ func MakeRootHandler(port int) (http.Handler, *slog.Logger) {
 		pageBuilder,
 		app.Config.MaxArchiveMB,
 		app.Itrs.Image.Slice,
-		app.Itrs.Image.List,
 		app.Itrs.Image.Delete,
 		app.Itrs.Image.Find,
 		app.Itrs.Image.IngestArchive,

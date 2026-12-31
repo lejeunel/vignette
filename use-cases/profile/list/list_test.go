@@ -38,5 +38,5 @@ func TestListProfiles(t *testing.T) {
 	assert.Equal(t, 1, int(p.Got.Pagination.TotalRecords))
 	assert.Equal(t, 1, int(p.Got.Pagination.TotalPages))
 	assert.Equal(t, page, int(p.Got.Pagination.Page))
-	assert.Equal(t, pageSize, p.Got.Pagination.PageSize)
+	assert.Equal(t, len(repo.Profiles), p.Got.Pagination.PageSize)
 }

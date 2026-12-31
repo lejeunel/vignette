@@ -17,7 +17,6 @@ import (
 	"github.com/lejeunel/vignette/use-cases/image/find"
 	ing "github.com/lejeunel/vignette/use-cases/image/ingest"
 	ia "github.com/lejeunel/vignette/use-cases/image/ingest-archive"
-	"github.com/lejeunel/vignette/use-cases/image/list"
 	"github.com/lejeunel/vignette/use-cases/image/raw"
 	"github.com/lejeunel/vignette/use-cases/image/scroll"
 	"github.com/lejeunel/vignette/use-cases/image/slice"
@@ -57,7 +56,6 @@ func NewImageInteractors(
 		Find:   find.New(ims),
 		Raw:    raw.New(imfs, imr),
 		Slice:  slice.New(ims, fv, ov, defaultPageSize, maxPageSize),
-		List:   list.New(ims, defaultPageSize, maxPageSize),
 		Scroll: scroll.New(imr, fv, ov),
 		Delete: delete.New(ims, delete.WithAuth(auth)),
 		Copy:   cp.New(ims, clr, cp.WithAuth(auth)),
