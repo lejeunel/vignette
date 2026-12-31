@@ -24,7 +24,7 @@ func TestSliceOneImage(t *testing.T) {
 	collection := clc.NewCollection(clc.NewCollectionId(), collectionName)
 	cr.Create(collection)
 	image := im.NewImage(im.NewImageId(), collection)
-	imr.AddImage(image.Id, nil, im.Specs{})
+	imr.AddImage(image.Id, image.Hash, image.Specs)
 	imr.AddToCollection(image.Id, collection.Name)
 
 	r, _, err := imr.Slice("", "", pa.PaginationParams{PageSize: 2, Page: 1})
@@ -54,8 +54,8 @@ func CreateImageInCollectionFromString(
 	imageId string,
 ) im.Image {
 	id, _ := im.NewImageIdFromString(imageId)
-	image := im.NewImage(id, collection)
-	err := repo.AddImage(image.Id, []byte(image.Id.String()), im.Specs{})
+	image := im.NewImage(id, collection, im.WithRandomHash())
+	err := repo.AddImage(image.Id, image.Hash, image.Specs)
 	if err != nil {
 		panic(err)
 	}

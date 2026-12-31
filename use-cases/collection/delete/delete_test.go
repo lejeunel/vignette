@@ -33,9 +33,9 @@ func Setup(t *testing.T) Testing {
 		"a-collection",
 		clc.WithGroup(group.Name),
 	)
-	image := im.NewImage(im.NewImageId(), collection)
+	image := im.NewImage(im.NewImageId(), collection, im.WithType(im.JPEG))
 	base.CollectionRepo.Create(collection)
-	base.ImageRepo.AddImage(image.Id, []byte{}, im.Specs{MIMEType: "image/jpeg"})
+	base.ImageRepo.AddImage(image.Id, image.Hash, image.Specs)
 	base.ImageRepo.AddToCollection(image.Id, collection.Name)
 	eventLogger := fk.EventLogger{}
 	itr := New(

@@ -20,11 +20,11 @@ type Testing struct {
 
 func Setup() Testing {
 	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
-	image := im.NewImage(im.NewImageId(), collection)
+	image := im.NewImage(im.NewImageId(), collection, im.WithType(im.JPEG))
 	metaRepo := fk.NewMetaDataRepo()
 	ts := is.SetupTestStore()
 	ts.CollectionRepo.Create(collection)
-	ts.ImageRepo.AddImage(image.Id, []byte{}, im.Specs{MIMEType: "image/jpeg"})
+	ts.ImageRepo.AddImage(image.Id, image.Hash, image.Specs)
 	ts.ImageRepo.AddToCollection(image.Id, collection.Name)
 	sv := fk.StringValidator{}
 	vv := fk.ValueValidator{}

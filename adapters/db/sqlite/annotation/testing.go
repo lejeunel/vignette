@@ -60,7 +60,7 @@ func CreateAnnotableImage(repos AnnotationTestingRepos, collectionName string, l
 	repos.Label.Create(label)
 	repos.Collection.Create(collection)
 	image := im.NewImage(im.NewImageId(), collection)
-	repos.Image.AddImage(image.Id, nil, im.Specs{})
+	repos.Image.AddImage(image.Id, image.Hash, image.Specs)
 	repos.Image.AddToCollection(image.Id, collection.Name)
 
 	return image, collection, label

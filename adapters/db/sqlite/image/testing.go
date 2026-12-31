@@ -52,7 +52,7 @@ func CreateSingleImageCollection(
 	cr.Create(collection)
 	imageId := im.NewImageId()
 	image := im.NewImage(imageId, collection)
-	imr.AddImage(image.Id, nil, im.Specs{})
+	imr.AddImage(image.Id, image.Hash, image.Specs)
 	imr.AddToCollection(image.Id, collection.Name)
 	return image, collection
 }

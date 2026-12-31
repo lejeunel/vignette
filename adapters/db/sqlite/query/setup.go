@@ -81,8 +81,9 @@ func InitFilterTest(
 			collection = &c
 		}
 
-		image := im.NewImage(p.ImageId, *collection)
-		imr.AddImage(image.Id, []byte(image.Id.String()), im.Specs{IngestedAt: p.IngestionTime})
+		image := im.NewImage(p.ImageId, *collection,
+			im.WithRandomHash(), im.WithIngestionTime(p.IngestionTime))
+		imr.AddImage(image.Id, image.Hash, image.Specs)
 		imr.AddToCollection(image.Id, collection.Name)
 		for k, v := range p.MetaData {
 			sm.Add(collection.Name, image.Id, k, v)

@@ -1,6 +1,7 @@
 package image
 
 import (
+	"crypto/rand"
 	"fmt"
 	"io"
 	"strings"
@@ -44,7 +45,7 @@ type Image struct {
 	Polygons      []an.Polygon
 	Meta          []m.MetaData
 	Opener        Opener
-	Hash          string
+	Hash          []byte
 }
 
 // Opener lazily yields the raw-data of an image.
@@ -82,6 +83,10 @@ func (i *Image) AddBoundingBox(box a.BoundingBox) error {
 	}
 	i.BoundingBoxes = append(i.BoundingBoxes, box)
 	return nil
+}
+
+func (i *Image) AddMeta(key string, value any) {
+	i.Meta = append(i.Meta, m.MetaData{Key: key, Value: value})
 }
 
 func (i *Image) AddPolygon(polygon a.Polygon) error {
@@ -125,8 +130,52 @@ func (i Image) Filename() string {
 	return MakeImageFileName(i.Id, i.Specs.MIMEType)
 }
 
-func NewImage(id ImageId, collection clc.Collection) Image {
-	return Image{Id: id, Collection: collection}
+func NewImage(id ImageId, collection clc.Collection, opts ...Option) Image {
+	image := &Image{Id: id, Collection: collection}
+
+	for _, opt := range opts {
+		opt(image)
+	}
+	return *image
+}
+
+type ImageType int
+
+const (
+	JPEG ImageType = iota
+	PNG
+)
+
+func (t ImageType) String() string {
+	return []string{"image/jpeg", "image/png"}[t]
+}
+
+type Option func(*Image)
+
+func WithType(t ImageType) Option {
+	return func(i *Image) {
+		i.Specs.MIMEType = t.String()
+	}
+}
+
+func WithIngestionTime(t time.Time) Option {
+	return func(i *Image) {
+		i.Specs.IngestedAt = t
+	}
+}
+
+func WithHash(h []byte) Option {
+	return func(i *Image) {
+		i.Hash = h
+	}
+}
+
+// WithRandomHash sets a random 32-byte hash (the size of a SHA-256 digest).
+func WithRandomHash() Option {
+	return func(i *Image) {
+		i.Hash = make([]byte, 32)
+		rand.Read(i.Hash)
+	}
 }
 
 func MakeImageFileName(id ImageId, mimetype string) string {

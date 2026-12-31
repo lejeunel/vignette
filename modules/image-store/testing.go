@@ -8,7 +8,6 @@ import (
 	"github.com/jonboulle/clockwork"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
-	m "github.com/lejeunel/vignette/entities/meta"
 	fk "github.com/lejeunel/vignette/fakes"
 
 	an "github.com/lejeunel/vignette/entities/annotation"
@@ -39,7 +38,6 @@ type TestStore struct {
 
 type Testing struct {
 	TestStore
-	Specs                 im.Specs
 	ImageInSource         im.Image
 	ImageInDestination    im.Image
 	SourceCollection      clc.Collection
@@ -85,7 +83,6 @@ func SetupTestStore() TestStore {
 
 func Setup() Testing {
 	ts := SetupTestStore()
-	specs := im.Specs{MIMEType: "image/jpeg"}
 
 	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
 	ts.LabelRepo.Create(label)
@@ -95,9 +92,8 @@ func Setup() Testing {
 	ts.CollectionRepo.Create(src)
 	ts.CollectionRepo.Create(dst)
 
-	imageInSource := im.NewImage(im.NewImageId(), src)
-	imageInSource.Specs = specs
-	imageInSource.Meta = []m.MetaData{{Key: "first-key", Value: 123}}
+	imageInSource := im.NewImage(im.NewImageId(), src, im.WithType(im.JPEG))
+	imageInSource.AddMeta("first-key", 123)
 	sourceImageData := []byte("source-image-data")
 
 	hasher := ts.NewHasher()
@@ -120,9 +116,8 @@ func Setup() Testing {
 		ts.MetaDataRepo.Set(src.Name, imageInSource.Id, md.Key, md.Value)
 	}
 
-	imageInDestination := im.NewImage(im.NewImageId(), src)
-	imageInDestination.Specs = im.Specs{MIMEType: "image/jpeg"}
-	imageInDestination.Meta = []m.MetaData{{Key: "first-key", Value: 123}}
+	imageInDestination := im.NewImage(im.NewImageId(), src, im.WithType(im.JPEG))
+	imageInDestination.AddMeta("first-key", 123)
 	destinationImageData := []byte("destination-image-data")
 	ts.ImageRepo.AddImage(imageInDestination.Id, destinationImageData, imageInDestination.Specs)
 	ts.ImageRepo.AddToCollection(imageInDestination.Id, src.Name)
@@ -130,7 +125,7 @@ func Setup() Testing {
 
 	return Testing{
 		ts,
-		specs, imageInSource, imageInDestination, src, dst, label, sourceImageData,
+		imageInSource, imageInDestination, src, dst, label, sourceImageData,
 		destinationImageData,
 	}
 }

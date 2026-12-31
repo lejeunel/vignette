@@ -24,7 +24,7 @@ func Init() (*sqlx.DB, MetaRepo, clc.Collection, im.Image) {
 	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
 	image := im.NewImage(im.NewImageId(), collection)
 	clcRepo.Create(collection)
-	imRepo.AddImage(image.Id, nil, im.Specs{})
+	imRepo.AddImage(image.Id, image.Hash, image.Specs)
 	imRepo.AddToCollection(image.Id, collection.Name)
 
 	return db, metaRepo, collection, image
