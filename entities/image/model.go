@@ -126,7 +126,7 @@ func (i *Image) BoundingBoxSummary() []an.BoundingBoxResponse {
 	return summary
 }
 
-func (i Image) Filename() string {
+func (i Image) Filename() (*string, error) {
 	return MakeImageFileName(i.Id, i.Specs.MIMEType)
 }
 
@@ -178,8 +178,17 @@ func WithRandomHash() Option {
 	}
 }
 
-func MakeImageFileName(id ImageId, mimetype string) string {
-	return fmt.Sprintf("%v.%v", id.String(), strings.Split(mimetype, "/")[1])
+func MakeImageFileName(id ImageId, mimetype string) (*string, error) {
+	mimeTypeParts := strings.Split(mimetype, "/")
+	if len(mimeTypeParts) != 2 {
+		return nil, fmt.Errorf(
+			"inferring filename given MIME type %v: %w",
+			mimetype,
+			e.ErrValidation,
+		)
+	}
+	filename := fmt.Sprintf("%v.%v", id.String(), mimeTypeParts[1])
+	return &filename, nil
 }
 
 type ScrollingDirection int

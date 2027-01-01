@@ -101,7 +101,8 @@ func Setup() Testing {
 
 	ts.ImageRepo.AddImage(imageInSource.Id, hasher.Sum(nil), imageInSource.Specs)
 	ts.ImageRepo.AddToCollection(imageInSource.Id, src.Name)
-	ts.FileStore.Store(imageInSource.Filename(), bytes.NewBuffer(sourceImageData))
+	fname, _ := imageInSource.Filename()
+	ts.FileStore.Store(*fname, bytes.NewBuffer(sourceImageData))
 
 	imageLabel := an.NewImageLabel(label)
 	user := "user@example.com"
@@ -121,7 +122,8 @@ func Setup() Testing {
 	destinationImageData := []byte("destination-image-data")
 	ts.ImageRepo.AddImage(imageInDestination.Id, destinationImageData, imageInDestination.Specs)
 	ts.ImageRepo.AddToCollection(imageInDestination.Id, src.Name)
-	ts.FileStore.Store(imageInDestination.Filename(), bytes.NewBuffer(destinationImageData))
+	fname, _ = imageInDestination.Filename()
+	ts.FileStore.Store(*fname, bytes.NewBuffer(destinationImageData))
 
 	return Testing{
 		ts,

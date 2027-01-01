@@ -52,7 +52,11 @@ func (s ImageStore) Ingest(r IngestRequest) (*IngestResponse, error) {
 	specs.IngestedAt = s.Clock.Now()
 	if err := s.Transactor.RunInTx(func(tx Repos) error {
 		if err := s.ingestImage(tx, r.UserId, image, *hash, *specs); err != nil {
-			s.FileStore.Delete(image.Filename())
+			fname, errFname := image.Filename()
+			if errFname != nil {
+				return errors.Join(err, errFname)
+			}
+			s.FileStore.Delete(*fname)
 			return err
 		}
 		return nil
@@ -79,7 +83,11 @@ func (s ImageStore) storeRawData(image im.Image, reader io.Reader) (*[]byte, err
 		return nil, err
 	}
 
-	if err := s.FileStore.Store(image.Filename(), bytes.NewReader(data)); err != nil {
+	fname, err := image.Filename()
+	if err != nil {
+		return nil, err
+	}
+	if err := s.FileStore.Store(*fname, bytes.NewReader(data)); err != nil {
 		return nil, err
 	}
 

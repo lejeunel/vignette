@@ -135,7 +135,8 @@ func TestAddRawImage(t *testing.T) {
 		Reader:     &fk.ImageReader{Buffer: *bytes.NewBuffer(data)},
 	})
 	rf, _ := s.ImageStore.Find(ri.ImageId, ri.Collection)
-	reader, _ := s.FileStore.Get(rf.Filename())
+	fname, _ := rf.Filename()
+	reader, _ := s.FileStore.Get(*fname)
 	rb, _ := io.ReadAll(reader)
 	assert.True(t, bytes.Equal(data, rb))
 }

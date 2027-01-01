@@ -146,6 +146,10 @@ func (s ImageStore) Find(id im.ImageId, collectionName clc.CollectionName) (*im.
 	if err != nil {
 		return nil, fmt.Errorf("fetching image meta-data: %w", err)
 	}
+	fname, err := im.MakeImageFileName(id, info.MIMEType)
+	if err != nil {
+		return nil, err
+	}
 
 	image := &im.Image{
 		Id:            id,
@@ -155,8 +159,8 @@ func (s ImageStore) Find(id im.ImageId, collectionName clc.CollectionName) (*im.
 		Polygons:      polygons,
 		Specs:         info.Specs,
 		Meta:          meta,
+		Opener:        s.opener(*fname),
 	}
-	image.Opener = s.opener(image.Filename())
 
 	return image, nil
 }
@@ -341,7 +345,11 @@ func (s ImageStore) Exists(id im.ImageId) (*bool, error) {
 	if err != nil {
 		return nil, fmt.Errorf("fetching image info: %w", err)
 	}
-	result, err := s.FileStore.Exists(im.MakeImageFileName(id, info.MIMEType))
+	fname, err := im.MakeImageFileName(id, info.MIMEType)
+	if err != nil {
+		return nil, err
+	}
+	result, err := s.FileStore.Exists(*fname)
 	if err != nil {
 		return nil, fmt.Errorf("checking image file: %w", err)
 	}

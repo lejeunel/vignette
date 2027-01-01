@@ -40,7 +40,11 @@ func (i Interactor) Execute(id string, out OutputPort) {
 		out.Error(fmt.Errorf("%v: fetching image specifications: %w", errCtx, err))
 		return
 	}
-	reader, err := i.FileGetter.Get(im.MakeImageFileName(imageId, info.MIMEType))
+	fname, err := im.MakeImageFileName(imageId, info.MIMEType)
+	if err != nil {
+		out.Error(fmt.Errorf("%v: %w", errCtx, err))
+	}
+	reader, err := i.FileGetter.Get(*fname)
 	if err != nil {
 		out.Error(fmt.Errorf("%v: fetching raw-data: %w", errCtx, err))
 		return
