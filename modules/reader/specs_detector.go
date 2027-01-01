@@ -36,6 +36,10 @@ func NewImageSpecsDetector(allowedMIMETypes []string) ImageSpecsDetector {
 	return ImageSpecsDetector{allowedMIMETypes}
 }
 
+func NewTestingImageSpecsDetector() ImageSpecsDetector {
+	return ImageSpecsDetector{[]string{"image/jpeg", "image/png"}}
+}
+
 func (d ImageSpecsDetector) Detect(r io.Reader) (*im.Specs, io.Reader, error) {
 	// Read a small prefix (DecodeConfig does not need the full file)
 	var buf bytes.Buffer

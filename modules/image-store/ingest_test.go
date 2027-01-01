@@ -4,93 +4,136 @@ import (
 	"bytes"
 	"io"
 	"testing"
+	"time"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
+	an "github.com/lejeunel/vignette/entities/annotation"
+	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
+	lbl "github.com/lejeunel/vignette/entities/label"
 	m "github.com/lejeunel/vignette/entities/meta"
 	fk "github.com/lejeunel/vignette/fakes"
 	e "github.com/lejeunel/vignette/shared/errors"
+	st "github.com/lejeunel/vignette/shared/testing"
 	"github.com/stretchr/testify/assert"
 )
 
+type TestingIngest struct {
+	TestStore
+	im.Image
+	clc.Collection
+	lbl.Label
+	Data []byte
+	io.Reader
+}
+
+func SetupIngest() TestingIngest {
+	ts := SetupTestStore()
+
+	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	ts.LabelRepo.Create(label)
+
+	collection := clc.NewCollection(clc.NewCollectionId(), "source-collection")
+	ts.CollectionRepo.Create(collection)
+
+	image := im.NewImage(im.NewImageId(), collection, im.WithType(im.JPEG))
+	image.AddMeta("first-key", 123)
+	imageData := st.TestJPGImage
+
+	hasher := ts.NewHasher()
+	hasher.Write(imageData)
+
+	imageLabel := an.NewImageLabel(label)
+	user := "user@example.com"
+	now := time.Now()
+	imageLabel.Author = &user
+	imageLabel.Time = &now
+	image.AddLabel(imageLabel)
+	ts.AnnotationRepo.AddImageLabel(image.Id, collection.Name, image.Labels[0])
+
+	for _, md := range image.Meta {
+		ts.MetaDataRepo.Set(collection.Name, image.Id, md.Key, md.Value)
+	}
+	return TestingIngest{
+		ts,
+		image, collection, label, imageData,
+		bytes.NewBuffer(imageData),
+	}
+}
+
 func TestIngestImageToNonExistingCollectionShouldFail(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(IngestRequest{Collection: "non-existing-collection"})
 	assert.ErrorIs(t, err, e.ErrNotFound)
 }
 
 func TestNonExistingLabelShouldFail(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(IngestRequest{Labels: []string{"non-existing-label"}})
 	assert.ErrorIs(t, err, e.ErrNotFound)
 }
 
-func TestHandleIngestionInternalErr(t *testing.T) {
-	s := Setup()
-	_, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
-		Reader:     &fk.ImageReader{Err: e.ErrInternal},
-	})
-	assert.ErrorIs(t, err, e.ErrInternal)
-}
-
 func TestHandleAddLabelInternalErr(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	s.AnnotationRepo.ErrOnAddLabel = e.ErrInternal
 	_, err := s.ImageStore.Ingest(
-		IngestRequest{Labels: []string{"a-label"}, Reader: &fk.ImageReader{}},
+		IngestRequest{Labels: []string{"a-label"}, Reader: s.Reader},
 	)
 	assert.Error(t, err)
 }
 
 func TestAddImageWithDuplicateHashShouldFail(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
-		Reader:     bytes.NewBuffer(s.ImageInSourceData),
+		Collection: s.Collection.Name,
+		Reader:     s.Reader,
+	})
+	assert.NoError(t, err)
+	_, err = s.ImageStore.Ingest(IngestRequest{
+		Collection: s.Collection.Name,
+		Reader:     bytes.NewBuffer(s.Data),
 	})
 	assert.ErrorIs(t, err, e.ErrDuplicate)
 }
 
 func TestNonExistingBBoxLabelShouldFail(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(IngestRequest{
 		BoundingBoxes: []a.BoundingBoxRequest{{Label: "non-existing-label"}},
-		Reader:        &fk.ImageReader{},
+		Reader:        s.Reader,
 	})
 	assert.ErrorIs(t, err, e.ErrNotFound)
 }
 
 func TestHandleBoundingBoxValidationError(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
+		Collection: s.Collection.Name,
 		BoundingBoxes: []a.BoundingBoxRequest{
 			{Label: s.Label.Name, Xc: 10, Yc: 10, Width: -2, Height: -4},
 		},
-		Reader: &fk.ImageReader{},
+		Reader: s.Reader,
 	})
 	assert.ErrorIs(t, err, e.ErrValidation)
 }
 
 func TestCorrectDataIsStored(t *testing.T) {
-	s := Setup()
-	data := []byte("the-data")
+	s := SetupIngest()
 	s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
-		Reader:     &fk.ImageReader{Buffer: *bytes.NewBuffer(data)},
+		Collection: s.Collection.Name,
+		Reader:     s.Reader,
 	})
-	assert.True(t, bytes.Equal(s.FileStore.GotData, data))
+	assert.True(t, bytes.Equal(s.FileStore.GotData, s.Data))
 }
 
 func TestAddBoundingBoxToImage(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	r, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
+		Collection: s.Collection.Name,
 		BoundingBoxes: []a.BoundingBoxRequest{
 			{Label: s.Label.Name, Xc: 10, Yc: 10, Width: 2, Height: 4},
 		},
-		Reader: &fk.ImageReader{},
+		Reader: s.Reader,
 	})
 	assert.NoError(t, err)
 	boxes, err := s.Repos.AnnotationRepo.FindBoundingBoxes(r.ImageId, r.Collection)
@@ -99,16 +142,16 @@ func TestAddBoundingBoxToImage(t *testing.T) {
 }
 
 func TestAddPolygon(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	r, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
+		Collection: s.Collection.Name,
 		Polygons: []a.PolygonRequest{
 			{
 				Label:  s.Label.Name,
 				Points: a.Points{Coordinates: [][2]float32{{0, 0}, {0, 1}, {1, 1}}},
 			},
 		},
-		Reader: &fk.ImageReader{},
+		Reader: s.Reader,
 	})
 	assert.NoError(t, err)
 
@@ -118,35 +161,34 @@ func TestAddPolygon(t *testing.T) {
 }
 
 func TestInternalErrOnAddImageShouldFail(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	s.ImageRepo.ErrOnAddImage = e.ErrInternal
 	_, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
-		Labels:     []string{s.Label.Name}, Reader: &fk.ImageReader{},
+		Collection: s.Collection.Name,
+		Labels:     []string{s.Label.Name}, Reader: s.Reader,
 	})
 	assert.ErrorIs(t, err, e.ErrInternal)
 }
 
 func TestAddRawImage(t *testing.T) {
-	s := Setup()
-	data := []byte("the-hash")
+	s := SetupIngest()
 	ri, _ := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
-		Reader:     &fk.ImageReader{Buffer: *bytes.NewBuffer(data)},
+		Collection: s.Collection.Name,
+		Reader:     s.Reader,
 	})
 	rf, _ := s.ImageStore.Find(ri.ImageId, ri.Collection)
 	fname, _ := rf.Filename()
 	reader, _ := s.FileStore.Get(*fname)
 	rb, _ := io.ReadAll(reader)
-	assert.True(t, bytes.Equal(data, rb))
+	assert.True(t, bytes.Equal(s.Data, rb))
 }
 
 func TestAddImageLabel(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	resp, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
+		Collection: s.Collection.Name,
 		Labels:     []string{s.Label.Name},
-		Reader:     &fk.ImageReader{},
+		Reader:     s.Reader,
 	})
 	image, err := s.ImageStore.Find(resp.ImageId, resp.Collection)
 	assert.NoError(t, err)
@@ -154,13 +196,13 @@ func TestAddImageLabel(t *testing.T) {
 }
 
 func TestIngestStampsAnnotationsWithUserAndTime(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	author := "the-author"
 	resp, _ := s.ImageStore.Ingest(IngestRequest{
 		UserId:     author,
-		Collection: s.DestinationCollection.Name,
+		Collection: s.Collection.Name,
 		Labels:     []string{s.Label.Name},
-		Reader:     &fk.ImageReader{},
+		Reader:     s.Reader,
 	})
 	r, err := s.ImageStore.Find(resp.ImageId, resp.Collection)
 	assert.NoError(t, err)
@@ -169,46 +211,43 @@ func TestIngestStampsAnnotationsWithUserAndTime(t *testing.T) {
 }
 
 func TestValidationErrOnImageMIMETypeInferShouldFail(t *testing.T) {
-	s := Setup()
-	s.SpecsDetector.Err = e.ErrValidation
+	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(
-		IngestRequest{Collection: s.DestinationCollection.Name, Reader: &fk.ImageReader{}},
+		IngestRequest{Collection: s.Collection.Name, Reader: bytes.NewBuffer([]byte{})},
 	)
 	assert.ErrorIs(t, err, e.ErrValidation)
 }
 
-func TestShouldAddMIMEType(t *testing.T) {
-	s := Setup()
-	specs := im.Specs{MIMEType: "image/jpeg"}
-	s.SpecsDetector.Return = specs
+func TestShouldAddSpecs(t *testing.T) {
+	s := SetupIngest()
 	r, err := s.ImageStore.Ingest(
-		IngestRequest{Collection: s.DestinationCollection.Name, Reader: &fk.ImageReader{}},
+		IngestRequest{Collection: s.Collection.Name, Reader: bytes.NewBuffer(s.Data)},
 	)
 	assert.NoError(t, err)
 	info, err := s.ImageRepo.GetInfo(r.ImageId)
 	assert.NoError(t, err)
-	assert.Equal(t, specs.MIMEType, info.MIMEType)
+	wantSpecs, _, _ := s.SpecsDetector.Detect(bytes.NewBuffer(s.Data))
+	assert.Equal(t, wantSpecs.MIMEType, info.Specs.MIMEType)
 }
 
 func TestHandleInvalidSpecsError(t *testing.T) {
-	s := Setup()
-	s.SpecsDetector.Err = e.ErrValidation
+	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
-		Reader:     &fk.ImageReader{},
+		Collection: s.Collection.Name,
+		Reader:     bytes.NewBuffer([]byte{}),
 	})
-	assert.Error(t, err)
+	assert.ErrorIs(t, err, e.ErrValidation)
 }
 
 func TestAddMetadata(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	res, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
+		Collection: s.Collection.Name,
 		Meta:       []m.MetaData{{Key: "a-key", Value: "a-value"}},
-		Reader:     &fk.ImageReader{},
+		Reader:     s.Reader,
 	})
 	assert.NoError(t, err)
-	got, err := s.MetaDataRepo.GetValue(s.DestinationCollection.Name, res.ImageId, "a-key")
+	got, err := s.MetaDataRepo.GetValue(s.Collection.Name, res.ImageId, "a-key")
 	assert.NoError(t, err)
 	assert.Equal(t, "a-value", *got)
 }
@@ -224,13 +263,13 @@ func TestInvalidMetadataShouldFail(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := Setup()
+			s := SetupIngest()
 			s.ImageStore.KeyValidator = &fk.StringValidator{Invalid: tt.invalidKey}
 			s.ImageStore.ValueValidator = &fk.ValueValidator{Invalid: tt.invalidValue}
 			_, err := s.ImageStore.Ingest(IngestRequest{
-				Collection: s.DestinationCollection.Name,
+				Collection: s.Collection.Name,
 				Meta:       []m.MetaData{{Key: "a-key", Value: "a-value"}},
-				Reader:     &fk.ImageReader{},
+				Reader:     s.Reader,
 			})
 			assert.ErrorIs(t, err, e.ErrValidation)
 		})
@@ -238,21 +277,21 @@ func TestInvalidMetadataShouldFail(t *testing.T) {
 }
 
 func TestInternalErrOnAddMetadataMustDeleteImage(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	s.MetaDataRepo.ErrOnAdd = e.ErrInternal
 	_, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
+		Collection: s.Collection.Name,
 		Meta:       []m.MetaData{{Key: "a-key", Value: "a-value"}},
-		Reader:     &fk.ImageReader{},
+		Reader:     s.Reader,
 	})
 	assert.ErrorIs(t, err, e.ErrInternal)
 	assert.Equal(t, 1, s.FileStore.NumDeletedItems)
 }
 
 func TestInvalidPolygonShouldFail(t *testing.T) {
-	s := Setup()
+	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(IngestRequest{
-		Collection: s.DestinationCollection.Name,
+		Collection: s.Collection.Name,
 		Polygons: []a.PolygonRequest{
 			{Label: s.Label.Name, Points: a.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}}}},
 		},
