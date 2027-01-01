@@ -98,10 +98,9 @@ func TestFailedIngestionIsLogged(t *testing.T) {
 	itr, s, ctx := Setup(t)
 	el := fk.EventLogger{}
 	itr.IEventLogger = &el
-	s.SpecsDetector.Err = e.ErrInternal
 	itr.Execute(ctx,
 		Request{
-			Reader:     s.Reader,
+			Reader:     bytes.NewBuffer([]byte{}),
 			Collection: s.Collection.Name,
 		}, p)
 	assert.Equal(t, ev.FailedTask, el.Events[len(el.Events)-1].State)

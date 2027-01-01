@@ -15,6 +15,7 @@ import (
 	fk "github.com/lejeunel/vignette/fakes"
 	ig "github.com/lejeunel/vignette/modules/image-store"
 	e "github.com/lejeunel/vignette/shared/errors"
+	st "github.com/lejeunel/vignette/shared/testing"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -43,14 +44,13 @@ func Setup(t *testing.T) Testing {
 
 	user := u.NewUser("a-user")
 	ctx := u.AppendUserToContext(t.Context(), user)
-	data := []byte("image-data")
 
 	return Testing{
 		Interactor: *New(base.ImageStore, base.CollectionRepo),
 		Base:       base,
 		Collection: sourceCollection,
 		Label:      label,
-		User:       user, Context: ctx, Data: data,
+		User:       user, Context: ctx, Data: st.TestJPGImage,
 	}
 }
 
