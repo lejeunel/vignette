@@ -5,6 +5,7 @@ import (
 	"time"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -23,7 +24,7 @@ type AnnotationRepo struct {
 	ErrOnRemoveAnnotation     error
 	ErrOnIsUsed               error
 	ImageLabels               map[im.BaseImage][]a.ImageLabel
-	BoundingBoxes             map[im.BaseImage][]a.BoundingBox
+	BoundingBoxes             map[im.BaseImage][]b.BoundingBox
 	Polygons                  map[im.BaseImage][]a.Polygon
 	Collections               *CollectionRepo
 }
@@ -59,7 +60,7 @@ func (r *AnnotationRepo) Exists(id a.AnnotationId) (*bool, error) {
 func (r *AnnotationRepo) AddBoundingBox(
 	imageId im.ImageId,
 	collection clc.CollectionName,
-	box a.BoundingBox,
+	box b.BoundingBox,
 ) error {
 	if r.ErrOnAddBoundingBox != nil {
 		return r.ErrOnAddBoundingBox
@@ -105,7 +106,7 @@ func (r *AnnotationRepo) AddImageLabel(
 
 func (r *AnnotationRepo) UpdateBoundingBox(
 	id a.AnnotationId,
-	u a.BoundingBoxUpdatables,
+	u b.BoundingBoxUpdatables,
 	userId *u.UserId,
 	t *time.Time,
 ) error {
@@ -142,7 +143,7 @@ func (r *AnnotationRepo) imageOfAnnotation(id a.AnnotationId) (im.BaseImage, boo
 		}
 	}
 	for k, v := range r.BoundingBoxes {
-		if slices.ContainsFunc(v, func(b a.BoundingBox) bool { return b.Id == id }) {
+		if slices.ContainsFunc(v, func(b b.BoundingBox) bool { return b.Id == id }) {
 			return k, true
 		}
 	}
@@ -263,7 +264,7 @@ func (r *AnnotationRepo) findImageLabel(id a.AnnotationId) *a.ImageLabel {
 	return nil
 }
 
-func (r *AnnotationRepo) findBoundingBox(id a.AnnotationId) *a.BoundingBox {
+func (r *AnnotationRepo) findBoundingBox(id a.AnnotationId) *b.BoundingBox {
 	for _, boxes := range r.BoundingBoxes {
 		for i := range boxes {
 			if boxes[i].Id == id {
@@ -288,7 +289,7 @@ func (r *AnnotationRepo) findPolygon(id a.AnnotationId) *a.Polygon {
 func (r *AnnotationRepo) FindBoundingBoxes(
 	imageId im.ImageId,
 	collection clc.CollectionName,
-) ([]a.BoundingBox, error) {
+) ([]b.BoundingBox, error) {
 	if r.ErrOnFindBoundingBoxes != nil {
 		return nil, r.ErrOnFindBoundingBoxes
 	}
@@ -339,7 +340,7 @@ func (r *AnnotationRepo) RemoveAllAnnotations(imageId im.ImageId, collection str
 func NewAnnotationRepo() AnnotationRepo {
 	return AnnotationRepo{
 		ImageLabels:   make(map[im.BaseImage][]a.ImageLabel),
-		BoundingBoxes: make(map[im.BaseImage][]a.BoundingBox),
+		BoundingBoxes: make(map[im.BaseImage][]b.BoundingBox),
 		Polygons:      make(map[im.BaseImage][]a.Polygon),
 	}
 }

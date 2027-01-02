@@ -7,6 +7,7 @@ import (
 	"github.com/jonboulle/clockwork"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
 	sauth "github.com/lejeunel/vignette/modules/authorizer"
@@ -90,7 +91,7 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 func (i Interactor) update(
 	ctx context.Context,
 	id a.AnnotationId,
-	upd a.BoundingBoxUpdatables,
+	upd b.BoundingBoxUpdatables,
 ) error {
 	var userId *u.UserId
 	user := u.IdentityFromContext(ctx)
@@ -107,11 +108,11 @@ func (i Interactor) update(
 
 func (i Interactor) validate(xc float32, yc float32, width float32,
 	height float32, label lbl.Label, angle float32,
-) (*a.BoundingBoxUpdatables, error) {
-	if err := a.ValidateBoundingBox(xc, yc, width, height, angle); err != nil {
+) (*b.BoundingBoxUpdatables, error) {
+	if err := b.ValidateBoundingBox(xc, yc, width, height, angle); err != nil {
 		return nil, err
 	}
-	return &a.BoundingBoxUpdatables{
+	return &b.BoundingBoxUpdatables{
 		Label: label, Xc: xc, Yc: yc, Width: width, Height: height,
 		Angle: angle,
 	}, nil

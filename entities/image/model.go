@@ -8,7 +8,7 @@ import (
 	"time"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
-	an "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	m "github.com/lejeunel/vignette/entities/meta"
 	e "github.com/lejeunel/vignette/shared/errors"
@@ -40,9 +40,9 @@ type Image struct {
 	Id            ImageId
 	Collection    clc.Collection
 	Specs         Specs
-	Labels        []an.ImageLabel
-	BoundingBoxes []an.BoundingBox
-	Polygons      []an.Polygon
+	Labels        []a.ImageLabel
+	BoundingBoxes []b.BoundingBox
+	Polygons      []a.Polygon
 	Meta          []m.MetaData
 	Opener        Opener
 	Hash          []byte
@@ -77,8 +77,8 @@ func (i *Image) AddLabel(l a.ImageLabel) error {
 	return nil
 }
 
-func (i *Image) AddBoundingBox(box a.BoundingBox) error {
-	if err := a.ValidateBoundingBox(box.Xc, box.Yc, box.Width, box.Height, box.Angle); err != nil {
+func (i *Image) AddBoundingBox(box b.BoundingBox) error {
+	if err := b.ValidateBoundingBox(box.Xc, box.Yc, box.Width, box.Height, box.Angle); err != nil {
 		return fmt.Errorf("adding bounding box to image: %w", err)
 	}
 	i.BoundingBoxes = append(i.BoundingBoxes, box)
@@ -109,12 +109,12 @@ func (i *Image) LabelNames() []string {
 	return labelNames
 }
 
-func (i *Image) BoundingBoxSummary() []an.BoundingBoxResponse {
-	summary := []an.BoundingBoxResponse{}
+func (i *Image) BoundingBoxSummary() []b.BoundingBoxResponse {
+	summary := []b.BoundingBoxResponse{}
 	for _, bbox := range i.BoundingBoxes {
 		summary = append(
 			summary,
-			an.BoundingBoxResponse{
+			b.BoundingBoxResponse{
 				Label:  bbox.Label.Name,
 				Xc:     bbox.Xc,
 				Yc:     bbox.Yc,

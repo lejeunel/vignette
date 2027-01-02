@@ -8,6 +8,7 @@ import (
 
 	a "github.com/lejeunel/vignette/entities/annotation"
 	an "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -99,7 +100,7 @@ func TestAddImageWithDuplicateHashShouldFail(t *testing.T) {
 func TestNonExistingBBoxLabelShouldFail(t *testing.T) {
 	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(IngestRequest{
-		BoundingBoxes: []a.BoundingBoxRequest{{Label: "non-existing-label"}},
+		BoundingBoxes: []b.BoundingBoxRequest{{Label: "non-existing-label"}},
 		Reader:        s.Reader,
 	})
 	assert.ErrorIs(t, err, e.ErrNotFound)
@@ -109,7 +110,7 @@ func TestHandleBoundingBoxValidationError(t *testing.T) {
 	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(IngestRequest{
 		Collection: s.Collection.Name,
-		BoundingBoxes: []a.BoundingBoxRequest{
+		BoundingBoxes: []b.BoundingBoxRequest{
 			{Label: s.Label.Name, Xc: 10, Yc: 10, Width: -2, Height: -4},
 		},
 		Reader: s.Reader,
@@ -130,7 +131,7 @@ func TestAddBoundingBoxToImage(t *testing.T) {
 	s := SetupIngest()
 	r, err := s.ImageStore.Ingest(IngestRequest{
 		Collection: s.Collection.Name,
-		BoundingBoxes: []a.BoundingBoxRequest{
+		BoundingBoxes: []b.BoundingBoxRequest{
 			{Label: s.Label.Name, Xc: 10, Yc: 10, Width: 2, Height: 4},
 		},
 		Reader: s.Reader,

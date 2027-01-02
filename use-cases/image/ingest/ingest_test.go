@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	an "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	grp "github.com/lejeunel/vignette/entities/group"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -72,7 +73,7 @@ func TestIngestion(t *testing.T) {
 	req := ig.IngestRequest{
 		Collection: s.Collection.Name,
 		Labels:     []string{s.Label.Name},
-		BoundingBoxes: []an.BoundingBoxRequest{
+		BoundingBoxes: []b.BoundingBoxRequest{
 			{Label: s.Label.Name, Xc: 1, Yc: 2, Width: 3, Height: 4},
 		},
 		Polygons: []an.PolygonRequest{

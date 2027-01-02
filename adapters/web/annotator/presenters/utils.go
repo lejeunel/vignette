@@ -4,10 +4,11 @@ import (
 	"time"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	v "github.com/lejeunel/vignette/modules/annotator/view"
 )
 
-func MakeBoundingBox(b a.BoundingBox, c Colorizer) v.BoundingBox {
+func MakeBoundingBox(b b.BoundingBox, c Colorizer) v.BoundingBox {
 	res := v.BoundingBox{
 		Id:     b.Id.String(),
 		Label:  b.Label.Name,
@@ -72,7 +73,7 @@ func MakeImageLabels(labels []a.ImageLabel) []v.ImageLabel {
 	return result
 }
 
-func MakeBoundingBoxes(boxes []a.BoundingBox, c Colorizer) []v.BoundingBox {
+func MakeBoundingBoxes(boxes []b.BoundingBox, c Colorizer) []v.BoundingBox {
 	result := []v.BoundingBox{}
 	for _, b := range boxes {
 		result = append(result, MakeBoundingBox(b, c))

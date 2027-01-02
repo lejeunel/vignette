@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	an "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -15,7 +16,7 @@ import (
 func createAnnotator() (*Annotator, *im.Image) {
 	image := im.NewImage(clc.NewCollection("name"))
 	label := lbl.NewLabel("a-label")
-	box := an.NewBoundingBox(an.NewAnnotationId(), 1, 1, 1, 1, label)
+	box := b.NewBoundingBox(1, 1, 1, 1, label)
 	image.AddBoundingBox(box)
 	image.AddLabel(an.NewImageLabel(label))
 	annotator := NewAnnotator(

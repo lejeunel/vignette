@@ -10,6 +10,7 @@ import (
 	adb "github.com/lejeunel/vignette/adapters/db"
 	sl "github.com/lejeunel/vignette/adapters/db/sqlite/label"
 	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	c "github.com/lejeunel/vignette/entities/collection"
 	i "github.com/lejeunel/vignette/entities/image"
 	l "github.com/lejeunel/vignette/entities/label"
@@ -263,7 +264,7 @@ func (r AnnotationRepo) FindPolygons(
 func (r AnnotationRepo) AddBoundingBox(
 	imageId i.ImageId,
 	collection c.CollectionName,
-	box a.BoundingBox,
+	box b.BoundingBox,
 ) error {
 	coordsBytes, _ := json.Marshal(
 		BoundingBoxSpecs{
@@ -298,13 +299,13 @@ func (r AnnotationRepo) AddBoundingBox(
 func (r AnnotationRepo) FindBoundingBoxes(
 	imageId i.ImageId,
 	collection c.CollectionName,
-) ([]a.BoundingBox, error) {
+) ([]b.BoundingBox, error) {
 	errCtx := fmt.Errorf("fetching bounding boxes")
 	annotations, err := r.findAnnotations(imageId, collection, "bounding_box")
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", errCtx, err)
 	}
-	boxes := []a.BoundingBox{}
+	boxes := []b.BoundingBox{}
 	for _, rec := range annotations {
 		var specs BoundingBoxSpecs
 
@@ -320,8 +321,8 @@ func (r AnnotationRepo) FindBoundingBoxes(
 		if err != nil {
 			return nil, fmt.Errorf("%v: %w", errCtx, err)
 		}
-		box := a.NewBoundingBox(rec.Id, specs.Xc, specs.Yc, specs.Width, specs.Height, *label,
-			a.WithAngle(specs.Angle))
+		box := b.NewBoundingBox(specs.Xc, specs.Yc, specs.Width, specs.Height, *label,
+			b.WithAngle(specs.Angle), b.WithId(rec.Id))
 		if rec.Author != nil {
 			box.Author = rec.Author
 		}
@@ -396,7 +397,7 @@ func (r AnnotationRepo) UpdateTime(id a.AnnotationId, t *time.Time) error {
 
 func (r AnnotationRepo) UpdateBoundingBox(
 	id a.AnnotationId,
-	u a.BoundingBoxUpdatables,
+	u b.BoundingBoxUpdatables,
 	userId *u.UserId,
 	t *time.Time,
 ) error {

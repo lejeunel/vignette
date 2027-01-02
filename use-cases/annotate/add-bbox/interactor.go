@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/jonboulle/clockwork"
-	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -81,8 +81,8 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		return
 	}
 
-	box := a.NewBoundingBox(a.NewAnnotationId(), r.Xc, r.Yc, r.Width, r.Height, *label,
-		a.WithAngle(r.Angle))
+	box := b.NewBoundingBox(r.Xc, r.Yc, r.Width, r.Height, *label,
+		b.WithAngle(r.Angle))
 
 	if err := i.validateBox(image, box); err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
@@ -97,16 +97,12 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 	out.SuccessAddBox(Response{box.Id})
 }
 
-func (i Interactor) addBox(ctx context.Context, image *im.Image, box a.BoundingBox) error {
-	var userId *u.UserId
-
+func (i Interactor) addBox(ctx context.Context, image *im.Image, box b.BoundingBox) error {
 	user := u.IdentityFromContext(ctx)
 	if user != nil {
-		userId = &user.Id
+		box.SetAuthor(user.Id)
 	}
-	now := i.Clock.Now()
-	box.Time = &now
-	box.Author = userId
+	box.SetTime(i.Clock.Now())
 	if err := i.Repo.AddBoundingBox(
 		image.Id,
 		image.Collection.Name,
@@ -117,7 +113,7 @@ func (i Interactor) addBox(ctx context.Context, image *im.Image, box a.BoundingB
 	return nil
 }
 
-func (i Interactor) validateBox(image *im.Image, box a.BoundingBox) error {
+func (i Interactor) validateBox(image *im.Image, box b.BoundingBox) error {
 	if err := image.AddBoundingBox(box); err != nil {
 		return err
 	}

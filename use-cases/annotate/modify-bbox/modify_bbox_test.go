@@ -6,6 +6,7 @@ import (
 
 	"github.com/jonboulle/clockwork"
 	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
@@ -17,26 +18,26 @@ import (
 // CreateRequestAndUpdatable seeds an annotation repo with a bounding box on an
 // image, and returns a request that modifies it along with the expected result.
 func CreateRequestAndUpdatable() (
-	Request, a.BoundingBoxUpdatables, lbl.Label, *fk.AnnotationRepo, im.BaseImage,
+	Request, b.BoundingBoxUpdatables, lbl.Label, *fk.AnnotationRepo, im.BaseImage,
 ) {
 	oldLabel := lbl.NewLabel("an-old-label")
 	label := lbl.NewLabel("a-label")
 	image := im.BaseImage{Id: im.NewImageId(), Collection: "a-collection"}
-	bbox := a.NewBoundingBox(a.NewAnnotationId(), 0.5, 0.5, 0.5, 0.5, oldLabel)
+	bbox := b.NewBoundingBox(0.5, 0.5, 0.5, 0.5, oldLabel)
 	repo := fk.NewAnnotationRepo()
 	repo.AddBoundingBox(image.Id, image.Collection, bbox)
 	req := Request{
 		AnnotationId: bbox.Id.String(), Xc: 1, Yc: 1, Width: 1, Height: 1,
 		Angle: -1, Label: label.Name,
 	}
-	upd := a.BoundingBoxUpdatables{
+	upd := b.BoundingBoxUpdatables{
 		Label: label, Xc: req.Xc,
 		Yc: req.Yc, Width: req.Width, Height: req.Height, Angle: req.Angle,
 	}
 	return req, upd, label, &repo, image
 }
 
-func findBox(t *testing.T, repo *fk.AnnotationRepo, image im.BaseImage) a.BoundingBox {
+func findBox(t *testing.T, repo *fk.AnnotationRepo, image im.BaseImage) b.BoundingBox {
 	t.Helper()
 	boxes, err := repo.FindBoundingBoxes(image.Id, image.Collection)
 	assert.NoError(t, err)
@@ -44,7 +45,7 @@ func findBox(t *testing.T, repo *fk.AnnotationRepo, image im.BaseImage) a.Boundi
 	return boxes[0]
 }
 
-func AssertUpdated(t *testing.T, expected a.BoundingBoxUpdatables, got a.BoundingBox) {
+func AssertUpdated(t *testing.T, expected b.BoundingBoxUpdatables, got b.BoundingBox) {
 	t.Helper()
 	assert.Equal(t, expected.Xc, got.Xc)
 	assert.Equal(t, expected.Yc, got.Yc)

@@ -11,6 +11,7 @@ import (
 
 	a "github.com/lejeunel/vignette/entities/annotation"
 	an "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -134,7 +135,7 @@ func (s ImageStore) ingestImage(
 }
 
 func (s ImageStore) buildImage(id im.ImageId, collection clc.Collection, labelNames []string,
-	bboxes []a.BoundingBoxRequest, polygons []a.PolygonRequest, meta []m.MetaData,
+	bboxes []b.BoundingBoxRequest, polygons []a.PolygonRequest, meta []m.MetaData,
 ) (*im.Image, error) {
 	image := im.NewImage(collection, im.WithId(id))
 
@@ -168,15 +169,14 @@ func (s ImageStore) appendLabels(image *im.Image, labelNames []string) error {
 	return nil
 }
 
-func (s ImageStore) appendBoundingBoxes(image *im.Image, bboxes []a.BoundingBoxRequest) error {
+func (s ImageStore) appendBoundingBoxes(image *im.Image, bboxes []b.BoundingBoxRequest) error {
 	baseErr := fmt.Errorf("appending bounding boxes")
 	for _, bbox := range bboxes {
 		label, err := s.findLabelByName(bbox.Label)
 		if err != nil {
 			return fmt.Errorf("%w: %w", baseErr, err)
 		}
-		box_ := a.NewBoundingBox(
-			a.NewAnnotationId(),
+		box_ := b.NewBoundingBox(
 			bbox.Xc,
 			bbox.Yc,
 			bbox.Width,

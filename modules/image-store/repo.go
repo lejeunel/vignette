@@ -4,6 +4,7 @@ import (
 	"iter"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -13,11 +14,11 @@ import (
 
 type AnnotationRepo interface {
 	FindImageLabels(im.ImageId, clc.CollectionName) ([]a.ImageLabel, error)
-	FindBoundingBoxes(im.ImageId, clc.CollectionName) ([]a.BoundingBox, error)
+	FindBoundingBoxes(im.ImageId, clc.CollectionName) ([]b.BoundingBox, error)
 	FindPolygons(im.ImageId, clc.CollectionName) ([]a.Polygon, error)
 	RemoveAllAnnotations(im.ImageId, clc.CollectionName) error
 	AddImageLabel(im.ImageId, clc.CollectionName, a.ImageLabel) error
-	AddBoundingBox(im.ImageId, clc.CollectionName, a.BoundingBox) error
+	AddBoundingBox(im.ImageId, clc.CollectionName, b.BoundingBox) error
 	AddPolygon(im.ImageId, clc.CollectionName, a.Polygon) error
 }
 

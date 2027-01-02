@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	fk "github.com/lejeunel/vignette/fakes"
@@ -37,8 +38,7 @@ func TestRemoveAnnotation(t *testing.T) {
 	repo := fk.NewAnnotationRepo()
 	id := im.NewImageId()
 	collection := "a-collection"
-	box := a.NewBoundingBox(
-		a.NewAnnotationId(),
+	box := b.NewBoundingBox(
 		0,
 		0,
 		0,

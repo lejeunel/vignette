@@ -5,7 +5,7 @@ import (
 	"time"
 
 	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
-	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
 	e "github.com/lejeunel/vignette/shared/errors"
@@ -15,9 +15,8 @@ import (
 func TestInternalErrOnUpdateLabelShouldFail(t *testing.T) {
 	db := s.NewInMemory()
 	repos := NewAnnotationTestRepos(db)
-	annotationId := a.NewAnnotationId()
 	label := lbl.NewLabel("new-label")
-	bbox := a.NewBoundingBox(annotationId, 1, 1, 1, 1, label)
+	bbox := b.NewBoundingBox(1, 1, 1, 1, label)
 	db.Close()
 	err := repos.Annotation.UpdateLabelOfAnnotation(bbox.Id, label, nil, nil)
 	assert.ErrorIs(t, err, e.ErrInternal)
@@ -26,7 +25,7 @@ func TestInternalErrOnUpdateLabelShouldFail(t *testing.T) {
 func TestUpdateLabelOfAnnotation(t *testing.T) {
 	repos := NewAnnotationTestRepos(s.NewInMemory())
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
-	bbox := a.NewBoundingBox(a.NewAnnotationId(), 1, 1, 1, 1, label)
+	bbox := b.NewBoundingBox(1, 1, 1, 1, label)
 	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
 	newLabel := lbl.NewLabel("another-label")
 	repos.Label.Create(newLabel)

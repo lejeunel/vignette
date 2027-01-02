@@ -50,10 +50,8 @@ func SetupCopy() TestingCopy {
 	ts.FileStore.Store(*fname, bytes.NewBuffer(sourceImageData))
 
 	imageLabel := an.NewImageLabel(label)
-	user := "user@example.com"
-	now := time.Now()
-	imageLabel.Author = &user
-	imageLabel.Time = &now
+	imageLabel.SetAuthor("user@example.com")
+	imageLabel.SetTime(time.Now())
 	imageInSource.AddLabel(imageLabel)
 
 	ts.AnnotationRepo.AddImageLabel(imageInSource.Id, src.Name, imageInSource.Labels[0])

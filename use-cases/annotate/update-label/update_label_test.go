@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/jonboulle/clockwork"
-	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
@@ -18,7 +18,7 @@ func SetupUpdateLabel() (Request, lbl.Label, fk.LabelRepo, *fk.AnnotationRepo, i
 	oldLabel := lbl.NewLabel("a-label")
 	newLabel := lbl.NewLabel("another-label")
 	image := im.BaseImage{Id: im.NewImageId(), Collection: "a-collection"}
-	bbox := a.NewBoundingBox(a.NewAnnotationId(), 1, 1, 1, 1, oldLabel)
+	bbox := b.NewBoundingBox(1, 1, 1, 1, oldLabel)
 	annotationRepo := fk.NewAnnotationRepo()
 	annotationRepo.AddBoundingBox(image.Id, image.Collection, bbox)
 	req := Request{Id: bbox.Id.String(), Label: newLabel.Name}
@@ -27,7 +27,7 @@ func SetupUpdateLabel() (Request, lbl.Label, fk.LabelRepo, *fk.AnnotationRepo, i
 	}, &annotationRepo, image
 }
 
-func findBox(t *testing.T, repo *fk.AnnotationRepo, image im.BaseImage) a.BoundingBox {
+func findBox(t *testing.T, repo *fk.AnnotationRepo, image im.BaseImage) b.BoundingBox {
 	t.Helper()
 	boxes, err := repo.FindBoundingBoxes(image.Id, image.Collection)
 	assert.NoError(t, err)

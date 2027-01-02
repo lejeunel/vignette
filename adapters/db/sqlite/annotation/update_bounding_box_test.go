@@ -5,7 +5,7 @@ import (
 	"time"
 
 	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
-	a "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
 	e "github.com/lejeunel/vignette/shared/errors"
@@ -16,12 +16,11 @@ func TestInternalErrOnUpdateBoundingBoxShouldFail(t *testing.T) {
 	db := s.NewInMemory()
 	repos := NewAnnotationTestRepos(db)
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
-	annotationId := a.NewAnnotationId()
-	bbox := a.NewBoundingBox(annotationId, 1, 1, 1, 1, label)
+	bbox := b.NewBoundingBox(1, 1, 1, 1, label)
 	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
 	db.Close()
-	err := repos.Annotation.UpdateBoundingBox(annotationId,
-		a.BoundingBoxUpdatables{Label: label, Xc: 1, Yc: 1, Width: 1, Height: 1}, nil, nil)
+	err := repos.Annotation.UpdateBoundingBox(bbox.Id,
+		b.BoundingBoxUpdatables{Label: label, Xc: 1, Yc: 1, Width: 1, Height: 1}, nil, nil)
 
 	assert.ErrorIs(t, err, e.ErrInternal)
 }
@@ -30,21 +29,20 @@ func TestUpdateBoundingBox(t *testing.T) {
 	db := s.NewInMemory()
 	repos := NewAnnotationTestRepos(db)
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
-	annotationId := a.NewAnnotationId()
-	bbox := a.NewBoundingBox(annotationId, 1, 1, 1, 1, label)
+	bbox := b.NewBoundingBox(1, 1, 1, 1, label)
 	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
 	newLabel := lbl.NewLabel("a-new-label")
 	repos.Label.Create(newLabel)
 	user := u.BaseUser{Id: "user@example.com"}
 	repos.User.Create(user)
 
-	newBox := a.BoundingBoxUpdatables{
+	newBox := b.BoundingBoxUpdatables{
 		Label: newLabel, Xc: 2, Yc: 3, Width: 4, Height: 10,
 		Angle: -1,
 	}
 
 	now := time.Now()
-	err := repos.Annotation.UpdateBoundingBox(annotationId, newBox, &user.Id, &now)
+	err := repos.Annotation.UpdateBoundingBox(bbox.Id, newBox, &user.Id, &now)
 	assert.NoError(t, err)
 	r, _ := repos.Annotation.FindBoundingBoxes(image.Id, collection.Name)
 	assert.Equal(t, r[0].Width, newBox.Width)

@@ -39,10 +39,9 @@ func TestAddAndRetrieveImageLabels(t *testing.T) {
 
 	user := u.BaseUser{Id: "user@example.com"}
 	repos.User.Create(user)
-	now := time.Now()
 	l := a.NewImageLabel(label)
-	l.Author = &user.Id
-	l.Time = &now
+	l.SetAuthor(user.Id)
+	l.SetTime(time.Now())
 	repos.Annotation.AddImageLabel(image.Id, collection.Name, l)
 	labels, err := repos.Annotation.FindImageLabels(image.Id, collection.Name)
 	assert.NoError(t, err)

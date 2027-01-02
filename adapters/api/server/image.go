@@ -12,6 +12,7 @@ import (
 	apijson "github.com/lejeunel/vignette/adapters/api/json"
 	"github.com/lejeunel/vignette/adapters/api/models"
 	an "github.com/lejeunel/vignette/entities/annotation"
+	b "github.com/lejeunel/vignette/entities/annotation/box"
 	md "github.com/lejeunel/vignette/entities/meta"
 	ig "github.com/lejeunel/vignette/modules/image-store"
 	pa "github.com/lejeunel/vignette/shared/pagination"
@@ -154,7 +155,7 @@ func appendBoundingBoxesToIngestImageRequest(
 	}
 	for _, box := range *boxes {
 		req.BoundingBoxes = append(req.BoundingBoxes,
-			an.BoundingBoxRequest{
+			b.BoundingBoxRequest{
 				Label: box.Label,
 				Xc:    box.Xc, Yc: box.Yc,
 				Width: box.Width, Height: box.Height,

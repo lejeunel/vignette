@@ -97,14 +97,11 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 }
 
 func (i Interactor) addPolygon(ctx context.Context, image *im.Image, poly a.Polygon) error {
-	var userId *u.UserId
 	user := u.IdentityFromContext(ctx)
 	if user != nil {
-		userId = &user.Id
+		poly.SetAuthor(user.Id)
 	}
-	now := i.Clock.Now()
-	poly.Time = &now
-	poly.Author = userId
+	poly.SetTime(i.Clock.Now())
 	if err := i.Repo.AddPolygon(
 		image.Id,
 		image.Collection.Name,
