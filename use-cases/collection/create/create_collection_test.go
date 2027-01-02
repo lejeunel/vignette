@@ -13,7 +13,7 @@ import (
 )
 
 func TestHandleAuthError(t *testing.T) {
-	group := g.NewGroup(g.NewGroupId(), "a-group")
+	group := g.NewGroup("a-group")
 	itr := New(&fk.CollectionRepo{},
 		&fk.GroupRepo{},
 		&fk.ProfileRepo{},
@@ -74,8 +74,8 @@ func TestCreateCollection(t *testing.T) {
 	p := &FakePresenter{}
 	repo := &fk.CollectionRepo{}
 	now := time.Now()
-	group := g.NewGroup(g.NewGroupId(), "my-group")
-	profile := pr.NewProfile(pr.NewProfileId(), "my-profile")
+	group := g.NewGroup("my-group")
+	profile := pr.NewProfile("my-profile")
 	description := "a-description"
 	itr := New(repo,
 		&fk.GroupRepo{Groups: []g.Group{group}},

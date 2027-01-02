@@ -75,13 +75,13 @@ func TestCreateAdminInGroup(t *testing.T) {
 	repo := NewUserRepo(db)
 
 	roleRepo := rlr.NewRoleRepo(db)
-	role := r.NewRole(r.NewRoleId(), "admin")
-	anotherRole := r.NewRole(r.NewRoleId(), "another-role")
+	role := r.NewRole("admin")
+	anotherRole := r.NewRole("another-role")
 	roleRepo.Create(role)
 	roleRepo.Create(anotherRole)
 
 	groupRepo := grr.NewGroupRepo(db)
-	group := g.NewGroup(g.NewGroupId(), "my-group")
+	group := g.NewGroup("my-group")
 	groupRepo.Create(group)
 
 	user := u.BaseUser{

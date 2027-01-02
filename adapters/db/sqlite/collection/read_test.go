@@ -28,7 +28,7 @@ func TestInternalErrOnFindShouldFail(t *testing.T) {
 
 func TestRetrieve(t *testing.T) {
 	repo := NewCollectionRepo(s.NewInMemory())
-	c := clc.NewCollection(clc.NewCollectionId(), "a-collection",
+	c := clc.NewCollection("a-collection",
 		clc.WithDescription("a-description"),
 		clc.WithCreatedAt(time.Now()))
 	repo.Create(c)

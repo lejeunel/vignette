@@ -19,7 +19,7 @@ func TestHandleErrOnFind(t *testing.T) {
 
 func TestFind(t *testing.T) {
 	p := &FakePresenter{}
-	task := ta.NewTask(ta.NewTaskId(), "user@mail.com", ta.CollectionCloneTask)
+	task := ta.NewTask("user@mail.com", ta.CollectionCloneTask)
 	itr := New(&fk.EventLogger{ReturnTask: task})
 	itr.Execute(t.Context(), task.Id.String(), p)
 	assert.True(t, p.GotSuccess)

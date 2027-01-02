@@ -11,8 +11,8 @@ import (
 )
 
 func SetupDelete() (Request, im.Image) {
-	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
-	image := im.NewImage(im.NewImageId(), collection)
+	collection := clc.NewCollection("my-collection")
+	image := im.NewImage(collection)
 	req := Request{ImageId: image.Id.String(), Collection: collection.Name}
 	return req, image
 }

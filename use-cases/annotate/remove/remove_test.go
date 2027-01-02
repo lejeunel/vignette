@@ -43,7 +43,7 @@ func TestRemoveAnnotation(t *testing.T) {
 		0,
 		0,
 		0,
-		lbl.NewLabel(lbl.NewLabelId(), "a-label"),
+		lbl.NewLabel("a-label"),
 	)
 	repo.AddBoundingBox(id, collection, box)
 	itr := New(&repo)

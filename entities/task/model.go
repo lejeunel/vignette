@@ -44,7 +44,14 @@ type Task struct {
 	Events []e.Event
 }
 
-func NewTask(id TaskId, user u.UserId, type_ TaskType) Task {
+func NewTask(user u.UserId, type_ TaskType) Task {
+	return Task{
+		Id: NewTaskId(), Issuer: user,
+		Type: type_,
+	}
+}
+
+func NewTaskWithId(id TaskId, user u.UserId, type_ TaskType) Task {
 	return Task{
 		Id: id, Issuer: user,
 		Type: type_,

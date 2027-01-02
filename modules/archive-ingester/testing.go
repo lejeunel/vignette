@@ -50,7 +50,7 @@ func Setup() ArchiveTesting {
 		},
 	)
 
-	collection := clc.NewCollection(clc.NewCollectionId(), "destination-collection")
+	collection := clc.NewCollection("destination-collection")
 	it.CollectionRepo.Create(collection)
 
 	return ArchiveTesting{it, ing, collection, archive, size}

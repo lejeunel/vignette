@@ -54,7 +54,7 @@ func TestCreatedAt(t *testing.T) {
 	imRepo, clcRepo, _ := SetupAdd(db)
 	collectionName := "a-collection"
 	now := time.Now()
-	collection := clc.NewCollection(clc.NewCollectionId(), collectionName)
+	collection := clc.NewCollection(collectionName)
 	clcRepo.Create(collection)
 	imageId := im.NewImageId()
 	err := imRepo.AddImage(imageId, nil, im.Specs{IngestedAt: now})

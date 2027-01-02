@@ -26,12 +26,12 @@ func Setup(labels *[]string) (ProfileRepo, pr.Profile, gr.GroupRepo, lr.LabelRep
 	prRepo := NewProfileRepo(db)
 	grpRepo := gr.NewGroupRepo(db)
 	labelRepo := lr.NewLabelRepo(db)
-	profile := pr.NewProfile(pr.NewProfileId(), "my-profile",
+	profile := pr.NewProfile("my-profile",
 		pr.WithDescription("a-description"))
 
 	if labels != nil {
 		for _, label := range *labels {
-			if err := labelRepo.Create(lbl.NewLabel(lbl.NewLabelId(), label)); err != nil {
+			if err := labelRepo.Create(lbl.NewLabel(label)); err != nil {
 				panic(err)
 			}
 		}
@@ -39,7 +39,7 @@ func Setup(labels *[]string) (ProfileRepo, pr.Profile, gr.GroupRepo, lr.LabelRep
 	}
 
 	prRepo.Create(profile)
-	group := g.NewGroup(g.NewGroupId(), "my-group")
+	group := g.NewGroup("my-group")
 	grpRepo.Create(group)
 	return prRepo, profile, grpRepo, labelRepo, group
 }
@@ -91,7 +91,7 @@ func TestUpdateGroupToPublic(t *testing.T) {
 func TestUpdateLabels(t *testing.T) {
 	originalLabel := "a-label"
 	prRepo, profile, _, labelRepo, _ := Setup(&[]string{originalLabel})
-	newLabel := lbl.NewLabel(lbl.NewLabelId(), "new-label")
+	newLabel := lbl.NewLabel("new-label")
 	labelRepo.Create(newLabel)
 	req := pr.UpdateModel{
 		Name: profile.Name, NewName: profile.Name,

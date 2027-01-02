@@ -33,7 +33,7 @@ func TestUpdateBoundingBox(t *testing.T) {
 	annotationId := a.NewAnnotationId()
 	bbox := a.NewBoundingBox(annotationId, 1, 1, 1, 1, label)
 	repos.Annotation.AddBoundingBox(image.Id, collection.Name, bbox)
-	newLabel := lbl.NewLabel(lbl.NewLabelId(), "a-new-label")
+	newLabel := lbl.NewLabel("a-new-label")
 	repos.Label.Create(newLabel)
 	user := u.BaseUser{Id: "user@example.com"}
 	repos.User.Create(user)

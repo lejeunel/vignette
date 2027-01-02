@@ -5,7 +5,7 @@ import (
 )
 
 func CreateLabel(repo LabelRepo, name string) (*lbl.Label, error) {
-	label := lbl.NewLabel(lbl.NewLabelId(), name, lbl.WithDescription("a-description"))
+	label := lbl.NewLabel(name, lbl.WithDescription("a-description"))
 	if err := repo.Create(label); err != nil {
 		return nil, err
 	}

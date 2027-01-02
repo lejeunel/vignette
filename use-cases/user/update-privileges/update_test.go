@@ -25,7 +25,7 @@ func TestHandleAuthError(t *testing.T) {
 }
 
 func TestMissingUserShouldFail(t *testing.T) {
-	group := grp.NewGroup(grp.NewGroupId(), "a-group")
+	group := grp.NewGroup("a-group")
 	repo := fk.NewUserRepo()
 	itr := New(&repo, &fk.GroupRepo{Groups: []grp.Group{group}}, &fk.RoleRepo{})
 	p := &FakePresenter{}
@@ -44,7 +44,7 @@ func TestMissingGroupShouldFail(t *testing.T) {
 }
 
 func TestHandleErrorOnFindUser(t *testing.T) {
-	group := grp.NewGroup(grp.NewGroupId(), "a-group")
+	group := grp.NewGroup("a-group")
 	itr := New(
 		&fk.UserRepo{ErrOnFind: e.ErrInternal},
 		&fk.GroupRepo{Groups: []grp.Group{group}},
@@ -57,12 +57,12 @@ func TestHandleErrorOnFindUser(t *testing.T) {
 }
 
 func TestAssignUserWhoIsAlreadyAssignedHasNoEffect(t *testing.T) {
-	groups := []grp.Group{grp.NewGroup(grp.NewGroupId(), "a-group")}
+	groups := []grp.Group{grp.NewGroup("a-group")}
 	user := usr.NewUser("user@example.com",
 		usr.WithGroups(groups))
 	repo := fk.NewUserRepo()
 	repo.Create(user.ToBase())
-	group := grp.NewGroup(grp.NewGroupId(), "a-group")
+	group := grp.NewGroup("a-group")
 	itr := New(&repo, &fk.GroupRepo{Groups: []grp.Group{group}}, &fk.RoleRepo{})
 	p := &FakePresenter{}
 	newGroups := []string{"a-group"}
@@ -74,9 +74,9 @@ func TestAssignUserWhoIsAlreadyAssignedHasNoEffect(t *testing.T) {
 }
 
 func TestUpdateGroups(t *testing.T) {
-	groupA := grp.NewGroup(grp.NewGroupId(), "group-a")
-	groupB := grp.NewGroup(grp.NewGroupId(), "group-b")
-	groupC := grp.NewGroup(grp.NewGroupId(), "group-c")
+	groupA := grp.NewGroup("group-a")
+	groupB := grp.NewGroup("group-b")
+	groupC := grp.NewGroup("group-c")
 	user := usr.NewUser("user@example.com",
 		usr.WithGroups([]grp.Group{groupA}))
 	repo := fk.NewUserRepo()
@@ -95,8 +95,8 @@ func TestUpdateGroups(t *testing.T) {
 }
 
 func TestUpdateRoles(t *testing.T) {
-	role := rl.NewRole(rl.NewRoleId(), "a-role")
-	otherRole := rl.NewRole(rl.NewRoleId(), "another-role")
+	role := rl.NewRole("a-role")
+	otherRole := rl.NewRole("another-role")
 	user := usr.NewUser("user@example.com",
 		usr.WithRoles([]r.Role{role}))
 	usrRepo := fk.NewUserRepo()
@@ -113,9 +113,9 @@ func TestUpdateRoles(t *testing.T) {
 }
 
 func TestRemovingAdminWhenNoOtherAdminShouldFail(t *testing.T) {
-	adminRole := rl.NewRole(rl.NewRoleId(), "admin")
+	adminRole := rl.NewRole("admin")
 	user := usr.NewUser("user@example.com",
-		usr.WithRoles([]r.Role{r.NewRole(r.NewRoleId(), r.AdminRoleName)}))
+		usr.WithRoles([]r.Role{r.NewRole(r.AdminRoleName)}))
 	usrRepo := fk.NewUserRepo()
 	usrRepo.Create(user.ToBase())
 	roleRepo := &fk.RoleRepo{}

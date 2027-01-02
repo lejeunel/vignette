@@ -28,7 +28,7 @@ func TestUpdateNonExistingLabelShouldFail(t *testing.T) {
 
 func TestUpdateLabel(t *testing.T) {
 	p := &FakePresenter{}
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	label := lbl.NewLabel("a-label")
 	repo := &fk.LabelRepo{Labels: []lbl.Label{label}}
 	itr := New(repo)
 	req := Request{
@@ -41,7 +41,7 @@ func TestUpdateLabel(t *testing.T) {
 
 func TestHandleInternalError(t *testing.T) {
 	p := &FakePresenter{}
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	label := lbl.NewLabel("a-label")
 	itr := New(&fk.LabelRepo{
 		Labels:      []lbl.Label{label},
 		ErrOnUpdate: e.ErrInternal,

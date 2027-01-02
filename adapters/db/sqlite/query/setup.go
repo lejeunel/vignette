@@ -75,13 +75,13 @@ func InitFilterTest(
 	for _, p := range payloads {
 		collection := findCollectionByName(createdCollections, p.Collection)
 		if collection == nil {
-			c := clc.NewCollection(clc.NewCollectionId(), p.Collection)
+			c := clc.NewCollection(p.Collection)
 			cr.Create(c)
 			createdCollections = append(createdCollections, c)
 			collection = &c
 		}
 
-		image := im.NewImage(p.ImageId, *collection,
+		image := im.NewImage(*collection, im.WithId(p.ImageId),
 			im.WithRandomHash(), im.WithIngestionTime(p.IngestionTime))
 		imr.AddImage(image.Id, image.Hash, image.Specs)
 		imr.AddToCollection(image.Id, collection.Name)
@@ -91,7 +91,7 @@ func InitFilterTest(
 		for _, name := range p.ImageLabels {
 			label, ok := createdLabels[name]
 			if !ok {
-				label = lbl.NewLabel(lbl.NewLabelId(), name)
+				label = lbl.NewLabel(name)
 				lr.Create(label)
 				createdLabels[name] = label
 			}

@@ -16,13 +16,13 @@ import (
 )
 
 func CreateImage() im.Image {
-	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
-	return im.NewImage(im.NewImageId(), collection)
+	collection := clc.NewCollection("my-collection")
+	return im.NewImage(collection)
 }
 
 func SetupAddPolygon() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRepo, fk.AnnotationRepo) {
 	image := CreateImage()
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	label := lbl.NewLabel("a-label")
 	req := Request{
 		ImageId: image.Id.String(), Collection: image.Collection.Name,
 		Label: label.Name, Points: a.Points{Coordinates: [][2]float32{{0, 0}, {1, 0}, {1, 1}}},

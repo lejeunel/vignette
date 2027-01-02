@@ -136,7 +136,7 @@ func (s ImageStore) ingestImage(
 func (s ImageStore) buildImage(id im.ImageId, collection clc.Collection, labelNames []string,
 	bboxes []a.BoundingBoxRequest, polygons []a.PolygonRequest, meta []m.MetaData,
 ) (*im.Image, error) {
-	image := im.NewImage(id, collection)
+	image := im.NewImage(collection, im.WithId(id))
 
 	if err := s.appendLabels(&image, labelNames); err != nil {
 		return nil, err

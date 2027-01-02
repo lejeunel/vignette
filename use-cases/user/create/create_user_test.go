@@ -83,8 +83,8 @@ func TestCreateWithCustomPassword(t *testing.T) {
 }
 
 func TestCreateWithRolesAndGroups(t *testing.T) {
-	role := rl.NewRole(rl.NewRoleId(), "a-role")
-	group := grp.NewGroup(grp.NewGroupId(), "a-group")
+	role := rl.NewRole("a-role")
+	group := grp.NewGroup("a-group")
 	groupRepo := &fk.GroupRepo{}
 	groupRepo.Create(group)
 	roleRepo := &fk.RoleRepo{}

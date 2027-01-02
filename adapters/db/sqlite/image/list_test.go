@@ -21,9 +21,9 @@ func TestInternalErrOnImageSliceShouldFail(t *testing.T) {
 func TestSliceOneImage(t *testing.T) {
 	imr, cr, _ := SetupList()
 	collectionName := "a-collection"
-	collection := clc.NewCollection(clc.NewCollectionId(), collectionName)
+	collection := clc.NewCollection(collectionName)
 	cr.Create(collection)
-	image := im.NewImage(im.NewImageId(), collection)
+	image := im.NewImage(collection)
 	imr.AddImage(image.Id, image.Hash, image.Specs)
 	imr.AddToCollection(image.Id, collection.Name)
 
@@ -54,7 +54,7 @@ func CreateImageInCollectionFromString(
 	imageId string,
 ) im.Image {
 	id, _ := im.NewImageIdFromString(imageId)
-	image := im.NewImage(id, collection, im.WithRandomHash())
+	image := im.NewImage(collection, im.WithRandomHash(), im.WithId(id))
 	err := repo.AddImage(image.Id, image.Hash, image.Specs)
 	if err != nil {
 		panic(err)
@@ -69,7 +69,7 @@ func CreateImageInCollectionFromString(
 func TestSliceImagesOrderedById(t *testing.T) {
 	imr, cr, _ := SetupList()
 	collectionName := "a-collection"
-	collection := clc.NewCollection(clc.NewCollectionId(), collectionName)
+	collection := clc.NewCollection(collectionName)
 	cr.Create(collection)
 	CreateImageInCollectionFromString(
 		imr,
@@ -89,11 +89,11 @@ func TestSliceImagesOrderedById(t *testing.T) {
 
 func TestCountAllImages(t *testing.T) {
 	imr, cr, _ := SetupList()
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
+	collection := clc.NewCollection("a-collection")
 	cr.Create(collection)
 	CreateImageInCollectionFromString(imr, collection, st.FakeUUIDFromInt(0))
 	CreateImageInCollectionFromString(imr, collection, st.FakeUUIDFromInt(1))
-	otherCollection := clc.NewCollection(clc.NewCollectionId(), "another-collection")
+	otherCollection := clc.NewCollection("another-collection")
 	cr.Create(otherCollection)
 	CreateImageInCollectionFromString(imr, otherCollection, st.FakeUUIDFromInt(2))
 
@@ -104,10 +104,10 @@ func TestCountAllImages(t *testing.T) {
 
 func TestPaginateImagesInCollection(t *testing.T) {
 	imr, cr, _ := SetupList()
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
+	collection := clc.NewCollection("a-collection")
 	cr.Create(collection)
 
-	otherCollection := clc.NewCollection(clc.NewCollectionId(), "other-collection")
+	otherCollection := clc.NewCollection("other-collection")
 	cr.Create(otherCollection)
 
 	image0 := CreateImageInCollectionFromString(

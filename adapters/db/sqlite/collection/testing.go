@@ -7,7 +7,7 @@ import (
 )
 
 func CreateCollection(repo CollectionRepo, name string) (*clc.Collection, error) {
-	c := clc.NewCollection(clc.NewCollectionId(), name,
+	c := clc.NewCollection(name,
 		clc.WithDescription("a-description"), clc.WithCreatedAt(time.Now()))
 	if err := repo.Create(c); err != nil {
 		return nil, err

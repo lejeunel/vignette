@@ -9,8 +9,8 @@ type Role struct {
 	Methods     []string
 }
 
-func NewRole(id RoleId, name string, opts ...Option) Role {
-	r := &Role{Id: id, Name: name}
+func NewRole(name string, opts ...Option) Role {
+	r := &Role{Id: NewRoleId(), Name: name}
 	for _, opt := range opts {
 		opt(r)
 	}

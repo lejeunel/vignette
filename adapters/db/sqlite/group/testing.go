@@ -5,7 +5,7 @@ import (
 )
 
 func CreateGroup(repo GroupRepo, name string) (*g.Group, error) {
-	c := g.NewGroup(g.NewGroupId(), name,
+	c := g.NewGroup(name,
 		g.WithDescription("a-description"))
 
 	if err := repo.Create(c); err != nil {

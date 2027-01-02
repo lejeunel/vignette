@@ -56,7 +56,7 @@ func InitAdjacencyTest(repos ScrollerRepos, payloads []AdjTestPayload) {
 	for _, p := range payloads {
 		collection := findCollectionByName(createdCollections, p.Collection)
 		if collection == nil {
-			c := clc.NewCollection(clc.NewCollectionId(), p.Collection)
+			c := clc.NewCollection(p.Collection)
 			if err := repos.CollectionRepo.Create(c); err != nil {
 				panic(err)
 			}
@@ -64,7 +64,7 @@ func InitAdjacencyTest(repos ScrollerRepos, payloads []AdjTestPayload) {
 			collection = &c
 		}
 
-		image := im.NewImage(p.ImageId, *collection)
+		image := im.NewImage(*collection, im.WithId(p.ImageId))
 		if !slices.Contains(createdImages, image.Id) {
 			if err := repos.ImageRepo.AddImage(
 				image.Id,

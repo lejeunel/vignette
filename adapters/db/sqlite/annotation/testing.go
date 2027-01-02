@@ -50,16 +50,16 @@ func CreateAnnotedImage(repos AnnotationTestingRepos, collectionName string, lab
 func CreateAnnotableImage(repos AnnotationTestingRepos, collectionName string, labelName string,
 	group *string,
 ) (im.Image, clc.Collection, lbl.Label) {
-	collection := clc.NewCollection(clc.NewCollectionId(), collectionName)
+	collection := clc.NewCollection(collectionName)
 	if group != nil {
-		group_ := grp.NewGroup(grp.NewGroupId(), *group)
+		group_ := grp.NewGroup(*group)
 		repos.Group.Create(group_)
 		collection.Group = &group_.Name
 	}
-	label := lbl.NewLabel(lbl.NewLabelId(), labelName)
+	label := lbl.NewLabel(labelName)
 	repos.Label.Create(label)
 	repos.Collection.Create(collection)
-	image := im.NewImage(im.NewImageId(), collection)
+	image := im.NewImage(collection)
 	repos.Image.AddImage(image.Id, image.Hash, image.Specs)
 	repos.Image.AddToCollection(image.Id, collection.Name)
 

@@ -31,9 +31,9 @@ func TestCreateCollectionInGroup(t *testing.T) {
 	db := s.NewInMemory()
 	groupRepo := grr.NewGroupRepo(db)
 	collectionRepo := NewCollectionRepo(db)
-	group := grp.NewGroup(grp.NewGroupId(), "a-group")
+	group := grp.NewGroup("a-group")
 	groupRepo.Create(group)
-	c := clc.NewCollection(clc.NewCollectionId(), "a-collection",
+	c := clc.NewCollection("a-collection",
 		clc.WithGroup(group.Name))
 	collectionRepo.Create(c)
 	r, err := collectionRepo.GetGroup(c.Name)
@@ -46,9 +46,9 @@ func TestCreateCollectionWithProfile(t *testing.T) {
 	db := s.NewInMemory()
 	profileRepo := prr.NewProfileRepo(db)
 	collectionRepo := NewCollectionRepo(db)
-	profile := pr.NewProfile(pr.NewProfileId(), "my-profile")
+	profile := pr.NewProfile("my-profile")
 	profileRepo.Create(profile)
-	c := clc.NewCollection(clc.NewCollectionId(), "a-collection",
+	c := clc.NewCollection("a-collection",
 		clc.WithProfile(profile.Name))
 	collectionRepo.Create(c)
 	r, err := collectionRepo.GetProfile(c.Name)
@@ -60,7 +60,7 @@ func TestCreateCollectionWithProfile(t *testing.T) {
 func TestCollectionWithoutGroupFailsWithNotFoundErr(t *testing.T) {
 	db := s.NewInMemory()
 	clcRepo := NewCollectionRepo(db)
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
+	collection := clc.NewCollection("a-collection")
 	clcRepo.Create(collection)
 	group, _ := clcRepo.GetGroup("a-collection")
 	assert.Nil(t, group)
@@ -69,7 +69,7 @@ func TestCollectionWithoutGroupFailsWithNotFoundErr(t *testing.T) {
 func TestNewProfileIsUnused(t *testing.T) {
 	db := s.NewInMemory()
 	profileRepo := prr.NewProfileRepo(db)
-	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
+	profile := pr.NewProfile("a-profile")
 	profileRepo.Create(profile)
 
 	isUsed, err := profileRepo.IsUsed(profile.Name)
@@ -83,9 +83,9 @@ func TestAttachProfileToCollection(t *testing.T) {
 	profileRepo := prr.NewProfileRepo(db)
 	collectionRepo := NewCollectionRepo(db)
 
-	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
+	profile := pr.NewProfile("a-profile")
 	profileRepo.Create(profile)
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection",
+	collection := clc.NewCollection("a-collection",
 		clc.WithProfile(profile.Name))
 	collectionRepo.Create(collection)
 

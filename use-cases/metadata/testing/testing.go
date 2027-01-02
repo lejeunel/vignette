@@ -19,8 +19,8 @@ type Testing struct {
 }
 
 func Setup() Testing {
-	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
-	image := im.NewImage(im.NewImageId(), collection, im.WithType(im.JPEG))
+	collection := clc.NewCollection("my-collection")
+	image := im.NewImage(collection, im.WithType(im.JPEG))
 	metaRepo := fk.NewMetaDataRepo()
 	ts := is.SetupTestStore()
 	ts.CollectionRepo.Create(collection)

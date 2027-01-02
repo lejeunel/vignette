@@ -18,7 +18,7 @@ func TestRetrieveUserWithNoGroup(t *testing.T) {
 }
 
 func TestCreateUserWithOneGroup(t *testing.T) {
-	group := g.NewGroup(g.NewGroupId(), "a-group")
+	group := g.NewGroup("a-group")
 	db := s.NewInMemory()
 	userRepo := NewUserRepo(db)
 	groupRepo := grpr.NewGroupRepo(db)
@@ -36,14 +36,14 @@ func TestAssignToNewGroup(t *testing.T) {
 	userRepo := NewUserRepo(db)
 	groupRepo := grpr.NewGroupRepo(db)
 
-	group := g.NewGroup(g.NewGroupId(), "a-group")
+	group := g.NewGroup("a-group")
 	groupRepo.Create(group)
 	user := u.BaseUser{Id: userId, Groups: []string{group.Name}}
 	userRepo.Create(user)
 
-	g0 := g.NewGroup(g.NewGroupId(), "a-new-group")
+	g0 := g.NewGroup("a-new-group")
 	groupRepo.Create(g0)
-	g1 := g.NewGroup(g.NewGroupId(), "another-new-group")
+	g1 := g.NewGroup("another-new-group")
 	groupRepo.Create(g1)
 
 	err := userRepo.SetGroups(user.Id, []string{g0.Name, g1.Name})

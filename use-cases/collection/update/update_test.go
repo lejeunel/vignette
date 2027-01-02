@@ -31,7 +31,7 @@ func TestUpdateNonExistingCollectionShouldFail(t *testing.T) {
 }
 
 func TestUpdateCollection(t *testing.T) {
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
+	collection := clc.NewCollection("a-collection")
 	p := &FakePresenter{}
 	repo := &fk.CollectionRepo{
 		Collections: []clc.Collection{collection},
@@ -51,8 +51,8 @@ func TestUpdateCollection(t *testing.T) {
 
 func TestUpdateCollectionWithNameAlreadyTakenShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	anotherCollection := clc.NewCollection(clc.NewCollectionId(), "another-collection")
+	collection := clc.NewCollection("a-collection")
+	anotherCollection := clc.NewCollection("another-collection")
 	itr := New(&fk.CollectionRepo{Collections: []clc.Collection{collection, anotherCollection}},
 		&fk.GroupRepo{}, &fk.ProfileRepo{})
 	itr.Execute(t.Context(), Request{Name: collection.Name, NewName: anotherCollection.Name}, p)
@@ -62,7 +62,7 @@ func TestUpdateCollectionWithNameAlreadyTakenShouldFail(t *testing.T) {
 
 func TestUpdateCollectionWithNoGroup(t *testing.T) {
 	p := &FakePresenter{}
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
+	collection := clc.NewCollection("a-collection")
 	itr := New(&fk.CollectionRepo{Collections: []clc.Collection{collection}},
 		&fk.GroupRepo{}, &fk.ProfileRepo{})
 	itr.Execute(t.Context(), Request{Name: collection.Name, NewName: collection.Name}, p)
@@ -71,13 +71,9 @@ func TestUpdateCollectionWithNoGroup(t *testing.T) {
 
 func TestUpdateCollectionGroup(t *testing.T) {
 	p := &FakePresenter{}
-	currentGroup := g.NewGroup(g.NewGroupId(), "current-group")
-	newGroup := g.NewGroup(g.NewGroupId(), "new-group")
-	collection := clc.NewCollection(
-		clc.NewCollectionId(),
-		"a-collection",
-		clc.WithGroup(currentGroup.Name),
-	)
+	currentGroup := g.NewGroup("current-group")
+	newGroup := g.NewGroup("new-group")
+	collection := clc.NewCollection("a-collection", clc.WithGroup(currentGroup.Name))
 	clcRepo := &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	itr := New(
 		clcRepo,
@@ -98,10 +94,10 @@ func TestUpdateCollectionGroup(t *testing.T) {
 func TestUpdateCollectionProfile(t *testing.T) {
 	p := &FakePresenter{}
 	currentProfile := "current-profile"
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection",
+	collection := clc.NewCollection("a-collection",
 		clc.WithProfile(currentProfile))
 	newName := "new-collection-name"
-	newProfile := pr.NewProfile(pr.NewProfileId(), "new-profile")
+	newProfile := pr.NewProfile("new-profile")
 	clcRepo := &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	itr := New(
 		clcRepo,

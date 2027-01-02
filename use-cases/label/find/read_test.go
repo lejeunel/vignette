@@ -18,9 +18,7 @@ func TestHandleError(t *testing.T) {
 }
 
 func TestReadLabel(t *testing.T) {
-	label := l.NewLabel(l.NewLabelId(),
-		"my-label",
-		l.WithDescription("a-description"))
+	label := l.NewLabel("my-label", l.WithDescription("a-description"))
 	repo := &fk.LabelRepo{Labels: []l.Label{label}}
 	p := &FakePresenter{}
 	itr := New(repo)

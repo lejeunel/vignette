@@ -47,7 +47,6 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 	for _, policy := range a.DefaultPolicies {
 		if err := i.RoleRepo.Create(
 			rl.NewRole(
-				rl.NewRoleId(),
 				policy.Role,
 				rl.WithDescription(policy.Description),
 				rl.WithMethods(policy.Methods))); err != nil {

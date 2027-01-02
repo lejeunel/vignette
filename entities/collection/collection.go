@@ -19,8 +19,8 @@ type Collection struct {
 	Profile     *pr.ProfileName
 }
 
-func NewCollection(id CollectionId, name string, opts ...Option) Collection {
-	c := &Collection{Id: id, Name: name}
+func NewCollection(name string, opts ...Option) Collection {
+	c := &Collection{Id: NewCollectionId(), Name: name}
 	for _, opt := range opts {
 		opt(c)
 	}
@@ -28,6 +28,12 @@ func NewCollection(id CollectionId, name string, opts ...Option) Collection {
 }
 
 type Option func(*Collection)
+
+func WithId(id CollectionId) Option {
+	return func(c *Collection) {
+		c.Id = id
+	}
+}
 
 func WithDescription(d string) Option {
 	return func(c *Collection) {

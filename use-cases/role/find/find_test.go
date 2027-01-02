@@ -19,7 +19,7 @@ func TestHandleInternalError(t *testing.T) {
 
 func TestRead(t *testing.T) {
 	methods := []string{"a-method"}
-	role := rl.NewRole(rl.NewRoleId(), "my-role", rl.WithMethods(methods))
+	role := rl.NewRole("my-role", rl.WithMethods(methods))
 	repo := &fk.RoleRepo{Roles: []rl.Role{role}}
 	p := &FakePresenter{}
 	itr := New(repo)

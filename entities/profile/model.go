@@ -17,8 +17,8 @@ type Profile struct {
 	Group       *string
 }
 
-func NewProfile(id ProfileId, name lbl.LabelName, opts ...Option) Profile {
-	r := &Profile{Id: id, Name: name}
+func NewProfile(name lbl.LabelName, opts ...Option) Profile {
+	r := &Profile{Id: NewProfileId(), Name: name}
 	for _, opt := range opts {
 		opt(r)
 	}

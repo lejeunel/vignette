@@ -20,8 +20,8 @@ import (
 func CreateRequestAndUpdatable() (
 	Request, a.PolygonUpdatables, lbl.Label, *fk.AnnotationRepo, im.BaseImage,
 ) {
-	oldLabel := lbl.NewLabel(lbl.NewLabelId(), "an-old-label")
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	oldLabel := lbl.NewLabel("an-old-label")
+	label := lbl.NewLabel("a-label")
 	image := im.BaseImage{Id: im.NewImageId(), Collection: "a-collection"}
 	oldPoints := a.Points{Coordinates: [][2]float32{{0, 0}, {0.5, 0}, {0.5, 0.5}}}
 	poly := a.NewPolygon(a.NewAnnotationId(), oldPoints, oldLabel)

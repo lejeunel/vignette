@@ -31,9 +31,9 @@ func TestListLabel(t *testing.T) {
 	pageSize := 2
 	page := 1
 	repo := &fk.LabelRepo{}
-	repo.Create(lbl.NewLabel(lbl.NewLabelId(), "first"))
-	repo.Create(lbl.NewLabel(lbl.NewLabelId(), "second"))
-	repo.Create(lbl.NewLabel(lbl.NewLabelId(), "third"))
+	repo.Create(lbl.NewLabel("first"))
+	repo.Create(lbl.NewLabel("second"))
+	repo.Create(lbl.NewLabel("third"))
 	p := &FakePresenter{}
 	itr := New(repo, 1, 10)
 	itr.Execute(t.Context(), pag.PaginationParams{PageSize: pageSize, Page: int64(page)}, p)

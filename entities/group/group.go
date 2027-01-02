@@ -11,8 +11,8 @@ type Group struct {
 	Description *string
 }
 
-func NewGroup(id GroupId, name string, opts ...Option) Group {
-	c := &Group{Id: id, Name: name}
+func NewGroup(name string, opts ...Option) Group {
+	c := &Group{Id: NewGroupId(), Name: name}
 	for _, opt := range opts {
 		opt(c)
 	}

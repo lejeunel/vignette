@@ -29,15 +29,15 @@ type TestingCopy struct {
 func SetupCopy() TestingCopy {
 	ts := SetupTestStore()
 
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	label := lbl.NewLabel("a-label")
 	ts.LabelRepo.Create(label)
 
-	src := clc.NewCollection(clc.NewCollectionId(), "source-collection")
-	dst := clc.NewCollection(clc.NewCollectionId(), "destination-collection")
+	src := clc.NewCollection("source-collection")
+	dst := clc.NewCollection("destination-collection")
 	ts.CollectionRepo.Create(src)
 	ts.CollectionRepo.Create(dst)
 
-	imageInSource := im.NewImage(im.NewImageId(), src, im.WithType(im.JPEG))
+	imageInSource := im.NewImage(src, im.WithType(im.JPEG))
 	imageInSource.AddMeta("first-key", 123)
 	sourceImageData := st.TestJPGImage
 
@@ -62,7 +62,7 @@ func SetupCopy() TestingCopy {
 		ts.MetaDataRepo.Set(src.Name, imageInSource.Id, md.Key, md.Value)
 	}
 
-	imageInDestination := im.NewImage(im.NewImageId(), src, im.WithType(im.JPEG))
+	imageInDestination := im.NewImage(src, im.WithType(im.JPEG))
 	imageInDestination.AddMeta("first-key", 123)
 	destinationImageData := st.TestPNGImage
 	ts.ImageRepo.AddImage(imageInDestination.Id, destinationImageData, imageInDestination.Specs)

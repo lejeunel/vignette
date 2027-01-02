@@ -38,7 +38,7 @@ func TestList(t *testing.T) {
 	db := s.NewInMemory()
 	repo := NewUserRepo(db)
 	roleRepo := rlr.NewRoleRepo(db)
-	roleRepo.Create(r.NewRole(r.NewRoleId(), "admin"))
+	roleRepo.Create(r.NewRole("admin"))
 	repo.Create(user.BaseUser{Id: "first@user.com"})
 	repo.Create(user.BaseUser{Id: "second@user.com", Roles: []string{"admin"}})
 	users, err := repo.List(pag.PaginationParams{Page: 1, PageSize: 2})

@@ -20,9 +20,9 @@ type Testing struct {
 
 func Setup() Testing {
 	base := is.SetupTestStore()
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	image0 := im.NewImage(im.NewImageId(), collection, im.WithType(im.JPEG))
-	image1 := im.NewImage(im.NewImageId(), collection, im.WithType(im.JPEG))
+	collection := clc.NewCollection("a-collection")
+	image0 := im.NewImage(collection, im.WithType(im.JPEG))
+	image1 := im.NewImage(collection, im.WithType(im.JPEG))
 	base.CollectionRepo.Create(collection)
 	base.ImageRepo.AddImage(image0.Id, image0.Hash, image0.Specs)
 	base.ImageRepo.AddImage(image1.Id, image1.Hash, image1.Specs)

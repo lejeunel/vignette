@@ -20,9 +20,7 @@ func TestErrorOnFInd(t *testing.T) {
 }
 
 func TestReadCollection(t *testing.T) {
-	collection := clc.NewCollection(clc.NewCollectionId(),
-		"my-collection",
-		clc.WithDescription("a-description"))
+	collection := clc.NewCollection("my-collection", clc.WithDescription("a-description"))
 	repo := &fk.CollectionRepo{Collections: []clc.Collection{collection}}
 	p := &FakePresenter{}
 	itr := New(repo)

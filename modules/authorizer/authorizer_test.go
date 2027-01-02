@@ -11,7 +11,7 @@ import (
 )
 
 func TestNotAuthorizedWhenRequiredMethodIsMissing(t *testing.T) {
-	role := rl.NewRole(rl.NewRoleId(), "a-role-with-no-method")
+	role := rl.NewRole("a-role-with-no-method")
 	repo := fk.RoleRepo{}
 	repo.Create(role)
 	auth := New([]string{}, &repo)
@@ -23,14 +23,13 @@ func TestNotAuthorizedWhenRequiredMethodIsMissing(t *testing.T) {
 
 func TestAuthorizedWhenRequiredRoleIsPresent(t *testing.T) {
 	role := rl.NewRole(
-		rl.NewRoleId(),
 		"a-role-with-needed-method",
 		rl.WithMethods([]string{"CreateCollection"}),
 	)
 	repo := fk.RoleRepo{}
 	repo.Create(role)
 	auth := New([]string{}, &repo)
-	group := g.NewGroup(g.NewGroupId(), "my-group")
+	group := g.NewGroup("my-group")
 	ctx := u.AppendUserToContext(t.Context(),
 		u.NewUser("user@example.com", u.WithRoles([]rl.Role{role}),
 			u.WithGroups([]g.Group{group})))
@@ -39,7 +38,7 @@ func TestAuthorizedWhenRequiredRoleIsPresent(t *testing.T) {
 }
 
 func TestNotAuthorizedWhenNotInGroup(t *testing.T) {
-	role := rl.NewRole(rl.NewRoleId(), "a-role", rl.WithMethods([]string{"CreateCollection"}))
+	role := rl.NewRole("a-role", rl.WithMethods([]string{"CreateCollection"}))
 	user := u.NewUser("user@example.com", u.WithRoles([]rl.Role{role}))
 	repo := fk.RoleRepo{}
 	repo.Create(role)
@@ -51,8 +50,8 @@ func TestNotAuthorizedWhenNotInGroup(t *testing.T) {
 }
 
 func TestAuthorizedWhenMemberOfGroup(t *testing.T) {
-	role := rl.NewRole(rl.NewRoleId(), "a-role", rl.WithMethods([]string{"CreateCollection"}))
-	group := g.NewGroup(g.NewGroupId(), "a-group")
+	role := rl.NewRole("a-role", rl.WithMethods([]string{"CreateCollection"}))
+	group := g.NewGroup("a-group")
 	repo := fk.RoleRepo{}
 	repo.Create(role)
 	auth := New([]string{}, &repo)
@@ -65,7 +64,7 @@ func TestAuthorizedWhenMemberOfGroup(t *testing.T) {
 }
 
 func TestAdminDoesNotNeedRoleNorGroup(t *testing.T) {
-	role := rl.NewRole(rl.NewRoleId(), "admin", rl.WithMethods([]string{"*"}))
+	role := rl.NewRole("admin", rl.WithMethods([]string{"*"}))
 	repo := fk.RoleRepo{}
 	repo.Create(role)
 	auth := New([]string{}, &repo)

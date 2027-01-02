@@ -19,8 +19,6 @@ type EventRepo struct {
 	Db adb.Querier
 }
 
-// ClipNumTasksPerUser(int) error
-
 type Task struct {
 	Id        t.TaskId   `db:"id"`
 	User      u.UserId   `db:"user_id"`
@@ -63,7 +61,7 @@ func (r EventRepo) FindTask(id t.TaskId) (*t.Task, error) {
 		}
 	}
 
-	task := t.NewTask(row.Id, row.User, row.Type)
+	task := t.NewTaskWithId(row.Id, row.User, row.Type)
 	return &task, nil
 }
 
@@ -82,7 +80,7 @@ func (r EventRepo) ListUserTasks(user u.UserId, p pa.PaginationParams) ([]t.Task
 	}
 	objects := []t.Task{}
 	for _, rec := range records {
-		objects = append(objects, t.NewTask(rec.Id, rec.User, rec.Type))
+		objects = append(objects, t.NewTaskWithId(rec.Id, rec.User, rec.Type))
 	}
 
 	return objects, nil

@@ -37,8 +37,8 @@ func TestHandleAuthErr(t *testing.T) {
 
 func TestReceiveTaskPayload(t *testing.T) {
 	itr, p := Setup()
-	sourceCollection := clc.NewCollection(clc.NewCollectionId(), "source-collection")
-	destinationCollection := clc.NewCollection(clc.NewCollectionId(), "destination-collection")
+	sourceCollection := clc.NewCollection("source-collection")
+	destinationCollection := clc.NewCollection("destination-collection")
 	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{sourceCollection}}
 	itr.Execute(st.CreateCtxWithUserId(t.Context(), "user@mail.com"),
 		Request{
@@ -51,7 +51,7 @@ func TestReceiveTaskPayload(t *testing.T) {
 
 func TestCloningToAlreadyExistingCollectionShouldFail(t *testing.T) {
 	itr, p := Setup()
-	destinationCollection := clc.NewCollection(clc.NewCollectionId(), "destination-collection")
+	destinationCollection := clc.NewCollection("destination-collection")
 	itr.CollectionRepo = &fk.CollectionRepo{Collections: []clc.Collection{destinationCollection}}
 	itr.Execute(
 		st.CreateCtxWithUserId(t.Context(), "user@mail.com"),
@@ -81,10 +81,10 @@ type cloneTest struct {
 
 func setupCloneTest() cloneTest {
 	itr, p := Setup()
-	sourceCollection := clc.NewCollection(clc.NewCollectionId(), "source-collection",
+	sourceCollection := clc.NewCollection("source-collection",
 		clc.WithCreatedAt(time.Now()), clc.WithGroup("a-group"), clc.WithProfile("a-profile"))
-	sourceImage := im.NewImage(im.NewImageId(), sourceCollection)
-	sourceImage.AddLabel(an.NewImageLabel(lbl.NewLabel(lbl.NewLabelId(), "a-label")))
+	sourceImage := im.NewImage(sourceCollection)
+	sourceImage.AddLabel(an.NewImageLabel(lbl.NewLabel("a-label")))
 	store := &fk.ImageStore{Existing: []im.Image{sourceImage}}
 	itr.ImageStore = store
 	collectionRepo := &fk.CollectionRepo{Collections: []clc.Collection{sourceCollection}}

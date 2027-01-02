@@ -12,7 +12,7 @@ import (
 )
 
 func TestHandleAuthError(t *testing.T) {
-	profile := pr.NewProfile(pr.NewProfileId(), "a-profile", pr.WithGroup("a-group"))
+	profile := pr.NewProfile("a-profile", pr.WithGroup("a-group"))
 	itr := New(&fk.ProfileRepo{Profiles: []pr.Profile{profile}},
 		&fk.GroupRepo{},
 		&fk.LabelRepo{},
@@ -24,7 +24,7 @@ func TestHandleAuthError(t *testing.T) {
 }
 
 func TestNonExistingSourceShouldFail(t *testing.T) {
-	profile := pr.NewProfile(pr.NewProfileId(), "a-profile", pr.WithGroup("a-group"))
+	profile := pr.NewProfile("a-profile", pr.WithGroup("a-group"))
 	p := &FakePresenter{}
 	itr := New(&fk.ProfileRepo{Profiles: []pr.Profile{}}, &fk.GroupRepo{},
 		&fk.LabelRepo{})
@@ -35,8 +35,8 @@ func TestNonExistingSourceShouldFail(t *testing.T) {
 
 func TestDestinationMustNotExist(t *testing.T) {
 	p := &FakePresenter{}
-	source := pr.NewProfile(pr.NewProfileId(), "source-profile")
-	destination := pr.NewProfile(pr.NewProfileId(), "destination-profile")
+	source := pr.NewProfile("source-profile")
+	destination := pr.NewProfile("destination-profile")
 	itr := New(
 		&fk.ProfileRepo{Profiles: []pr.Profile{source, destination}},
 		&fk.GroupRepo{},
@@ -49,7 +49,7 @@ func TestDestinationMustNotExist(t *testing.T) {
 
 func TestDestinationCanExistWhenUnchanged(t *testing.T) {
 	p := &FakePresenter{}
-	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
+	profile := pr.NewProfile("a-profile")
 	itr := New(&fk.ProfileRepo{Profiles: []pr.Profile{profile}}, &fk.GroupRepo{},
 		&fk.LabelRepo{})
 	itr.Execute(t.Context(), Request{Name: profile.Name, NewName: profile.Name}, p)
@@ -59,7 +59,7 @@ func TestDestinationCanExistWhenUnchanged(t *testing.T) {
 func TestHandleErrorOnLabelExist(t *testing.T) {
 	p := &FakePresenter{}
 	label := "a-label"
-	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
+	profile := pr.NewProfile("a-profile")
 	itr := New(&fk.ProfileRepo{Profiles: []pr.Profile{profile}}, &fk.GroupRepo{},
 		&fk.LabelRepo{ErrOnExists: e.ErrInternal})
 	itr.Execute(
@@ -74,7 +74,7 @@ func TestHandleErrorOnLabelExist(t *testing.T) {
 func TestLabelMustExist(t *testing.T) {
 	p := &FakePresenter{}
 	label := "a-label"
-	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
+	profile := pr.NewProfile("a-profile")
 	itr := New(&fk.ProfileRepo{Profiles: []pr.Profile{profile}}, &fk.GroupRepo{},
 		&fk.LabelRepo{})
 	itr.Execute(
@@ -88,9 +88,9 @@ func TestLabelMustExist(t *testing.T) {
 
 func TestUpdateGroup(t *testing.T) {
 	p := &FakePresenter{}
-	group := g.NewGroup(g.NewGroupId(), "a-group")
-	newGroup := g.NewGroup(g.NewGroupId(), "new-group")
-	profile := pr.NewProfile(pr.NewProfileId(), "profile-name", pr.WithGroup(group.Name))
+	group := g.NewGroup("a-group")
+	newGroup := g.NewGroup("new-group")
+	profile := pr.NewProfile("profile-name", pr.WithGroup(group.Name))
 	profileRepo := &fk.ProfileRepo{
 		Profiles: []pr.Profile{profile},
 	}
@@ -108,10 +108,10 @@ func TestUpdateGroup(t *testing.T) {
 func TestUpdateProfile(t *testing.T) {
 	p := &FakePresenter{}
 	newDescription := "new-description"
-	group := g.NewGroup(g.NewGroupId(), "a-group")
-	newGroup := g.NewGroup(g.NewGroupId(), "new-group")
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
-	current := pr.NewProfile(pr.NewProfileId(), "profile-name", pr.WithGroup(group.Name))
+	group := g.NewGroup("a-group")
+	newGroup := g.NewGroup("new-group")
+	label := lbl.NewLabel("a-label")
+	current := pr.NewProfile("profile-name", pr.WithGroup(group.Name))
 	req := Request{
 		Name: current.Name, NewName: "new-profile-name",
 		NewDescription: &newDescription, NewLabels: []string{label.Name},

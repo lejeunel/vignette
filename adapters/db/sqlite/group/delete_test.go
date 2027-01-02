@@ -48,11 +48,7 @@ func TestGroupPopulatedWithCollection(t *testing.T) {
 	clcRepo := clcr.NewCollectionRepo(db)
 	groupRepo := NewGroupRepo(db)
 	group, _ := CreateGroup(groupRepo, "a-group")
-	collection := clc.NewCollection(
-		clc.NewCollectionId(),
-		"a-collection",
-		clc.WithGroup(group.Name),
-	)
+	collection := clc.NewCollection("a-collection", clc.WithGroup(group.Name))
 	clcRepo.Create(collection)
 	isPopulated, err := groupRepo.IsPopulated(group.Name)
 	assert.NoError(t, err)

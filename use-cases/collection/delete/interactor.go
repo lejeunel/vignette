@@ -74,7 +74,7 @@ func (i Interactor) Execute(ctx context.Context, name string, out OutputPort) {
 		return
 	}
 
-	task := t.NewTask(t.NewTaskId(), user.Id, t.CollectionDeleteTask)
+	task := t.NewTask(user.Id, t.CollectionDeleteTask)
 	if err := i.EventLogger.InitTask(
 		task.Id, task.Type, task.Issuer); err != nil {
 		out.Error(fmt.Errorf("%v: pushing init task to logger: %w", errCtx, err))

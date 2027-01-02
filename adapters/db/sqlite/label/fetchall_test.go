@@ -19,8 +19,8 @@ func TestInternalErrOnFetchAll(t *testing.T) {
 
 func TestFetchAll(t *testing.T) {
 	repo := NewLabelRepo(s.NewInMemory())
-	repo.Create(l.NewLabel(l.NewLabelId(), "first-label"))
-	repo.Create(l.NewLabel(l.NewLabelId(), "second-label"))
+	repo.Create(l.NewLabel("first-label"))
+	repo.Create(l.NewLabel("second-label"))
 	labels, _ := repo.FetchAll()
 	assert.Equal(t, 2, len(labels))
 }

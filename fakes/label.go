@@ -82,7 +82,7 @@ func (r *LabelRepo) List(req pag.PaginationParams) (*[]lbl.Label, error) {
 
 	result := []lbl.Label{}
 	for range req.PageSize {
-		l := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+		l := lbl.NewLabel("a-label")
 		result = append(result, l)
 	}
 	return &result, nil

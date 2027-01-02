@@ -108,7 +108,7 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		)
 		return
 	}
-	task := t.NewTask(t.NewTaskId(), user.Id, t.IngestArchiveTask)
+	task := t.NewTask(user.Id, t.IngestArchiveTask)
 	tmpFileName := fmt.Sprintf("%v.zip", task.Id)
 
 	maxBytes := i.MaxMB * 1024 * 1024

@@ -22,7 +22,7 @@ func Setup() (Interactor, FakePresenter) {
 func TestNoopIfAdminRoleExists(t *testing.T) {
 	itr, presenter := Setup()
 	roleRepo := &fk.RoleRepo{}
-	roleRepo.Create(r.NewRole(r.NewRoleId(), "admin"))
+	roleRepo.Create(r.NewRole("admin"))
 	itr.RoleRepo = roleRepo
 	itr.Execute(t.Context(), Request{}, &presenter)
 	assert.True(t, presenter.GotSuccess)

@@ -51,7 +51,7 @@ func TestProfileWithoutGroup(t *testing.T) {
 func TestCreateProfileInGroup(t *testing.T) {
 	db := s.NewInMemory()
 	groupRepo := gr.NewGroupRepo(db)
-	group := grp.NewGroup(grp.NewGroupId(), "a-group")
+	group := grp.NewGroup("a-group")
 	groupRepo.Create(group)
 
 	profileRepo := NewProfileRepo(db)

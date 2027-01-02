@@ -25,15 +25,11 @@ type Testing struct {
 func Setup(t *testing.T) Testing {
 	base := is.SetupTestStore()
 
-	group := grp.NewGroup(grp.NewGroupId(), "my-group")
+	group := grp.NewGroup("my-group")
 	user := u.NewUser("user@mail.com", u.WithGroups([]grp.Group{group}))
 	ctx := u.AppendUserToContext(t.Context(), user)
-	collection := clc.NewCollection(
-		clc.NewCollectionId(),
-		"a-collection",
-		clc.WithGroup(group.Name),
-	)
-	image := im.NewImage(im.NewImageId(), collection, im.WithType(im.JPEG))
+	collection := clc.NewCollection("a-collection", clc.WithGroup(group.Name))
+	image := im.NewImage(collection, im.WithType(im.JPEG))
 	base.CollectionRepo.Create(collection)
 	base.ImageRepo.AddImage(image.Id, image.Hash, image.Specs)
 	base.ImageRepo.AddToCollection(image.Id, collection.Name)
@@ -77,7 +73,7 @@ func TestHandleErrorOnDelete(t *testing.T) {
 
 func TestDeleteEmptyCollection(t *testing.T) {
 	s := Setup(t)
-	emptyCollection := clc.NewCollection(clc.NewCollectionId(), "empty-collection")
+	emptyCollection := clc.NewCollection("empty-collection")
 	s.Base.CollectionRepo.Create(emptyCollection)
 	p := &FakePresenter{}
 	s.Interactor.Execute(s.Context, emptyCollection.Name, p)

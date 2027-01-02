@@ -21,7 +21,7 @@ func TestCreateRoleWithDuplicateNameShouldFail(t *testing.T) {
 	name := "my-role"
 	p := &FakePresenter{}
 	repo := fk.RoleRepo{}
-	repo.Create(rl.NewRole(rl.NewRoleId(), name))
+	repo.Create(rl.NewRole(name))
 	itr := New(&repo, &fk.Auth{})
 	itr.Execute(t.Context(), Request{Name: name}, p)
 	assert.True(t, p.GotDuplicationErr)

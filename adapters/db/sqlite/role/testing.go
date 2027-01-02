@@ -7,7 +7,7 @@ import (
 )
 
 func CreateRole(repo RoleRepo, name string) (*ro.Role, error) {
-	r := ro.NewRole(ro.NewRoleId(), name,
+	r := ro.NewRole(name,
 		ro.WithDescription("a-description"))
 
 	if err := repo.Create(r); err != nil {

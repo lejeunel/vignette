@@ -37,7 +37,7 @@ func TestUpdatePolygon(t *testing.T) {
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
 	polygon := a.NewPolygon(a.NewAnnotationId(), TestingPolygonPoints, label)
 	repos.Annotation.AddPolygon(image.Id, collection.Name, polygon)
-	newLabel := lbl.NewLabel(lbl.NewLabelId(), "a-new-label")
+	newLabel := lbl.NewLabel("a-new-label")
 	repos.Label.Create(newLabel)
 	user := u.BaseUser{Id: "user@example.com"}
 	repos.User.Create(user)

@@ -29,7 +29,7 @@ func TestDeleteNonExistingRoleShouldFail(t *testing.T) {
 func TestDeleteRoleAssignedToUsersShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	roleRepo := fk.RoleRepo{}
-	role := r.NewRole(r.NewRoleId(), "a-role")
+	role := r.NewRole("a-role")
 	user := u.NewUser("a-user", u.WithRoles([]r.Role{role}))
 	roleRepo.Create(role)
 	userRepo := fk.UserRepo{}
@@ -43,7 +43,7 @@ func TestDeleteRoleAssignedToUsersShouldFail(t *testing.T) {
 func TestHandleInternalErrorOnDelete(t *testing.T) {
 	p := &FakePresenter{}
 	repo := fk.RoleRepo{}
-	role := r.NewRole(r.NewRoleId(), "a-role")
+	role := r.NewRole("a-role")
 	repo.Create(role)
 	repo.ErrOnDelete = e.ErrInternal
 	itr := New(&repo, &fk.UserRepo{})
@@ -54,7 +54,7 @@ func TestHandleInternalErrorOnDelete(t *testing.T) {
 func TestDeleteRole(t *testing.T) {
 	p := &FakePresenter{}
 	roleRepo := fk.RoleRepo{}
-	role := r.NewRole(r.NewRoleId(), "a-role")
+	role := r.NewRole("a-role")
 	roleRepo.Create(role)
 	itr := New(&roleRepo, &fk.UserRepo{})
 	itr.Execute(t.Context(), role.Name, p)

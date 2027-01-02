@@ -30,13 +30,13 @@ type TestingIngest struct {
 func SetupIngest() TestingIngest {
 	ts := SetupTestStore()
 
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	label := lbl.NewLabel("a-label")
 	ts.LabelRepo.Create(label)
 
-	collection := clc.NewCollection(clc.NewCollectionId(), "source-collection")
+	collection := clc.NewCollection("source-collection")
 	ts.CollectionRepo.Create(collection)
 
-	image := im.NewImage(im.NewImageId(), collection, im.WithType(im.JPEG))
+	image := im.NewImage(collection, im.WithType(im.JPEG))
 	image.AddMeta("first-key", 123)
 	imageData := st.TestJPGImage
 

@@ -24,7 +24,7 @@ func TestCreateWithMethods(t *testing.T) {
 	repo := NewTestRoleRepo()
 	name := "a-role"
 	methods := []string{"a-method"}
-	role := rl.NewRole(rl.NewRoleId(), name,
+	role := rl.NewRole(name,
 		rl.WithMethods(methods))
 	err := repo.Create(role)
 	assert.NoError(t, err)

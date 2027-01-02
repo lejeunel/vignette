@@ -130,8 +130,8 @@ func (i Image) Filename() (*string, error) {
 	return MakeImageFileName(i.Id, i.Specs.MIMEType)
 }
 
-func NewImage(id ImageId, collection clc.Collection, opts ...Option) Image {
-	image := &Image{Id: id, Collection: collection}
+func NewImage(collection clc.Collection, opts ...Option) Image {
+	image := &Image{Id: NewImageId(), Collection: collection}
 
 	for _, opt := range opts {
 		opt(image)
@@ -155,6 +155,12 @@ type Option func(*Image)
 func WithType(t ImageType) Option {
 	return func(i *Image) {
 		i.Specs.MIMEType = t.String()
+	}
+}
+
+func WithId(id ImageId) Option {
+	return func(i *Image) {
+		i.Id = id
 	}
 }
 

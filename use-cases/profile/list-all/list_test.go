@@ -18,7 +18,7 @@ func TestHandleInternalErrOnList(t *testing.T) {
 }
 
 func TestListProfiles(t *testing.T) {
-	profile := pr.NewProfile(pr.NewProfileId(), "my-profile")
+	profile := pr.NewProfile("my-profile")
 	repo := &fk.ProfileRepo{Profiles: []pr.Profile{profile}}
 	p := &FakePresenter{}
 	itr := New(repo)

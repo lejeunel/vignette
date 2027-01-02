@@ -27,7 +27,7 @@ func TestDeleteLabelWithAssociatedAnnotationShouldFail(t *testing.T) {
 	p := &FakePresenter{}
 	lr := fk.LabelRepo{}
 	ar := fk.NewAnnotationRepo()
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	label := lbl.NewLabel("a-label")
 	lr.Create(label)
 	ar.AddImageLabel(im.NewImageId(), "a-collection", an.NewImageLabel(label))
 	itr := New(&lr, &ar)
@@ -63,7 +63,7 @@ func TestDeletingMissingLabelShouldFail(t *testing.T) {
 func TestDeleteLabel(t *testing.T) {
 	p := &FakePresenter{}
 	lr := fk.LabelRepo{}
-	label := lbl.NewLabel(lbl.NewLabelId(), "my-label")
+	label := lbl.NewLabel("my-label")
 	lr.Create(label)
 	itr := New(&lr, &fk.AnnotationRepo{})
 	itr.Execute(t.Context(), "my-label", p)

@@ -19,8 +19,8 @@ import (
 func CreateRequestAndUpdatable() (
 	Request, a.BoundingBoxUpdatables, lbl.Label, *fk.AnnotationRepo, im.BaseImage,
 ) {
-	oldLabel := lbl.NewLabel(lbl.NewLabelId(), "an-old-label")
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	oldLabel := lbl.NewLabel("an-old-label")
+	label := lbl.NewLabel("a-label")
 	image := im.BaseImage{Id: im.NewImageId(), Collection: "a-collection"}
 	bbox := a.NewBoundingBox(a.NewAnnotationId(), 0.5, 0.5, 0.5, 0.5, oldLabel)
 	repo := fk.NewAnnotationRepo()

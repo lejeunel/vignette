@@ -11,9 +11,7 @@ import (
 )
 
 func TestReadProfile(t *testing.T) {
-	profile := pr.NewProfile(pr.NewProfileId(),
-		"my-profile",
-		pr.WithDescription("a-description"))
+	profile := pr.NewProfile("my-profile", pr.WithDescription("a-description"))
 	repo := &fk.ProfileRepo{Profiles: []pr.Profile{profile}}
 	p := &FakePresenter{}
 	itr := New(repo)

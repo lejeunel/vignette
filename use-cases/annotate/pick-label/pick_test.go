@@ -21,8 +21,8 @@ func TestHandleErrOnCount(t *testing.T) {
 func TestHandleErrWhenCountExceedsLimit(t *testing.T) {
 	p := &FakePresenter{}
 	repo := fk.LabelRepo{}
-	repo.Create(lbl.NewLabel(lbl.NewLabelId(), "first"))
-	repo.Create(lbl.NewLabel(lbl.NewLabelId(), "second"))
+	repo.Create(lbl.NewLabel("first"))
+	repo.Create(lbl.NewLabel("second"))
 	itr := New(&repo, &fk.ProfileRepo{}, WithLimit(1))
 	itr.Execute(t.Context(), nil, p)
 	assert.ErrorIs(t, p.GotErr, e.ErrLabelLimitExceeded)
@@ -39,8 +39,8 @@ func TestHandleErrOnFetch(t *testing.T) {
 func TestFetchLabels(t *testing.T) {
 	p := &FakePresenter{}
 	labels := []lbl.Label{
-		lbl.NewLabel(lbl.NewLabelId(), "fist-label"),
-		lbl.NewLabel(lbl.NewLabelId(), "second-label"),
+		lbl.NewLabel("fist-label"),
+		lbl.NewLabel("second-label"),
 	}
 	itr := New(&fk.LabelRepo{Labels: labels}, &fk.ProfileRepo{})
 	itr.Execute(t.Context(), nil, p)
@@ -51,14 +51,14 @@ func TestFetchLabels(t *testing.T) {
 func TestFetchLabelsInProfile(t *testing.T) {
 	p := &FakePresenter{}
 	labels := []lbl.Label{
-		lbl.NewLabel(lbl.NewLabelId(), "first-label"),
-		lbl.NewLabel(lbl.NewLabelId(), "second-label"),
+		lbl.NewLabel("first-label"),
+		lbl.NewLabel("second-label"),
 	}
 	var labelNames []string
 	for _, l := range labels {
 		labelNames = append(labelNames, l.Name)
 	}
-	profile := pr.NewProfile(pr.NewProfileId(), "my-profile", pr.WithLabels(labelNames))
+	profile := pr.NewProfile("my-profile", pr.WithLabels(labelNames))
 	itr := New(
 		&fk.LabelRepo{Labels: labels},
 		&fk.ProfileRepo{Profiles: []pr.Profile{profile}},

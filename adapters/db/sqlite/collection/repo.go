@@ -66,7 +66,7 @@ func (r CollectionRepo) Create(c clc.Collection) error {
 }
 
 func (r CollectionRepo) build(row Row) clc.Collection {
-	c := clc.NewCollection(row.Id, row.Name)
+	c := clc.NewCollection(row.Name, clc.WithId(row.Id))
 	if row.CreatedAt.Valid {
 		c.CreatedAt = row.CreatedAt.Time
 	}

@@ -31,15 +31,11 @@ type Testing struct {
 
 func Setup(t *testing.T) Testing {
 	base := ig.SetupTestStore()
-	group := grp.NewGroup(grp.NewGroupId(), "a-group")
-	sourceCollection := clc.NewCollection(
-		clc.NewCollectionId(),
-		"source",
-		clc.WithGroup(group.Name),
-	)
+	group := grp.NewGroup("a-group")
+	sourceCollection := clc.NewCollection("source", clc.WithGroup(group.Name))
 	base.CollectionRepo.Create(sourceCollection)
 
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	label := lbl.NewLabel("a-label")
 	base.LabelRepo.Create(label)
 
 	user := u.NewUser("a-user")

@@ -13,9 +13,8 @@ import (
 )
 
 func createAnnotator() (*Annotator, *im.Image) {
-	image := im.NewImage(im.NewImageId(),
-		clc.NewCollection(clc.NewCollectionId(), "name"))
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	image := im.NewImage(clc.NewCollection("name"))
+	label := lbl.NewLabel("a-label")
 	box := an.NewBoundingBox(an.NewAnnotationId(), 1, 1, 1, 1, label)
 	image.AddBoundingBox(box)
 	image.AddLabel(an.NewImageLabel(label))

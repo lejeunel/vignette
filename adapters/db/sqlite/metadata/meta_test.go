@@ -21,8 +21,8 @@ func Init() (*sqlx.DB, MetaRepo, clc.Collection, im.Image) {
 	f, o := fk.MakeFakeQueryParsers()
 	imRepo := ir.NewImageRepo(db, &f, &o)
 
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
-	image := im.NewImage(im.NewImageId(), collection)
+	collection := clc.NewCollection("a-collection")
+	image := im.NewImage(collection)
 	clcRepo.Create(collection)
 	imRepo.AddImage(image.Id, image.Hash, image.Specs)
 	imRepo.AddToCollection(image.Id, collection.Name)

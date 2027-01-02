@@ -25,14 +25,11 @@ type Testing struct {
 }
 
 func Setup() Testing {
-	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
-	current := im.NewImage(im.NewImageId(), collection)
-	prev := im.NewImage(im.NewImageId(), collection)
-	next := im.NewImage(im.NewImageId(), collection)
-	other := im.NewImage(
-		im.NewImageId(),
-		clc.NewCollection(clc.NewCollectionId(), "other-collection"),
-	)
+	collection := clc.NewCollection("my-collection")
+	current := im.NewImage(collection)
+	prev := im.NewImage(collection)
+	next := im.NewImage(collection)
+	other := im.NewImage(clc.NewCollection("other-collection"))
 	imRepo := fk.NewImageRepo()
 	t0 := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	for _, x := range []struct {

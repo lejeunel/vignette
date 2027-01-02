@@ -8,8 +8,8 @@ type Label struct {
 	Description *string
 }
 
-func NewLabel(id LabelId, name string, opts ...Option) Label {
-	l := &Label{Id: id, Name: name}
+func NewLabel(name string, opts ...Option) Label {
+	l := &Label{Id: NewLabelId(), Name: name}
 	for _, opt := range opts {
 		opt(l)
 	}

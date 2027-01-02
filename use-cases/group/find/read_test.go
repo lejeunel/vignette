@@ -11,7 +11,7 @@ import (
 )
 
 func TestRead(t *testing.T) {
-	group := grp.NewGroup(grp.NewGroupId(), "my-group")
+	group := grp.NewGroup("my-group")
 	repo := &fk.GroupRepo{Groups: []grp.Group{group}}
 	p := &FakePresenter{}
 	itr := New(repo)

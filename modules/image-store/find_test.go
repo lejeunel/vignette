@@ -26,13 +26,13 @@ type TestingFind struct {
 func SetupFind() TestingFind {
 	ts := SetupTestStore()
 
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	label := lbl.NewLabel("a-label")
 	ts.LabelRepo.Create(label)
 
-	src := clc.NewCollection(clc.NewCollectionId(), "source-collection")
+	src := clc.NewCollection("source-collection")
 	ts.CollectionRepo.Create(src)
 
-	imageInSource := im.NewImage(im.NewImageId(), src, im.WithType(im.JPEG))
+	imageInSource := im.NewImage(src, im.WithType(im.JPEG))
 	imageInSource.AddMeta("first-key", 123)
 	sourceImageData := st.TestJPGImage
 

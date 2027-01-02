@@ -30,7 +30,7 @@ func SetupList() (ImageRepo, c.CollectionRepo, *sqlx.DB) {
 func AddToCollection(imRepo ImageRepo, clcRepo c.CollectionRepo,
 	collectionName string, hash string,
 ) (*im.ImageId, *clc.CollectionId, error) {
-	collection := clc.NewCollection(clc.NewCollectionId(), collectionName)
+	collection := clc.NewCollection(collectionName)
 	clcRepo.Create(collection)
 	imageId := im.NewImageId()
 	imRepo.AddImage(imageId, nil, im.Specs{})
@@ -48,10 +48,9 @@ func CreateSingleImageCollection(
 	cr c.CollectionRepo,
 	collectionName string,
 ) (im.Image, clc.Collection) {
-	collection := clc.NewCollection(clc.NewCollectionId(), collectionName)
+	collection := clc.NewCollection(collectionName)
 	cr.Create(collection)
-	imageId := im.NewImageId()
-	image := im.NewImage(imageId, collection)
+	image := im.NewImage(collection)
 	imr.AddImage(image.Id, image.Hash, image.Specs)
 	imr.AddToCollection(image.Id, collection.Name)
 	return image, collection

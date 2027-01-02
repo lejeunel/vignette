@@ -28,11 +28,11 @@ func Setup() (CollectionRepo, clc.Collection, gr.GroupRepo, pr.ProfileRepo, g.Gr
 	clcRepo := NewCollectionRepo(db)
 	grpRepo := gr.NewGroupRepo(db)
 	prfRepo := pr.NewProfileRepo(db)
-	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection",
+	collection := clc.NewCollection("my-collection",
 		clc.WithDescription("a-description"), clc.WithCreatedAt(time.Now()))
 	clcRepo.Create(collection)
 
-	group := g.NewGroup(g.NewGroupId(), "my-group")
+	group := g.NewGroup("my-group")
 	grpRepo.Create(group)
 	return clcRepo, collection, grpRepo, prfRepo, group
 }
@@ -84,7 +84,7 @@ func TestUpdateGroupToPublic(t *testing.T) {
 func TestUpdateProfile(t *testing.T) {
 	clcRepo, collection, _, profileRepo, _ := Setup()
 
-	profile := p.NewProfile(p.NewProfileId(), "my-profile")
+	profile := p.NewProfile("my-profile")
 	profileRepo.Create(profile)
 	req := clc.UpdateModel{
 		Name: collection.Name, NewName: collection.Name,

@@ -10,7 +10,7 @@ func CreateProfile(
 	group *string,
 	labels *[]string,
 ) (*pr.Profile, error) {
-	p := pr.NewProfile(pr.NewProfileId(), name,
+	p := pr.NewProfile(name,
 		pr.WithDescription("a-description"))
 
 	if group != nil {

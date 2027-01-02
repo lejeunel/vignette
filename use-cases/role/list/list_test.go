@@ -19,8 +19,8 @@ func TestHandleInternalErrOnList(t *testing.T) {
 
 func TestList(t *testing.T) {
 	p := &FakePresenter{}
-	r0 := r.NewRole(r.NewRoleId(), "a-role", r.WithMethods([]string{"a-method"}))
-	r1 := r.NewRole(r.NewRoleId(), "another-role")
+	r0 := r.NewRole("a-role", r.WithMethods([]string{"a-method"}))
+	r1 := r.NewRole("another-role")
 	repo := &fk.RoleRepo{}
 	repo.Create(r0)
 	repo.Create(r1)

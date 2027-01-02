@@ -64,7 +64,7 @@ func (i *Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		return
 	}
 
-	task := t.NewTask(t.NewTaskId(), user.Id, t.CollectionCloneTask)
+	task := t.NewTask(user.Id, t.CollectionCloneTask)
 
 	if err := i.Auth.CloneCollection(ctx, r.DestinationGroup); err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))

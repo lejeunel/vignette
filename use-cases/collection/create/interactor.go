@@ -42,7 +42,7 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 }
 
 func (i Interactor) create(r Request) (*clc.Collection, error) {
-	collection := clc.NewCollection(clc.NewCollectionId(), r.Name,
+	collection := clc.NewCollection(r.Name,
 		clc.WithCreatedAt(i.Clock.Now()))
 	if r.Description != nil {
 		collection.Description = r.Description

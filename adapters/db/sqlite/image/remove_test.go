@@ -13,7 +13,7 @@ import (
 func TestInternalErrOnRemoveImageFromCollectionShouldFail(t *testing.T) {
 	db := s.NewInMemory()
 	imRepo, clcRepo, _ := SetupAdd(db)
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
+	collection := clc.NewCollection("a-collection")
 	clcRepo.Create(collection)
 	imageId := im.NewImageId()
 	imRepo.AddImage(imageId, nil, im.Specs{})
@@ -26,7 +26,7 @@ func TestInternalErrOnRemoveImageFromCollectionShouldFail(t *testing.T) {
 
 func TestRemoveImageFromCollection(t *testing.T) {
 	imRepo, clcRepo, _ := SetupAdd(s.NewInMemory())
-	collection := clc.NewCollection(clc.NewCollectionId(), "a-collection")
+	collection := clc.NewCollection("a-collection")
 	clcRepo.Create(collection)
 	imageId := im.NewImageId()
 	imRepo.AddImage(imageId, nil, im.Specs{})

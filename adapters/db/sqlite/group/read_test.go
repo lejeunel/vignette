@@ -25,7 +25,7 @@ func TestInternalErrOnFindShouldFail(t *testing.T) {
 
 func TestRetrieve(t *testing.T) {
 	repo := NewTestSQLiteGroupRepo()
-	grp := g.NewGroup(g.NewGroupId(), "a-group",
+	grp := g.NewGroup("a-group",
 		g.WithDescription("a-description"))
 	repo.Create(grp)
 	r, err := repo.Find("a-group")

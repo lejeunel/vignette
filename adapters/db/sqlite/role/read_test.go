@@ -25,7 +25,7 @@ func TestInternalErrOnFindShouldFail(t *testing.T) {
 
 func TestRetrieve(t *testing.T) {
 	repo := NewTestRoleRepo()
-	role := ro.NewRole(ro.NewRoleId(), "a-role",
+	role := ro.NewRole("a-role",
 		ro.WithDescription("a-description"))
 	repo.Create(role)
 	r, err := repo.Find("a-role")

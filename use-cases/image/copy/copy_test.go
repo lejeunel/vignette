@@ -37,14 +37,10 @@ func (tc *Testing) assertNothingCopied(t *testing.T) {
 
 func Setup() Testing {
 	base := is.SetupTestStore()
-	sourceCollection := clc.NewCollection(clc.NewCollectionId(), "source")
-	destinationCollection := clc.NewCollection(
-		clc.NewCollectionId(),
-		"destination",
-		clc.WithGroup("a-group"),
-	)
-	image := im.NewImage(im.NewImageId(), sourceCollection, im.WithType(im.JPEG))
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	sourceCollection := clc.NewCollection("source")
+	destinationCollection := clc.NewCollection("destination", clc.WithGroup("a-group"))
+	image := im.NewImage(sourceCollection, im.WithType(im.JPEG))
+	label := lbl.NewLabel("a-label")
 	base.LabelRepo.Create(label)
 	image.AddLabel(an.NewImageLabel(label))
 	base.CollectionRepo.Create(sourceCollection)

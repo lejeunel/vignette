@@ -93,7 +93,7 @@ func (s *ImageStore) DeepCopy(
 	for _, image := range s.Existing {
 		if (image.Id == id) && (image.Collection.Name == src) {
 			clone := image
-			clone.Collection = clc.NewCollection(clc.NewCollectionId(), dst)
+			clone.Collection = clc.NewCollection(dst)
 			s.Existing = append(s.Existing, clone)
 			didCopy = true
 		}
@@ -111,7 +111,7 @@ func (s *ImageStore) ShallowCopy(
 	didCopy := false
 	for _, image := range s.Existing {
 		if image.Id == id {
-			clone := im.NewImage(id, clc.NewCollection(clc.NewCollectionId(), dst))
+			clone := im.NewImage(clc.NewCollection(dst), im.WithId(id))
 			s.Existing = append(s.Existing, clone)
 			didCopy = true
 		}

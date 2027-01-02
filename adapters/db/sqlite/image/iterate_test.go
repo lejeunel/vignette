@@ -13,7 +13,7 @@ import (
 func TestIterateImages(t *testing.T) {
 	imr, cr, _ := SetupList()
 	collectionName := "a-collection"
-	collection := clc.NewCollection(clc.NewCollectionId(), collectionName)
+	collection := clc.NewCollection(collectionName)
 	cr.Create(collection)
 	im0 := CreateImageInCollectionFromString(
 		imr,
@@ -54,8 +54,8 @@ func collectIDs(t *testing.T, imr ImageRepo, pageSize int) []string {
 
 func TestIterateIDsYieldsEachImageOnce(t *testing.T) {
 	imr, cr, _ := SetupList()
-	a := clc.NewCollection(clc.NewCollectionId(), "a")
-	b := clc.NewCollection(clc.NewCollectionId(), "b")
+	a := clc.NewCollection("a")
+	b := clc.NewCollection("b")
 	cr.Create(a)
 	cr.Create(b)
 	shared := addImageFromString(t, imr, st.FakeUUIDFromInt(0))

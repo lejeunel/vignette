@@ -84,7 +84,7 @@ func (p BootstrapPresenter) Error(err error) {
 }
 
 func BootstrapInitialAdmin(itr bst.Interactor, email, password string, logger slog.Logger) {
-	role := r.NewRole(r.NewRoleId(), "admin", r.WithMethods([]string{"*"}))
+	role := r.NewRole("admin", r.WithMethods([]string{"*"}))
 	user := u.NewUser("anonymous", u.WithRoles([]r.Role{role}))
 	ctx := u.AppendUserToContext(context.Background(), user)
 	pres := BootstrapPresenter{logger}

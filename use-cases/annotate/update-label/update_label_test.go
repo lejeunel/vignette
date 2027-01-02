@@ -15,8 +15,8 @@ import (
 )
 
 func SetupUpdateLabel() (Request, lbl.Label, fk.LabelRepo, *fk.AnnotationRepo, im.BaseImage) {
-	oldLabel := lbl.NewLabel(lbl.NewLabelId(), "a-label")
-	newLabel := lbl.NewLabel(lbl.NewLabelId(), "another-label")
+	oldLabel := lbl.NewLabel("a-label")
+	newLabel := lbl.NewLabel("another-label")
 	image := im.BaseImage{Id: im.NewImageId(), Collection: "a-collection"}
 	bbox := a.NewBoundingBox(a.NewAnnotationId(), 1, 1, 1, 1, oldLabel)
 	annotationRepo := fk.NewAnnotationRepo()

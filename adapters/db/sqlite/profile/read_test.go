@@ -27,7 +27,7 @@ func TestInternalErrOnFindShouldFail(t *testing.T) {
 
 func TestRetrieve(t *testing.T) {
 	repo := NewProfileRepo(s.NewInMemory())
-	c := pr.NewProfile(pr.NewProfileId(), "a-profile",
+	c := pr.NewProfile("a-profile",
 		pr.WithDescription("a-description"))
 	repo.Create(c)
 	r, err := repo.Find("a-profile")

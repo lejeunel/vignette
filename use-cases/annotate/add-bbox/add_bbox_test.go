@@ -15,13 +15,13 @@ import (
 )
 
 func CreateImage() im.Image {
-	collection := clc.NewCollection(clc.NewCollectionId(), "my-collection")
-	return im.NewImage(im.NewImageId(), collection)
+	collection := clc.NewCollection("my-collection")
+	return im.NewImage(collection)
 }
 
 func SetupAddBox() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRepo, fk.AnnotationRepo) {
 	image := CreateImage()
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	label := lbl.NewLabel("a-label")
 	req := Request{
 		ImageId: image.Id.String(), Collection: image.Collection.Name,
 		Label: label.Name, Xc: float32(1.0), Yc: float32(1.0), Width: float32(3.0),

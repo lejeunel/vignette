@@ -35,7 +35,7 @@ func TestHandleErrorOnCheckExistence(t *testing.T) {
 
 func TestCreateProfileWithDuplicateNameShouldFail(t *testing.T) {
 	p := &FakePresenter{}
-	profile := pr.NewProfile(pr.NewProfileId(), "a-profile")
+	profile := pr.NewProfile("a-profile")
 	itr := New(&fk.ProfileRepo{Profiles: []pr.Profile{profile}}, &fk.LabelRepo{},
 		&fk.GroupRepo{})
 	itr.Execute(t.Context(), Request{Name: profile.Name}, p)
@@ -108,7 +108,7 @@ func TestHandleErrorOnGroupExists(t *testing.T) {
 func TestCreate(t *testing.T) {
 	p := &FakePresenter{}
 	profileRepo := &fk.ProfileRepo{}
-	label := lbl.NewLabel(lbl.NewLabelId(), "a-label")
+	label := lbl.NewLabel("a-label")
 	labelRepo := &fk.LabelRepo{Labels: []lbl.Label{label}}
 	itr := New(profileRepo, labelRepo, &fk.GroupRepo{})
 	description := "a-description"
