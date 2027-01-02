@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/jonboulle/clockwork"
-	a "github.com/lejeunel/vignette/entities/annotation"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -83,8 +83,8 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		return
 	}
 
-	poly := a.NewPolygon(a.NewAnnotationId(), r.Points, *label)
-	if err := a.ValidatePolygon(poly.Points); err != nil {
+	poly := p.NewPolygon(r.Points, *label)
+	if err := p.ValidatePolygon(poly.Points); err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
 	}
@@ -96,7 +96,7 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 	out.SuccessAddPolygon(Response{poly.Id})
 }
 
-func (i Interactor) addPolygon(ctx context.Context, image *im.Image, poly a.Polygon) error {
+func (i Interactor) addPolygon(ctx context.Context, image *im.Image, poly p.Polygon) error {
 	user := u.IdentityFromContext(ctx)
 	if user != nil {
 		poly.SetAuthor(user.Id)

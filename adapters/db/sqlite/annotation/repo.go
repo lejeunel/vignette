@@ -11,6 +11,7 @@ import (
 	sl "github.com/lejeunel/vignette/adapters/db/sqlite/label"
 	a "github.com/lejeunel/vignette/entities/annotation"
 	b "github.com/lejeunel/vignette/entities/annotation/box"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	c "github.com/lejeunel/vignette/entities/collection"
 	i "github.com/lejeunel/vignette/entities/image"
 	l "github.com/lejeunel/vignette/entities/label"
@@ -188,7 +189,7 @@ func (r AnnotationRepo) RemoveImageLabel(
 func (r AnnotationRepo) AddPolygon(
 	imageId i.ImageId,
 	collection c.CollectionName,
-	polygon a.Polygon,
+	polygon p.Polygon,
 ) error {
 	pointSpecs := []PointSpec{}
 	for _, p := range polygon.Points.Coordinates {
@@ -219,14 +220,14 @@ func (r AnnotationRepo) AddPolygon(
 func (r AnnotationRepo) FindPolygons(
 	imageId i.ImageId,
 	collection c.CollectionName,
-) ([]a.Polygon, error) {
+) ([]p.Polygon, error) {
 	errCtx := fmt.Errorf("fetching polygons")
 	annotations, err := r.findAnnotations(imageId, collection, "polygon")
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", errCtx, err)
 	}
 
-	polygons := []a.Polygon{}
+	polygons := []p.Polygon{}
 	for _, rec := range annotations {
 		var specs PolygonSpecs
 		if rec.Coordinates == nil {
@@ -243,11 +244,11 @@ func (r AnnotationRepo) FindPolygons(
 			return nil, fmt.Errorf("%v: %w", errCtx, err)
 		}
 
-		points := a.Points{}
+		points := p.Points{}
 		for _, p := range specs.Points {
 			points.Coordinates = append(points.Coordinates, [2]float32{p.X, p.Y})
 		}
-		polygon := a.NewPolygon(rec.Id, points, *label)
+		polygon := p.NewPolygon(points, *label, p.WithId(rec.Id))
 
 		if rec.Author != nil {
 			polygon.Author = rec.Author
@@ -419,7 +420,7 @@ func (r AnnotationRepo) UpdateBoundingBox(
 	return nil
 }
 
-func (r AnnotationRepo) UpdatePolygonPoints(id a.AnnotationId, points a.Points) error {
+func (r AnnotationRepo) UpdatePolygonPoints(id a.AnnotationId, points p.Points) error {
 	errCtx := "updating polygon points"
 	pointSpecs := []PointSpec{}
 	for _, p := range points.Coordinates {
@@ -437,7 +438,7 @@ func (r AnnotationRepo) UpdatePolygonPoints(id a.AnnotationId, points a.Points) 
 
 func (r AnnotationRepo) UpdatePolygon(
 	id a.AnnotationId,
-	u a.PolygonUpdatables,
+	u p.PolygonUpdatables,
 	userId *u.UserId,
 	t *time.Time,
 ) error {

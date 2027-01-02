@@ -1,7 +1,7 @@
 package presenters
 
 import (
-	a "github.com/lejeunel/vignette/entities/annotation"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	v "github.com/lejeunel/vignette/modules/annotator/view"
 	addpoly "github.com/lejeunel/vignette/use-cases/annotate/add-polygon"
 	updpoly "github.com/lejeunel/vignette/use-cases/annotate/modify-polygon"
@@ -37,7 +37,7 @@ func ToAddPolygonRequest(r AnnotoriousPolygonRequest) addpoly.Request {
 	return addpoly.Request{
 		ImageId: r.ImageId, Collection: r.Collection,
 		Label:  r.Label,
-		Points: a.Points{Coordinates: r.Annotation.Target.Selector.Geometry.Points},
+		Points: p.Points{Coordinates: r.Annotation.Target.Selector.Geometry.Points},
 	}
 }
 
@@ -45,7 +45,7 @@ func ToUpdatePolygonRequest(r AnnotoriousPolygonModel) updpoly.Request {
 	return updpoly.Request{
 		AnnotationId: r.AnnotationId,
 		Label:        r.Bodies[0].Value,
-		Points:       a.Points{Coordinates: r.Target.Selector.Geometry.Points},
+		Points:       p.Points{Coordinates: r.Target.Selector.Geometry.Points},
 	}
 }
 

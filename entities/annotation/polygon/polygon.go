@@ -1,10 +1,11 @@
-package annotation
+package polygon
 
 import (
 	"fmt"
 	"math"
 	"time"
 
+	a "github.com/lejeunel/vignette/entities/annotation"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
 	e "github.com/lejeunel/vignette/shared/errors"
@@ -75,7 +76,7 @@ func (p Points) MinY() float32 {
 }
 
 type Polygon struct {
-	Id     AnnotationId
+	Id     a.AnnotationId
 	Label  lbl.Label
 	Points Points
 	Author *u.UserId
@@ -159,6 +160,18 @@ func (p *Polygon) SetTime(t time.Time) *Polygon {
 	return p
 }
 
-func NewPolygon(id AnnotationId, points Points, label lbl.Label) Polygon {
-	return Polygon{Id: id, Points: points, Label: label}
+type Option func(*Polygon)
+
+func WithId(id a.AnnotationId) Option {
+	return func(p *Polygon) {
+		p.Id = id
+	}
+}
+
+func NewPolygon(points Points, label lbl.Label, opts ...Option) Polygon {
+	p := &Polygon{Id: a.NewAnnotationId(), Points: points, Label: label}
+	for _, opt := range opts {
+		opt(p)
+	}
+	return *p
 }

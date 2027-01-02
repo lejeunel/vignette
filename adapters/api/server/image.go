@@ -11,8 +11,8 @@ import (
 
 	apijson "github.com/lejeunel/vignette/adapters/api/json"
 	"github.com/lejeunel/vignette/adapters/api/models"
-	an "github.com/lejeunel/vignette/entities/annotation"
 	b "github.com/lejeunel/vignette/entities/annotation/box"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	md "github.com/lejeunel/vignette/entities/meta"
 	ig "github.com/lejeunel/vignette/modules/image-store"
 	pa "github.com/lejeunel/vignette/shared/pagination"
@@ -175,7 +175,7 @@ func appendPolygonsToIngestImageRequest(
 		if err != nil {
 			return fmt.Errorf("polygon %v: %w", i, err)
 		}
-		req.Polygons = append(req.Polygons, an.PolygonRequest{Label: polygon.Label, Points: points})
+		req.Polygons = append(req.Polygons, p.PolygonRequest{Label: polygon.Label, Points: points})
 	}
 	return nil
 }

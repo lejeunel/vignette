@@ -6,6 +6,7 @@ import (
 
 	a "github.com/lejeunel/vignette/entities/annotation"
 	b "github.com/lejeunel/vignette/entities/annotation/box"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -25,7 +26,7 @@ type AnnotationRepo struct {
 	ErrOnIsUsed               error
 	ImageLabels               map[im.BaseImage][]a.ImageLabel
 	BoundingBoxes             map[im.BaseImage][]b.BoundingBox
-	Polygons                  map[im.BaseImage][]a.Polygon
+	Polygons                  map[im.BaseImage][]p.Polygon
 	Collections               *CollectionRepo
 }
 
@@ -75,7 +76,7 @@ func (r *AnnotationRepo) AddBoundingBox(
 func (r *AnnotationRepo) AddPolygon(
 	imageId im.ImageId,
 	collection clc.CollectionName,
-	poly a.Polygon,
+	poly p.Polygon,
 ) error {
 	if r.ErrOnAddPoly != nil {
 		return r.ErrOnAddPoly
@@ -148,7 +149,7 @@ func (r *AnnotationRepo) imageOfAnnotation(id a.AnnotationId) (im.BaseImage, boo
 		}
 	}
 	for k, v := range r.Polygons {
-		if slices.ContainsFunc(v, func(p a.Polygon) bool { return p.Id == id }) {
+		if slices.ContainsFunc(v, func(p p.Polygon) bool { return p.Id == id }) {
 			return k, true
 		}
 	}
@@ -157,7 +158,7 @@ func (r *AnnotationRepo) imageOfAnnotation(id a.AnnotationId) (im.BaseImage, boo
 
 func (r *AnnotationRepo) UpdatePolygon(
 	id a.AnnotationId,
-	u a.PolygonUpdatables,
+	u p.PolygonUpdatables,
 	userId *u.UserId,
 	t *time.Time,
 ) error {
@@ -275,7 +276,7 @@ func (r *AnnotationRepo) findBoundingBox(id a.AnnotationId) *b.BoundingBox {
 	return nil
 }
 
-func (r *AnnotationRepo) findPolygon(id a.AnnotationId) *a.Polygon {
+func (r *AnnotationRepo) findPolygon(id a.AnnotationId) *p.Polygon {
 	for _, polys := range r.Polygons {
 		for i := range polys {
 			if polys[i].Id == id {
@@ -304,7 +305,7 @@ func (r *AnnotationRepo) FindBoundingBoxes(
 func (r *AnnotationRepo) FindPolygons(
 	imageId im.ImageId,
 	collection clc.CollectionName,
-) ([]a.Polygon, error) {
+) ([]p.Polygon, error) {
 	if r.ErrOnFindPolygons != nil {
 		return nil, r.ErrOnFindPolygons
 	}
@@ -341,7 +342,7 @@ func NewAnnotationRepo() AnnotationRepo {
 	return AnnotationRepo{
 		ImageLabels:   make(map[im.BaseImage][]a.ImageLabel),
 		BoundingBoxes: make(map[im.BaseImage][]b.BoundingBox),
-		Polygons:      make(map[im.BaseImage][]a.Polygon),
+		Polygons:      make(map[im.BaseImage][]p.Polygon),
 	}
 }
 

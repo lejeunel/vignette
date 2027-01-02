@@ -9,6 +9,7 @@ import (
 
 	a "github.com/lejeunel/vignette/entities/annotation"
 	b "github.com/lejeunel/vignette/entities/annotation/box"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	m "github.com/lejeunel/vignette/entities/meta"
 	e "github.com/lejeunel/vignette/shared/errors"
@@ -42,7 +43,7 @@ type Image struct {
 	Specs         Specs
 	Labels        []a.ImageLabel
 	BoundingBoxes []b.BoundingBox
-	Polygons      []a.Polygon
+	Polygons      []p.Polygon
 	Meta          []m.MetaData
 	Opener        Opener
 	Hash          []byte
@@ -89,8 +90,8 @@ func (i *Image) AddMeta(key string, value any) {
 	i.Meta = append(i.Meta, m.MetaData{Key: key, Value: value})
 }
 
-func (i *Image) AddPolygon(polygon a.Polygon) error {
-	if err := a.ValidatePolygon(polygon.Points); err != nil {
+func (i *Image) AddPolygon(polygon p.Polygon) error {
+	if err := p.ValidatePolygon(polygon.Points); err != nil {
 		return fmt.Errorf("adding polygon to image: %w", err)
 	}
 	i.Polygons = append(i.Polygons, polygon)

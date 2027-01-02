@@ -1,7 +1,7 @@
 package view
 
 import (
-	an "github.com/lejeunel/vignette/entities/annotation"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	im "github.com/lejeunel/vignette/entities/image"
 )
 
@@ -51,7 +51,7 @@ type Polygon struct {
 	Id     string
 	Label  string
 	Color  string
-	Points an.Points
+	Points p.Points
 	Author string
 	Time   string
 }

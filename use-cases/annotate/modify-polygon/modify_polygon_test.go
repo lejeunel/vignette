@@ -7,6 +7,7 @@ import (
 
 	"github.com/jonboulle/clockwork"
 	a "github.com/lejeunel/vignette/entities/annotation"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
@@ -18,26 +19,26 @@ import (
 // CreateRequestAndUpdatable seeds an annotation repo with a polygon on an
 // image, and returns a request that modifies it along with the expected result.
 func CreateRequestAndUpdatable() (
-	Request, a.PolygonUpdatables, lbl.Label, *fk.AnnotationRepo, im.BaseImage,
+	Request, p.PolygonUpdatables, lbl.Label, *fk.AnnotationRepo, im.BaseImage,
 ) {
 	oldLabel := lbl.NewLabel("an-old-label")
 	label := lbl.NewLabel("a-label")
 	image := im.BaseImage{Id: im.NewImageId(), Collection: "a-collection"}
-	oldPoints := a.Points{Coordinates: [][2]float32{{0, 0}, {0.5, 0}, {0.5, 0.5}}}
-	poly := a.NewPolygon(a.NewAnnotationId(), oldPoints, oldLabel)
+	oldPoints := p.Points{Coordinates: [][2]float32{{0, 0}, {0.5, 0}, {0.5, 0.5}}}
+	poly := p.NewPolygon(oldPoints, oldLabel)
 	repo := fk.NewAnnotationRepo()
 	repo.AddPolygon(image.Id, image.Collection, poly)
 
 	req := Request{
 		AnnotationId: poly.Id.String(),
-		Points:       a.Points{Coordinates: [][2]float32{{0, 0}, {1, 0}, {1, 1}}},
+		Points:       p.Points{Coordinates: [][2]float32{{0, 0}, {1, 0}, {1, 1}}},
 		Label:        label.Name,
 	}
-	upd := a.PolygonUpdatables{Label: label, Points: req.Points}
+	upd := p.PolygonUpdatables{Label: label, Points: req.Points}
 	return req, upd, label, &repo, image
 }
 
-func findPolygon(t *testing.T, repo *fk.AnnotationRepo, image im.BaseImage) a.Polygon {
+func findPolygon(t *testing.T, repo *fk.AnnotationRepo, image im.BaseImage) p.Polygon {
 	t.Helper()
 	polys, err := repo.FindPolygons(image.Id, image.Collection)
 	assert.NoError(t, err)
@@ -45,7 +46,7 @@ func findPolygon(t *testing.T, repo *fk.AnnotationRepo, image im.BaseImage) a.Po
 	return polys[0]
 }
 
-func AssertUpdated(t *testing.T, expected a.PolygonUpdatables, got a.Polygon) {
+func AssertUpdated(t *testing.T, expected p.PolygonUpdatables, got p.Polygon) {
 	t.Helper()
 	assert.Equal(t, expected.Points, got.Points)
 	assert.Equal(t, expected.Label, got.Label)
@@ -128,13 +129,13 @@ func TestUpdate(t *testing.T) {
 }
 
 func TestInvalidPolygonShouldFail(t *testing.T) {
-	p := &FakePresenter{}
+	pr := &FakePresenter{}
 	req, _, label, repo, image := CreateRequestAndUpdatable()
 	before := findPolygon(t, repo, image)
 	itr := New(repo, &fk.LabelRepo{Labels: []lbl.Label{label}})
-	req.Points = a.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}, {2, 2}}}
-	itr.Execute(t.Context(), req, p)
-	assert.True(t, p.GotValidationErr)
-	assert.False(t, p.GotSuccess)
+	req.Points = p.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}, {2, 2}}}
+	itr.Execute(t.Context(), req, pr)
+	assert.True(t, pr.GotValidationErr)
+	assert.False(t, pr.GotSuccess)
 	assert.Equal(t, before, findPolygon(t, repo, image))
 }

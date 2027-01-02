@@ -7,16 +7,15 @@ import (
 	"fmt"
 	"io"
 
-	e "github.com/lejeunel/vignette/shared/errors"
-
-	a "github.com/lejeunel/vignette/entities/annotation"
 	an "github.com/lejeunel/vignette/entities/annotation"
 	b "github.com/lejeunel/vignette/entities/annotation/box"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	m "github.com/lejeunel/vignette/entities/meta"
 	u "github.com/lejeunel/vignette/entities/user"
+	e "github.com/lejeunel/vignette/shared/errors"
 )
 
 type ImageSpecsDetector interface {
@@ -135,7 +134,7 @@ func (s ImageStore) ingestImage(
 }
 
 func (s ImageStore) buildImage(id im.ImageId, collection clc.Collection, labelNames []string,
-	bboxes []b.BoundingBoxRequest, polygons []a.PolygonRequest, meta []m.MetaData,
+	bboxes []b.BoundingBoxRequest, polygons []p.PolygonRequest, meta []m.MetaData,
 ) (*im.Image, error) {
 	image := im.NewImage(collection, im.WithId(id))
 
@@ -190,16 +189,15 @@ func (s ImageStore) appendBoundingBoxes(image *im.Image, bboxes []b.BoundingBoxR
 	return nil
 }
 
-func (s ImageStore) appendPolygons(image *im.Image, polygons []a.PolygonRequest) error {
+func (s ImageStore) appendPolygons(image *im.Image, polygons []p.PolygonRequest) error {
 	baseErr := fmt.Errorf("appending polygons")
-	for _, p := range polygons {
-		label, err := s.findLabelByName(p.Label)
+	for _, pl := range polygons {
+		label, err := s.findLabelByName(pl.Label)
 		if err != nil {
 			return fmt.Errorf("%w: %w", baseErr, err)
 		}
-		polygon_ := a.NewPolygon(
-			a.NewAnnotationId(),
-			p.Points,
+		polygon_ := p.NewPolygon(
+			pl.Points,
 			*label,
 		)
 		if err := image.AddPolygon(polygon_); err != nil {

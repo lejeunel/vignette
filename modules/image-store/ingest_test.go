@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	a "github.com/lejeunel/vignette/entities/annotation"
 	an "github.com/lejeunel/vignette/entities/annotation"
 	b "github.com/lejeunel/vignette/entities/annotation/box"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -146,10 +146,10 @@ func TestAddPolygon(t *testing.T) {
 	s := SetupIngest()
 	r, err := s.ImageStore.Ingest(IngestRequest{
 		Collection: s.Collection.Name,
-		Polygons: []a.PolygonRequest{
+		Polygons: []p.PolygonRequest{
 			{
 				Label:  s.Label.Name,
-				Points: a.Points{Coordinates: [][2]float32{{0, 0}, {0, 1}, {1, 1}}},
+				Points: p.Points{Coordinates: [][2]float32{{0, 0}, {0, 1}, {1, 1}}},
 			},
 		},
 		Reader: s.Reader,
@@ -293,8 +293,8 @@ func TestInvalidPolygonShouldFail(t *testing.T) {
 	s := SetupIngest()
 	_, err := s.ImageStore.Ingest(IngestRequest{
 		Collection: s.Collection.Name,
-		Polygons: []a.PolygonRequest{
-			{Label: s.Label.Name, Points: a.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}}}},
+		Polygons: []p.PolygonRequest{
+			{Label: s.Label.Name, Points: p.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}}}},
 		},
 	})
 	assert.ErrorIs(t, err, e.ErrValidation)

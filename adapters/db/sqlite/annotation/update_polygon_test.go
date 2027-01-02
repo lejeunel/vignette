@@ -5,7 +5,7 @@ import (
 	"time"
 
 	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
-	a "github.com/lejeunel/vignette/entities/annotation"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
 	e "github.com/lejeunel/vignette/shared/errors"
@@ -16,14 +16,14 @@ func TestErrOnUpdateShouldFail(t *testing.T) {
 	db := s.NewInMemory()
 	repos := NewAnnotationTestRepos(db)
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
-	polygon := a.NewPolygon(a.NewAnnotationId(), TestingPolygonPoints, label)
+	polygon := p.NewPolygon(TestingPolygonPoints, label)
 	repos.Annotation.AddPolygon(image.Id, collection.Name, polygon)
 	db.Close()
 	err := repos.Annotation.UpdatePolygon(
 		polygon.Id,
-		a.PolygonUpdatables{
+		p.PolygonUpdatables{
 			Label:  label,
-			Points: a.Points{Coordinates: [][2]float32{{0, 0}, {3, 3}}},
+			Points: p.Points{Coordinates: [][2]float32{{0, 0}, {3, 3}}},
 		},
 		nil,
 		nil,
@@ -35,16 +35,16 @@ func TestErrOnUpdateShouldFail(t *testing.T) {
 func TestUpdatePolygon(t *testing.T) {
 	repos := NewAnnotationTestRepos(s.NewInMemory())
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
-	polygon := a.NewPolygon(a.NewAnnotationId(), TestingPolygonPoints, label)
+	polygon := p.NewPolygon(TestingPolygonPoints, label)
 	repos.Annotation.AddPolygon(image.Id, collection.Name, polygon)
 	newLabel := lbl.NewLabel("a-new-label")
 	repos.Label.Create(newLabel)
 	user := u.BaseUser{Id: "user@example.com"}
 	repos.User.Create(user)
 
-	newPolygon := a.PolygonUpdatables{
+	newPolygon := p.PolygonUpdatables{
 		Label:  newLabel,
-		Points: a.Points{Coordinates: [][2]float32{{0, 0}, {5, 5}}},
+		Points: p.Points{Coordinates: [][2]float32{{0, 0}, {5, 5}}},
 	}
 	now := time.Now()
 	err := repos.Annotation.UpdatePolygon(polygon.Id, newPolygon, &user.Id, &now)

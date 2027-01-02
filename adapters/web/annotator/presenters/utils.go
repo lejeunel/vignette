@@ -5,6 +5,7 @@ import (
 
 	a "github.com/lejeunel/vignette/entities/annotation"
 	b "github.com/lejeunel/vignette/entities/annotation/box"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	v "github.com/lejeunel/vignette/modules/annotator/view"
 )
 
@@ -32,7 +33,7 @@ func MakeBoundingBox(b b.BoundingBox, c Colorizer) v.BoundingBox {
 	return res
 }
 
-func MakePolygon(p a.Polygon, c Colorizer) v.Polygon {
+func MakePolygon(p p.Polygon, c Colorizer) v.Polygon {
 	res := v.Polygon{
 		Id:     p.Id.String(),
 		Label:  p.Label.Name,
@@ -81,7 +82,7 @@ func MakeBoundingBoxes(boxes []b.BoundingBox, c Colorizer) []v.BoundingBox {
 	return result
 }
 
-func MakePolygons(polygons []a.Polygon, c Colorizer) []v.Polygon {
+func MakePolygons(polygons []p.Polygon, c Colorizer) []v.Polygon {
 	result := []v.Polygon{}
 	for _, p := range polygons {
 		result = append(result, MakePolygon(p, c))

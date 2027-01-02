@@ -1,4 +1,4 @@
-package annotation
+package polygon
 
 import (
 	"math"

@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/jonboulle/clockwork"
-	a "github.com/lejeunel/vignette/entities/annotation"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	lbl "github.com/lejeunel/vignette/entities/label"
@@ -25,7 +25,7 @@ func SetupAddPolygon() (Request, im.Image, lbl.Label, fk.ImageStore, fk.LabelRep
 	label := lbl.NewLabel("a-label")
 	req := Request{
 		ImageId: image.Id.String(), Collection: image.Collection.Name,
-		Label: label.Name, Points: a.Points{Coordinates: [][2]float32{{0, 0}, {1, 0}, {1, 1}}},
+		Label: label.Name, Points: p.Points{Coordinates: [][2]float32{{0, 0}, {1, 0}, {1, 1}}},
 	}
 	imageStore := fk.ImageStore{
 		Existing: []im.Image{image},
@@ -130,11 +130,11 @@ func TestAddPolygon(t *testing.T) {
 }
 
 func TestInvalidPolygonShouldFail(t *testing.T) {
-	p := &FakePresenter{}
+	pr := &FakePresenter{}
 	req, _, _, store, labelRepo, anRepo := SetupAddPolygon()
 	itr := New(&store, &anRepo, &labelRepo)
-	req.Points = a.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}}}
-	itr.Execute(t.Context(), req, p)
-	assert.True(t, p.GotValidationErr)
-	assert.False(t, p.GotSuccess)
+	req.Points = p.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}}}
+	itr.Execute(t.Context(), req, pr)
+	assert.True(t, pr.GotValidationErr)
+	assert.False(t, pr.GotSuccess)
 }

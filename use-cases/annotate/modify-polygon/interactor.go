@@ -7,6 +7,7 @@ import (
 	"github.com/jonboulle/clockwork"
 
 	a "github.com/lejeunel/vignette/entities/annotation"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	lbl "github.com/lejeunel/vignette/entities/label"
 	u "github.com/lejeunel/vignette/entities/user"
 	sauth "github.com/lejeunel/vignette/modules/authorizer"
@@ -73,14 +74,14 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 		out.Error(fmt.Errorf("%v: fetching label %v: %w", errCtx, r.Label, err))
 		return
 	}
-	if err := a.ValidatePolygon(r.Points); err != nil {
+	if err := p.ValidatePolygon(r.Points); err != nil {
 		out.Error(fmt.Errorf("%v: %w", errCtx, err))
 		return
 	}
 	if err := i.update(
 		ctx,
 		*annotationId,
-		a.PolygonUpdatables{Label: *label, Points: r.Points},
+		p.PolygonUpdatables{Label: *label, Points: r.Points},
 	); err != nil {
 		out.Error(fmt.Errorf("%v: updating: %w", errCtx, err))
 		return
@@ -88,7 +89,7 @@ func (i Interactor) Execute(ctx context.Context, r Request, out OutputPort) {
 	out.SuccessUpdatePolygon(Response{})
 }
 
-func (i Interactor) update(ctx context.Context, id a.AnnotationId, upd a.PolygonUpdatables) error {
+func (i Interactor) update(ctx context.Context, id a.AnnotationId, upd p.PolygonUpdatables) error {
 	var userId *u.UserId
 	user := u.IdentityFromContext(ctx)
 	if user != nil {

@@ -12,6 +12,7 @@ import (
 	a "github.com/lejeunel/vignette/entities/annotation"
 	an "github.com/lejeunel/vignette/entities/annotation"
 	b "github.com/lejeunel/vignette/entities/annotation/box"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	clc "github.com/lejeunel/vignette/entities/collection"
 	im "github.com/lejeunel/vignette/entities/image"
 	m "github.com/lejeunel/vignette/entities/meta"
@@ -377,7 +378,7 @@ func (s ImageStore) saveAnnotationsAndMeta(tx Repos,
 	id im.ImageId, dst clc.CollectionName,
 	labels []an.ImageLabel,
 	boxes []b.BoundingBox,
-	polys []an.Polygon,
+	polys []p.Polygon,
 	metas []m.MetaData,
 ) error {
 	for _, label := range labels {

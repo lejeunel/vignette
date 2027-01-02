@@ -4,18 +4,18 @@ import (
 	"testing"
 
 	s "github.com/lejeunel/vignette/adapters/db/sqlite/testing"
-	a "github.com/lejeunel/vignette/entities/annotation"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 	e "github.com/lejeunel/vignette/shared/errors"
 	"github.com/stretchr/testify/assert"
 )
 
-var TestingPolygonPoints = a.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}}}
+var TestingPolygonPoints = p.Points{Coordinates: [][2]float32{{0, 0}, {1, 1}}}
 
 func TestInternalErrOnAddPolygonShouldFail(t *testing.T) {
 	db := s.NewInMemory()
 	repos := NewAnnotationTestRepos(db)
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
-	polygon := a.NewPolygon(a.NewAnnotationId(), TestingPolygonPoints, label)
+	polygon := p.NewPolygon(TestingPolygonPoints, label)
 	db.Close()
 	err := repos.Annotation.AddPolygon(image.Id, collection.Name, polygon)
 	assert.ErrorIs(t, err, e.ErrInternal)
@@ -25,7 +25,7 @@ func TestInternalErrOnFindPolygonShouldFail(t *testing.T) {
 	db := s.NewInMemory()
 	repos := NewAnnotationTestRepos(db)
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", "a-label", nil)
-	polygon := a.NewPolygon(a.NewAnnotationId(), TestingPolygonPoints, label)
+	polygon := p.NewPolygon(TestingPolygonPoints, label)
 	repos.Annotation.AddPolygon(image.Id, collection.Name, polygon)
 	db.Close()
 	_, err := repos.Annotation.FindPolygons(image.Id, collection.Name)
@@ -37,7 +37,7 @@ func TestAddPolygon(t *testing.T) {
 	repos := NewAnnotationTestRepos(db)
 	labelName := "a-label"
 	image, collection, label := CreateAnnotableImage(repos, "a-collection", labelName, nil)
-	polygon := a.NewPolygon(a.NewAnnotationId(), TestingPolygonPoints, label)
+	polygon := p.NewPolygon(TestingPolygonPoints, label)
 	err := repos.Annotation.AddPolygon(image.Id, collection.Name, polygon)
 	assert.NoError(t, err)
 	r, err := repos.Annotation.FindPolygons(image.Id, collection.Name)

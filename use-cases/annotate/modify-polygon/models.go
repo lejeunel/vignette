@@ -2,6 +2,7 @@ package modify_polygon
 
 import (
 	a "github.com/lejeunel/vignette/entities/annotation"
+	p "github.com/lejeunel/vignette/entities/annotation/polygon"
 )
 
 type Response struct {
@@ -11,5 +12,5 @@ type Response struct {
 type Request struct {
 	AnnotationId string
 	Label        string
-	Points       a.Points
+	Points       p.Points
 }
